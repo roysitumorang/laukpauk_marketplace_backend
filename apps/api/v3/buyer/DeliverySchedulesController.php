@@ -26,7 +26,7 @@ class DeliverySchedulesController extends ControllerBase {
 
 	function indexAction() {
 		try {
-			$merchantIds = array_filter(is_array($this->_server->merchant_ids) ? $this->_server->merchant_ids : []);
+			$merchantIds = array_filter(is_array($this->_server->merchant_ids ?? null) ? $this->_server->merchant_ids : []);
 			$query       = sprintf(<<<QUERY
 				SELECT
 					COUNT(DISTINCT a.id)
@@ -111,7 +111,7 @@ QUERY
 
 	function checkAction() {
 		try {
-			$merchantIds = array_filter(is_array($this->_server->merchant_ids) ? $this->_server->merchant_ids : []);
+			$merchantIds = array_filter(is_array($this->_server->merchant_ids ?? null) ? $this->_server->merchant_ids : []);
 			$query       = sprintf(<<<QUERY
 				SELECT
 					COUNT(DISTINCT a.id)
@@ -131,8 +131,8 @@ QUERY
 			if (!$merchantIds || count($merchantIds) != $this->db->fetchColumn($query)) {
 				throw new \Exception('Maaf, Supplier tidak ditemukan.');
 			}
-			$deliveryDate = $this->_server->delivery->date;
-			$deliveryHour = filter_var($this->_server->delivery->hour, FILTER_VALIDATE_INT);
+			$deliveryDate = (string) ($this->_server->delivery->date ?? '');
+			$deliveryHour = filter_var($this->_server->delivery->hour ?? null, FILTER_VALIDATE_INT);
 			try {
 				$deliverySchedule = new DateTime($deliveryDate, $this->currentDatetime->getTimezone());
 				if ($deliverySchedule < $this->currentDatetime->setTime(0, 0) || $deliverySchedule > $this->currentDatetime->modify('+1 day')->setTime(23, 59, 59)) {

@@ -100,7 +100,7 @@ class UsersController extends ControllerBase {
 		if ($this->request->isPost()) {
 			$user->merchantId = $this->currentUser->id;
 			$user->roleId     = Role::BUYER;
-			$this->_set_model_attributes($user);
+			$this->_setModelAttributes($user);
 			if ($user->validation() && $user->create()) {
 				$this->flashSession->success('Penambahan member berhasil.');
 				return $this->response->redirect('/users?status=0');
@@ -110,7 +110,7 @@ class UsersController extends ControllerBase {
 				$this->flashSession->error($error);
 			}
 		}
-		$this->_prepare_form_datas($user);
+		$this->_prepareFormDatas($user);
 	}
 
 	function showAction($id) {
@@ -152,7 +152,7 @@ QUERY
 			return $this->response->redirect('/users');
 		}
 		if ($this->request->isPost()) {
-			$this->_set_model_attributes($user);
+			$this->_setModelAttributes($user);
 			if ($user->validation() && $user->update()) {
 				$this->flashSession->success('Update member berhasil.');
 				return $this->response->redirect("/users/{$user->id}");
@@ -164,7 +164,7 @@ QUERY
 			$user->provinceId = $this->request->getPost('province_id', 'int');
 			$user->cityId     = $this->request->getPost('city_id', 'int');
 		}
-		$this->_prepare_form_datas($user);
+		$this->_prepareFormDatas($user);
 	}
 
 	function deleteAvatarAction($id) {
@@ -219,7 +219,7 @@ QUERY
 		return $this->response->redirect('/users?status=1#' . $user->id);
 	}
 
-	private function _prepare_form_datas(User $user) {
+	private function _prepareFormDatas(User $user) {
 		$provinces    = [];
 		$cities       = [];
 		$subdistricts = [];
@@ -251,12 +251,12 @@ QUERY
 			$villages[$row->subdistrict_id] ??= [];
 			$villages[$row->subdistrict_id][$row->village_id] ??= $row->village_name;
 		}
-		$currentProvinceId               = $user->village->subdistrict->city->province->id ?? array_keys($provinces)[0];
-		$currentCities                   = $cities[$currentProvinceId];
-		$currentCityId                   = $user->village->subdistrict->city->id ?? array_keys($currentCities)[0];
-		$currentSubdistricts             = $subdistricts[$currentCityId];
-		$currentSubdistrictId            = $user->village->subdistrict->id ?? array_keys($currentSubdistricts)[0];
-		$currentVillages                 = $villages[$currentSubdistrictId];
+		$currentProvinceId               = $user->village->subdistrict->city->province->id ?? array_key_first($provinces);
+		$currentCities                   = $cities[$currentProvinceId ?? ''] ?? [];
+		$currentCityId                   = $user->village->subdistrict->city->id ?? array_key_first($currentCities);
+		$currentSubdistricts             = $subdistricts[$currentCityId ?? ''] ?? [];
+		$currentSubdistrictId            = $user->village->subdistrict->id ?? array_key_first($currentSubdistricts);
+		$currentVillages                 = $villages[$currentSubdistrictId ?? ''] ?? [];
 		$this->view->menu                = $this->_menu('Members');
 		$this->view->user                = $user;
 		$this->view->status              = User::STATUS;
@@ -270,7 +270,7 @@ QUERY
 		$this->view->currentVillages     = $currentVillages;
 	}
 
-	private function _set_model_attributes(&$user) {
+	private function _setModelAttributes(&$user) {
 		$villageId = $this->request->getPost('village_id', 'int');
 		if ($villageId) {
 			$user->village = Village::findFirst($villageId);

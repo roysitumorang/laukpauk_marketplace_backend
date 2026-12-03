@@ -19,7 +19,7 @@ class ProductsController extends ControllerBase {
 		$keyword     = $this->dispatcher->getParam('keyword', 'string');
 		$next        = '/products/index';
 		$conditions  = ['userId = :user_id:', 'bind' => ['user_id' => $this->currentUser->id]];
-		$this->_prepare_datas();
+		$this->_prepareDatas();
 		if ($categoryId) {
 			$conditions[0]                     .= ' AND productCategoryId = :category_id:';
 			$conditions['bind']['category_id']  = $categoryId;
@@ -67,7 +67,7 @@ class ProductsController extends ControllerBase {
 		$userProduct->userId = $this->currentUser->id;
 		if ($this->request->isPost()) {
 			$product->userId = $this->currentUser->id;
-			$this->_set_model_attributes($product, $userProduct);
+			$this->_setModelAttributes($product, $userProduct);
 			if ($product->validation() && $product->create()) {
 				$userProduct->productId = $product->id;
 				$userProduct->create();
@@ -79,7 +79,7 @@ class ProductsController extends ControllerBase {
 				$this->flashSession->error($error);
 			}
 		}
-		$this->_prepare_datas();
+		$this->_prepareDatas();
 		$this->view->menu        = $this->_menu('Products');
 		$this->view->product     = $product;
 		$this->view->userProduct = $userProduct;
@@ -93,7 +93,7 @@ class ProductsController extends ControllerBase {
 		$userProduct = UserProduct::findFirst(['userId = ?0 AND productId = ?1', 'bind' => [$this->currentUser->id, $id]]);
 		$next        = $this->request->get('next');
 		if ($this->request->isPost()) {
-			$this->_set_model_attributes($product, $userProduct);
+			$this->_setModelAttributes($product, $userProduct);
 			if ($product->validation() && $product->update()) {
 				$userProduct->update();
 				$this->flashSession->success('Update produk berhasil.');
@@ -104,7 +104,7 @@ class ProductsController extends ControllerBase {
 				$this->flashSession->error($error);
 			}
 		}
-		$this->_prepare_datas();
+		$this->_prepareDatas();
 		$this->view->menu        = $this->_menu('Products');
 		$this->view->product     = $product;
 		$this->view->userProduct = $userProduct;
@@ -166,7 +166,7 @@ class ProductsController extends ControllerBase {
 		return $this->response->redirect('/products');
 	}
 
-	private function _prepare_datas() {
+	private function _prepareDatas() {
 		$categories = [];
 		$result     = $this->db->query("SELECT a.id, a.name, COUNT(b.id) AS total_products FROM product_categories a LEFT JOIN products b ON a.id = b.product_category_id WHERE a.user_id = {$this->currentUser->id} GROUP BY a.id ORDER BY a.user_id NULLS FIRST, a.name ASC");
 		$result->setFetchMode(Db::FETCH_OBJ);
@@ -174,16 +174,16 @@ class ProductsController extends ControllerBase {
 			$categories[] = $row;
 		}
 		$this->view->categories = $categories;
-		$this->view->lifetimes  = range(1, 30);
 	}
 
-	private function _set_model_attributes(&$product, &$userProduct) {
+	private function _setModelAttributes(&$product, &$userProduct) {
 		$product->category = ProductCategory::findFirst(['userId = ?0 AND id = ?1', 'bind' => [$this->currentUser->id, $this->request->getPost('product_category_id')]]);
 		$product->setName($this->request->getPost('name'));
 		$product->setStockUnit($this->request->getPost('stock_unit'));
 		$product->setDescription($this->request->getPost('description'));
-		$product->setLifetime($this->request->getPost('lifetime'));
-		$product->setNewPicture($_FILES['picture']);
+		if ($this->request->hasFiles()) {
+			$product->setNewPicture(array_find($this->request->getUploadedFiles(), fn($file) => $file->getKey() == 'picture'));
+		}
 		$product->setPublished($this->request->getPost('published'));
 		$userProduct->setPrice($this->request->getPost('price'));
 		$userProduct->setStock($this->request->getPost('stock'));

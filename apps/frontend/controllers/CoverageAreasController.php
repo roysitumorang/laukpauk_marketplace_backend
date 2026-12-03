@@ -105,12 +105,13 @@ QUERY
 			$villages[$row->subdistrict_id] ??= [];
 			$villages[$row->subdistrict_id][$row->village_id] ??= $row->village_name;
 		}
-		$currentProvinceId    = array_keys($provinces)[0];
-		$currentCities        = $cities[$currentProvinceId];
-		$currentCityId        = array_keys($currentCities)[0];
-		$currentSubdistricts  = $subdistricts[$currentCityId];
-		$currentSubdistrictId = array_keys($currentSubdistricts)[0];
-		$currentVillages      = $villages[$currentSubdistrictId];
+		// every village of the merchant's city may already be covered
+		$currentProvinceId    = array_key_first($provinces);
+		$currentCities        = $currentProvinceId === null ? [] : $cities[$currentProvinceId];
+		$currentCityId        = array_key_first($currentCities);
+		$currentSubdistricts  = $currentCityId === null ? [] : $subdistricts[$currentCityId];
+		$currentSubdistrictId = array_key_first($currentSubdistricts);
+		$currentVillages      = $currentSubdistrictId === null ? [] : $villages[$currentSubdistrictId];
 		$coverageAreas        = [];
 		$builder              = $this->modelsManager->createBuilder()
 			->columns([

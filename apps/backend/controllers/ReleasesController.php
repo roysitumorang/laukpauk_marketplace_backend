@@ -55,7 +55,7 @@ class ReleasesController extends ControllerBase {
 		$release           = new Release;
 		$release->userType = Release::USER_TYPES[0];
 		if ($this->request->isPost()) {
-			$this->_set_model_attributes($release);
+			$this->_setModelAttributes($release);
 			if ($release->validation() && $release->create()) {
 				$this->flashSession->success('Penambahan data berhasil.');
 				return $this->response->redirect('/admin/releases');
@@ -74,7 +74,7 @@ class ReleasesController extends ControllerBase {
 			return $this->dispatcher->forward(['controller' => 'releases', 'action' => 'index']);
 		}
 		if ($this->request->isPost()) {
-			$this->_set_model_attributes($release);
+			$this->_setModelAttributes($release);
 			if ($release->validation() && $release->update()) {
 				$this->flashSession->success('Update data berhasil.');
 				return $this->response->redirect('/admin/releases');
@@ -87,7 +87,7 @@ class ReleasesController extends ControllerBase {
 		$this->view->release = $release;
 	}
 
-	private function _set_model_attributes(Release &$release) {
+	private function _setModelAttributes(Release &$release) {
 		$release->setVersion($this->request->getPost('version'));
 		$release->setUserType($this->request->getPost('user_type'));
 		$release->setFeatures($this->request->getPost('features'));

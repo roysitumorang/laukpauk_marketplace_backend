@@ -115,7 +115,7 @@
 							<td>{{ coverageArea.villageName }}</td>
 							<td>{% if coverageArea.shippingCost %}Rp. {{ number_format(coverageArea.shippingCost, 0, ',', '.') }}{% else %}-{% endif %}</td>
 							<td>
-								<a href="javascript:void(0)" data-user-id="{{ user.id }}" data-id="{{ coverageArea.villageId }}" class="delete" title="Hapus"><i class="fa fa-trash-o fa-2x"></i></a>
+								<a href="javascript:void(0)" data-id="{{ coverageArea.villageId }}" class="delete" title="Hapus"><i class="fa fa-trash-o fa-2x"></i></a>
 							</td>
 						</tr>
 					{% elsefor %}

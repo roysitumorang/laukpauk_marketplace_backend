@@ -163,7 +163,7 @@ class Order extends ModelBase {
 	}
 
 	function beforeDelete() {
-		foreach ($this->items as $item) {
+		foreach ($this->orderProducts as $item) {
 			$item->delete();
 		}
 	}
@@ -175,7 +175,7 @@ class Order extends ModelBase {
 			'address'   => $this->address,
 			'updatedBy' => $session && $session->has('user_id') ? $session->get('user_id') : $this->createdBy,
 		])->update();
-		$this->_push_notification('new order', [$this->merchant]);
+		$this->_pushNotification('new order', [$this->merchant]);
 	}
 
 	function cancel($cancellationReason) {
@@ -185,7 +185,7 @@ class Order extends ModelBase {
 			'cancellationReason' => $cancellationReason ?: null,
 			'updatedBy'          => $session && $session->has('user_id') ? $session->get('user_id') : $this->createdBy,
 		])->update();
-		$this->_push_notification('cancelled order', [$this->buyer]);
+		$this->_pushNotification('cancelled order', [$this->buyer]);
 	}
 
 	function complete() {
@@ -195,7 +195,9 @@ class Order extends ModelBase {
 				$item->salePackage->assign(['stock' => max(0, $item->salePackage->stock - $item->quantity)])->update();
 				continue;
 			}
-			$item->product->assign(['stock' => max(0, $item->product->stock - $item->quantity)])->update();
+			// stock is kept per merchant, on the merchant's price list entry
+			$userProduct = UserProduct::findFirst(['userId = ?0 AND productId = ?1', 'bind' => [$this->merchantId, $item->productId]]);
+			$userProduct?->assign(['stock' => max(0, $userProduct->stock - $item->quantity)])->update();
 		}
 		$this->assign([
 			'status'         => OrderStatus::Completed->value,
@@ -206,11 +208,13 @@ class Order extends ModelBase {
 			'deposit'   => $this->merchant->deposit - $this->adminFee,
 			'updatedBy' => $session && $session->has('user_id') ? $session->get('user_id') : $this->createdBy,
 		])->update();
-		$this->_push_notification('delivered order', [$this->buyer]);
+		$this->_pushNotification('delivered order', [$this->buyer]);
 	}
 
-	private function _push_notification($templateName, $recipients) {
-		$template     = NotificationTemplate::findFirstByName($templateName);
+	private function _pushNotification($templateName, $recipients) {
+		if (!$template = NotificationTemplate::findFirstByName($templateName)) {
+			return;
+		}
 		$notification = new Notification;
 		$admins       = User::find([
 			'roleId IN ({role_ids:array}) AND status = 1',
@@ -220,7 +224,7 @@ class Order extends ModelBase {
 			$recipients[] = $admin;
 		}
 		foreach (['title', 'adminTargetUrl', 'merchantTargetUrl', 'oldMobileTargetUrl', 'newMobileTargetUrl'] as $attribute) {
-			$notification->$attribute = strtr($template->$attribute, ['{order_id}' => $this->code]);
+			$notification->$attribute = strtr((string) $template->$attribute, ['{order_id}' => $this->code]);
 		}
 		$notification->message                   = $notification->title;
 		$notification->newMobileTargetParameters = json_encode(['orderId' => $this->id]);

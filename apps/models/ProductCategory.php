@@ -46,12 +46,12 @@ class ProductCategory extends ModelBase {
 		$this->name = $this->sanitize($name, ['string', 'trim']);
 	}
 
-	function setNewPermalink(string $newPermalink) {
+	function setNewPermalink(?string $newPermalink) {
 		$this->newPermalink = $newPermalink;
 	}
 
-	function setNewPicture(array $newPicture) {
-		if ($newPicture['tmp_name'] && $newPicture['size'] && !$newPicture['error']) {
+	function setNewPicture(?array $newPicture) {
+		if ($newPicture && $newPicture['tmp_name'] && $newPicture['size'] && !$newPicture['error']) {
 			$this->newPicture = $newPicture;
 		}
 	}

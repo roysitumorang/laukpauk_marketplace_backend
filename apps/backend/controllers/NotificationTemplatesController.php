@@ -36,7 +36,7 @@ class NotificationTemplatesController extends ControllerBase {
 	function createAction() {
 		$notificationTemplate = new NotificationTemplate;
 		if ($this->request->isPost()) {
-			$this->_set_model_attributes($notificationTemplate);
+			$this->_setModelAttributes($notificationTemplate);
 			if ($notificationTemplate->validation() && $notificationTemplate->create()) {
 				$this->flashSession->success('Penambahan data berhasil.');
 				return $this->response->redirect('/admin/notification_templates');
@@ -56,7 +56,7 @@ class NotificationTemplatesController extends ControllerBase {
 			return $this->dispatcher->forward(['controller' => 'notification_templates', 'action' => 'index']);
 		}
 		if ($this->request->isPost()) {
-			$this->_set_model_attributes($notificationTemplate);
+			$this->_setModelAttributes($notificationTemplate);
 			if ($notificationTemplate->validation() && $notificationTemplate->update()) {
 				$this->flashSession->success('Update data berhasil.');
 				return $this->response->redirect('/admin/notification_templates');
@@ -69,7 +69,7 @@ class NotificationTemplatesController extends ControllerBase {
 		$this->view->notificationTemplate = $notificationTemplate;
 	}
 
-	private function _set_model_attributes(NotificationTemplate &$notificationTemplate) {
+	private function _setModelAttributes(NotificationTemplate &$notificationTemplate) {
 		$notificationTemplate->setName($this->request->getPost('name'));
 		$notificationTemplate->setTitle($this->request->getPost('title'));
 		$notificationTemplate->setAdminTargetUrl($this->request->getPost('admin_target_url'));

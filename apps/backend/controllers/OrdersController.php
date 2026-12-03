@@ -183,6 +183,7 @@ class OrdersController extends ControllerBase {
 			$newOrder->put('cart', new Map);
 		}
 		if ($this->request->isPost()) {
+			$transaction = null;
 			try {
 				if ($newOrder->get('cart')->isEmpty()) {
 					throw new \Exception('Keranjang belanja masih kosong!');
@@ -258,20 +259,21 @@ QUERY
 					if (!$merchant) {
 						throw new \Exception('Merchant tidak valid!');
 					}
-					$order                    = new Order;
-					$orderProducts            = [];
-					$order->merchantId        = $merchant->id;
-					$order->name              = $buyer->name;
-					$order->mobilePhone       = $buyer->mobilePhone;
-					$order->address           = $this->request->getPost('address');
-					$order->villageId         = $buyer->villageId;
-					$order->subdistrictId     = $buyer->subdistrictId;
-					$order->originalBill      = 0;
-					$order->scheduledDelivery = $scheduledDelivery->format('Y-m-d H:i:s');
-					$order->note              = null;
-					$order->buyerId           = $buyer->id;
-					$order->createdBy         = $this->currentUser->id;
-					$order->setTransaction($this->transactionManager->get());
+					$order                      = new Order;
+					$orderProducts              = [];
+					$order->merchantId          = $merchant->id;
+					$order->name                = $buyer->name;
+					$order->mobilePhone         = $buyer->mobilePhone;
+					$order->address             = $this->request->getPost('address');
+					$order->villageId           = $buyer->villageId;
+					$order->subdistrictId       = $buyer->subdistrictId;
+					$order->originalBill        = 0;
+					$order->scheduledDelivery   = $scheduledDelivery->format('Y-m-d H:i:s');
+					$order->note                = null;
+					$order->buyerId             = $buyer->id;
+					$order->createdBy           = $this->currentUser->id;
+					$transaction              ??= $this->transactionManager->get();
+					$order->setTransaction($transaction);
 					foreach ($items as $userProductId => $quantity) {
 						$product = $this->db->fetchOne('SELECT b.id, b.name, b.stock_unit, a.price, a.stock FROM user_product a JOIN products b ON a.product_id = b.id WHERE a.published = 1 AND b.published = 1 AND a.price > 0 AND a.stock > 0 AND a.user_id = ? AND a.id = ?', Db::FETCH_OBJ, [$merchant->id, $userProductId]);
 						if (!$product) {
@@ -319,7 +321,9 @@ QUERY
 					$order->discount  = min($order->finalBill, $discount);
 					$order->finalBill = $order->finalBill - $order->discount + $order->shippingCost;
 					$discount         = max($discount - $order->discount, 0);
-					$order->create();
+					if (!$order->create()) {
+						throw new \Exception(implode(' ', array_map(strval(...), $order->getMessages())) ?: 'Order gagal disimpan!');
+					}
 				}
 				$params = [];
 				if ($buyer->name != $this->request->getPost('name')) {
@@ -331,9 +335,14 @@ QUERY
 				if ($params) {
 					$buyer->assign($params)->update();
 				}
+				// the orders were saved in one transaction; without a commit it is rolled back when the request ends
+				$transaction?->commit();
 				$this->flashSession->success('Order berhasil ditambah!');
 				return $this->response->redirect('/admin/orders');
 			} catch (\Exception $e) {
+				if ($transaction?->isValid()) {
+					$transaction->rollback();
+				}
 				$this->flashSession->error($e->getMessage());
 			}
 		}

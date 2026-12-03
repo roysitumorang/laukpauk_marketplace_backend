@@ -77,7 +77,7 @@ class CouponsController extends ControllerBase {
 	function createAction() {
 		$coupon = new Coupon;
 		if ($this->request->isPost()) {
-			$this->_set_model_attributes($coupon);
+			$this->_setModelAttributes($coupon);
 			if ($coupon->validation() && $coupon->create()) {
 				$this->flashSession->success('Penambahan kupon berhasil.');
 				return $this->response->redirect('/coupons');
@@ -87,7 +87,7 @@ class CouponsController extends ControllerBase {
 				$this->flashSession->error($error);
 			}
 		}
-		$this->_prepare_form($coupon);
+		$this->_prepareForm($coupon);
 	}
 
 	function updateAction($id) {
@@ -97,7 +97,7 @@ class CouponsController extends ControllerBase {
 			return $this->dispatcher->forward(['controller' => 'coupons', 'action' => 'index']);
 		}
 		if ($this->request->isPost()) {
-			$this->_set_model_attributes($coupon);
+			$this->_setModelAttributes($coupon);
 			if ($coupon->validation() && $coupon->update()) {
 				$this->flashSession->success('Update kupon berhasil.');
 				return $this->response->redirect('/coupons');
@@ -107,17 +107,17 @@ class CouponsController extends ControllerBase {
 				$this->flashSession->error($error);
 			}
 		}
-		$this->_prepare_form($coupon);
+		$this->_prepareForm($coupon);
 	}
 
-	private function _prepare_form(Coupon &$coupon) {
+	private function _prepareForm(Coupon &$coupon) {
 		$this->view->coupon        = $coupon;
 		$this->view->discountTypes = Coupon::DISCOUNT_TYPES;
 		$this->view->status        = Coupon::STATUS;
 		$this->view->usageTypes    = Coupon::USAGE_TYPES;
 	}
 
-	private function _set_model_attributes(Coupon &$coupon) {
+	private function _setModelAttributes(Coupon &$coupon) {
 		if (!$coupon->id) {
 			$coupon->userId = $this->currentUser->id;
 			$coupon->code   = $this->request->getPost('code');

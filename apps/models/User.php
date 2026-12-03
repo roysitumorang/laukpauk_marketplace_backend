@@ -246,8 +246,8 @@ class User extends ModelBase {
 		}
 	}
 
-	function setNewAvatar(File $newAvatar) {
-		if ($newAvatar->getTempName() && $newAvatar->getSize() && !$newAvatar->getError()) {
+	function setNewAvatar(?File $newAvatar) {
+		if ($newAvatar && $newAvatar->getTempName() && $newAvatar->getSize() && !$newAvatar->getError()) {
 			$this->newAvatar = $newAvatar;
 		}
 	}

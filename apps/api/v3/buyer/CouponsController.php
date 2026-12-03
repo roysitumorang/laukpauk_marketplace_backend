@@ -7,7 +7,7 @@ use Phalcon\Db\Enum as Db;
 
 class CouponsController extends ControllerBase {
 	function checkAction() {
-		$code       = $this->_server->coupon_code;
+		$code       = $this->_server->coupon_code ?? null;
 		$appVersion = $this->request->getServer('HTTP_APP_VERSION');
 		$total      = 0;
 		$today      = $this->currentDatetime->format('Y-m-d');
@@ -51,7 +51,7 @@ QUERY
 				(!$coupon->multiple_use && $coupon->personal_usage >= 1)) {
 				throw new \Exception("Kode voucher {$code} tidak valid! Silahkan cek lagi atau kosongkan untuk melanjutkan pemesanan.");
 			}
-			foreach ($this->_server->orders as $cart) {
+			foreach ($this->_server->orders ?? [] as $cart) {
 				$params = [<<<QUERY
 					SELECT
 						a.id,

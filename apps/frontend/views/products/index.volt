@@ -76,9 +76,6 @@
 								<font size="4">{{ product.name }}</font><br>
 								<strong>ID :</strong>&nbsp;#{{ product.id }}<br>
 								<strong>Satuan :</strong>&nbsp;{{ product.stockUnit }}<br>
-								{% if product.lifetime %}
-								<strong>Masa Pakai :</strong>&nbsp;{{ product.lifetime }} hari<br>
-								{% endif %}
 								<strong>Kategori :</strong>&nbsp;{{ product.category.name }}
 							</td>
 							<td{{ background }} class="text-center">

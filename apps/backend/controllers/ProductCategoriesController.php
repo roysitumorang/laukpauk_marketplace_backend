@@ -62,13 +62,13 @@ class ProductCategoriesController extends ControllerBase {
 		$this->view->page       = $page;
 		$this->view->pages      = $pages;
 		$this->view->categories = $categories;
-		$this->_prepare_datas();
+		$this->_prepareDatas();
 	}
 
 	function createAction() {
 		$category = new ProductCategory;
 		if ($this->request->isPost()) {
-			$this->_set_model_attributes($category);
+			$this->_setModelAttributes($category);
 			if ($category->validation() && $category->create()) {
 				$this->flashSession->success('Penambahan kategori berhasil.');
 				return $this->response->redirect('/admin/product_categories');
@@ -78,7 +78,7 @@ class ProductCategoriesController extends ControllerBase {
 				$this->flashSession->error($error);
 			}
 		}
-		$this->_prepare_datas($category);
+		$this->_prepareDatas($category);
 	}
 
 	function updateAction($id) {
@@ -90,7 +90,7 @@ class ProductCategoriesController extends ControllerBase {
 		$oldName = $category->name;
 		$category->thumbnail = $category->thumbnail(120);
 		if ($this->request->isPost()) {
-			$this->_set_model_attributes($category);
+			$this->_setModelAttributes($category);
 			if ($category->validation() && $category->update()) {
 				$oldName != $category->name && $this->db->execute("UPDATE products a SET keywords = TO_TSVECTOR('simple', b.name || ' ' || a.name) FROM product_categories b WHERE a.product_category_id = b.id AND b.id = ?", [$category->id]);
 				$this->flashSession->success('Update kategori berhasil.');
@@ -101,7 +101,7 @@ class ProductCategoriesController extends ControllerBase {
 				$this->flashSession->error($error);
 			}
 		}
-		$this->_prepare_datas($category);
+		$this->_prepareDatas($category);
 	}
 
 	function toggleStatusAction($id) {
@@ -137,11 +137,11 @@ class ProductCategoriesController extends ControllerBase {
 		return $this->response->redirect('/admin/product_categories');
 	}
 
-	private function _prepare_datas(?ProductCategory $category = null) {
+	private function _prepareDatas(?ProductCategory $category = null) {
 		$this->view->category = $category;
 	}
 
-	private function _set_model_attributes(&$category) {
+	private function _setModelAttributes(&$category) {
 		$category->setName($this->request->getPost('name'));
 		$category->setNewPermalink($this->request->getPost('new_permalink'));
 		$category->setPublished($this->request->getPost('published'));
@@ -149,6 +149,6 @@ class ProductCategoriesController extends ControllerBase {
 		$category->setMetaTitle($this->request->getPost('meta_title'));
 		$category->setMetaDesc($this->request->getPost('meta_desc'));
 		$category->setMetaKeyword($this->request->getPost('meta_keyword'));
-		$category->setNewPicture($_FILES['picture']);
+		$category->setNewPicture($_FILES['picture'] ?? null);
 	}
 }

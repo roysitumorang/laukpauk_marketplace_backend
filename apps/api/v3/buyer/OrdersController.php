@@ -116,6 +116,7 @@ QUERY
 
 	function createAction() {
 		$deviceToken = $this->_post->device_token ?? null;
+		$transaction = null;
 		try {
 			if (!$this->request->isPost()) {
 				throw new \Exception('Request tidak valid!');
@@ -222,20 +223,21 @@ QUERY
 				if (!$merchant) {
 					throw new \Exception('Order Anda tidak valid!');
 				}
-				$order                    = new Order;
-				$orderProducts            = [];
-				$order->merchantId        = $merchant->id;
-				$order->name              = $this->_post->delivery->name;
-				$order->mobilePhone       = $this->_currentUser->mobilePhone;
-				$order->address           = $this->_post->delivery->address;
-				$order->villageId         = $this->_currentUser->villageId;
-				$order->subdistrictId     = $this->_currentUser->subdistrictId;
-				$order->originalBill      = 0;
-				$order->scheduledDelivery = $deliveryDate->format('Y-m-d H:i:s');
-				$order->note              = property_exists($cart, 'note') ? $cart->note : null;
-				$order->buyerId           = $this->_currentUser->id;
-				$order->createdBy         = $this->_currentUser->id;
-				$order->setTransaction($this->transactionManager->get());
+				$order                      = new Order;
+				$orderProducts              = [];
+				$order->merchantId          = $merchant->id;
+				$order->name                = $this->_post->delivery->name;
+				$order->mobilePhone         = $this->_currentUser->mobilePhone;
+				$order->address             = $this->_post->delivery->address;
+				$order->villageId           = $this->_currentUser->villageId;
+				$order->subdistrictId       = $this->_currentUser->subdistrictId;
+				$order->originalBill        = 0;
+				$order->scheduledDelivery   = $deliveryDate->format('Y-m-d H:i:s');
+				$order->note                = property_exists($cart, 'note') ? $cart->note : null;
+				$order->buyerId             = $this->_currentUser->id;
+				$order->createdBy           = $this->_currentUser->id;
+				$transaction              ??= $this->transactionManager->get();
+				$order->setTransaction($transaction);
 				foreach ($cart->products as $item) {
 					$product = $this->db->fetchOne('SELECT b.id, b.name, b.stock_unit, a.price, a.stock FROM user_product a JOIN products b ON a.product_id = b.id WHERE a.published = 1 AND b.published = 1 AND a.price > 0 AND a.stock > 0 AND a.user_id = ? AND a.id = ?', Db::FETCH_OBJ, [$merchant->id, $item->id]);
 					if (!$product) {
@@ -295,7 +297,9 @@ QUERY
 				$order->discount  = min($order->finalBill, $discount);
 				$order->finalBill = $order->finalBill - $order->discount + $order->shippingCost;
 				$discount         = max($discount - $order->discount, 0);
-				$order->create();
+				if (!$order->create()) {
+					throw new \Exception('Order Anda tidak valid!');
+				}
 			}
 			$params = [];
 			if ($this->_currentUser->name != $this->_post->delivery->name) {
@@ -308,9 +312,14 @@ QUERY
 				$params['updatedBy'] = $this->_currentUser->id;
 				$this->_currentUser->assign($params)->update();
 			}
+			// the orders were saved in one transaction; without a commit it is rolled back when the request ends
+			$transaction?->commit();
 			$this->_response['status'] = 1;
 			throw new \Exception('Terima kasih, order Anda segera kami proses.');
 		} catch (\Exception $e) {
+			if ($transaction?->isValid()) {
+				$transaction->rollback();
+			}
 			$this->_response['message'] = $e->getMessage();
 		}
 		$this->response->setJsonContent($this->_response, JSON_NUMERIC_CHECK | JSON_UNESCAPED_SLASHES);

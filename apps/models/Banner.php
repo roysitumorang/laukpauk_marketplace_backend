@@ -35,8 +35,8 @@ class Banner extends ModelBase {
 		$this->published = $published;
 	}
 
-	function setNewFile(File $newFile) {
-		if ($newFile->getTempName() && $newFile->getSize() && !$newFile->getError()) {
+	function setNewFile(?File $newFile) {
+		if ($newFile && $newFile->getTempName() && $newFile->getSize() && !$newFile->getError()) {
 			$this->newFile = $newFile;
 		}
 	}

@@ -62,8 +62,8 @@ class Product extends ModelBase {
 		$this->stockUnit = $this->sanitize($stockUnit, ['string', 'trim']);
 	}
 
-	function setNewPicture(File $newPicture) {
-		if ($newPicture->getTempName() && $newPicture->getSize() && !$newPicture->getError()) {
+	function setNewPicture(?File $newPicture) {
+		if ($newPicture && $newPicture->getTempName() && $newPicture->getSize() && !$newPicture->getError()) {
 			$this->newPicture = $newPicture;
 		}
 	}
