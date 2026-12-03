@@ -19,8 +19,8 @@ class OrdersController extends ControllerBase {
 				a.id,
 				a.code,
 				a.status,
-				a.final_bill AS "finalBill",
-				a.scheduled_delivery AS "scheduledDelivery",
+				a.final_bill,
+				a.scheduled_delivery,
 				b.company,
 				b.address
 			FROM
@@ -33,7 +33,7 @@ QUERY
 		);
 		$result->setFetchMode(Db::FETCH_OBJ);
 		while ($order = $result->fetch()) {
-			$schedule        = new DateTime($order->scheduledDelivery, $this->currentDatetime->getTimezone());
+			$schedule        = new DateTime($order->scheduled_delivery, $this->currentDatetime->getTimezone());
 			$order->delivery = [
 				'day'    => $this->_dateFormatter->format($schedule),
 				'hour'   => $schedule->format('G'),
@@ -67,8 +67,8 @@ QUERY
 				$params = [<<<QUERY
 					SELECT
 						a.id,
-						b.shipping_cost AS "shippingCost",
-						a.minimum_purchase AS "minimumPurchase"
+						b.shipping_cost,
+						a.minimum_purchase
 					FROM
 						users a
 						JOIN coverage_area b ON a.id = b.user_id
@@ -85,7 +85,7 @@ QUERY
 				}
 				$purchase = 0;
 				foreach ($cart->products as $item) {
-					$product = $this->db->fetchOne('SELECT b.id, b.name, b.stock_unit AS "stockUnit", a.price, a.stock FROM user_product a JOIN products b ON a.product_id = b.id WHERE a.published = 1 AND b.published = 1 AND a.price > 0 AND a.stock > 0 AND a.user_id = ? AND a.id = ?', Db::FETCH_OBJ, [$merchant->id, $item->id]);
+					$product = $this->db->fetchOne('SELECT b.id, b.name, b.stock_unit, a.price, a.stock FROM user_product a JOIN products b ON a.product_id = b.id WHERE a.published = 1 AND b.published = 1 AND a.price > 0 AND a.stock > 0 AND a.user_id = ? AND a.id = ?', Db::FETCH_OBJ, [$merchant->id, $item->id]);
 					if (!$product) {
 						throw new \Exception('Order Anda tidak valid');
 					}
@@ -98,7 +98,7 @@ QUERY
 					}
 					$purchase += min(max($item->quantity, 0), $salePackage->stock) * $salePackage->price;
 				}
-				if ($purchase < $merchant->minimumPurchase) {
+				if ($purchase < $merchant->minimum_purchase) {
 					throw new \Exception('Order Anda tidak valid!');
 				}
 				$total += $purchase;
@@ -166,14 +166,14 @@ QUERY
 				$params = [<<<QUERY
 					SELECT
 						a.id,
-						a.price_discount AS "priceDiscount",
-						a.discount_type AS "discountType",
-						a.multiple_use AS "multipleUse",
-						a.minimum_purchase AS "minimumPurchase",
-						d.version AS "minimumVersion",
-						a.maximum_usage AS "maximumUsage",
-						COUNT(DISTINCT b.id) AS "personalUsage",
-						COUNT(DISTINCT c.id) AS "totalUsage"
+						a.price_discount,
+						a.discount_type,
+						a.multiple_use,
+						a.minimum_purchase,
+						d.version AS minimum_version,
+						a.maximum_usage,
+						COUNT(DISTINCT b.id) AS personal_usage,
+						COUNT(DISTINCT c.id) AS total_usage
 					FROM
 						coupons a
 						LEFT JOIN orders b ON a.id = b.coupon_id AND b.status != '1' AND b.buyer_id = ?
@@ -195,11 +195,11 @@ QUERY
 				$coupon = $this->db->fetchOne(array_shift($params), Db::FETCH_OBJ, $params);
 				if (!$coupon) {
 					throw new \Exception('Order Anda tidak valid!');
-				} else if ($coupon->maximumUsage && $coupon->totalUsage >= $coupon->maximumUsage) {
+				} else if ($coupon->maximum_usage && $coupon->total_usage >= $coupon->maximum_usage) {
 					throw new \Exception('Pemakaian voucher udah melebihi batas maksimal!');
-				} else if ($coupon->minimumVersion && (!$this->_post->app_version || !Release::findFirst(['userType = ?0 AND version = ?1', 'bind' => ['buyer', $this->_post->app_version]]) || $this->_post->app_version < $coupon->minimumVersion)) {
-					throw new \Exception('Voucher berlaku untuk versi minimal ' . $coupon->minimumVersion . '! Silahkan upgrade aplikasi Anda.');
-				} else if (!$coupon->multipleUse && $coupon->personalUsage >= 1) {
+				} else if ($coupon->minimum_version && (!$this->_post->app_version || !Release::findFirst(['userType = ?0 AND version = ?1', 'bind' => ['buyer', $this->_post->app_version]]) || $this->_post->app_version < $coupon->minimum_version)) {
+					throw new \Exception('Voucher berlaku untuk versi minimal ' . $coupon->minimum_version . '! Silahkan upgrade aplikasi Anda.');
+				} else if (!$coupon->multiple_use && $coupon->personal_usage >= 1) {
 					throw new \Exception('Voucher cuma berlaku untuk sekali pemakaian!');
 				}
 			}
@@ -207,8 +207,8 @@ QUERY
 				$params = [<<<QUERY
 					SELECT
 						a.id,
-						b.shipping_cost AS "shippingCost",
-						a.minimum_purchase AS "minimumPurchase"
+						b.shipping_cost,
+						a.minimum_purchase
 					FROM
 						users a
 						JOIN coverage_area b ON a.id = b.user_id
@@ -239,7 +239,7 @@ QUERY
 				$transaction              ??= $this->transactionManager->get();
 				$order->setTransaction($transaction);
 				foreach ($cart->products as $item) {
-					$product = $this->db->fetchOne('SELECT b.id, b.name, b.stock_unit AS "stockUnit", a.price, a.stock FROM user_product a JOIN products b ON a.product_id = b.id WHERE a.published = 1 AND b.published = 1 AND a.price > 0 AND a.stock > 0 AND a.user_id = ? AND a.id = ?', Db::FETCH_OBJ, [$merchant->id, $item->id]);
+					$product = $this->db->fetchOne('SELECT b.id, b.name, b.stock_unit, a.price, a.stock FROM user_product a JOIN products b ON a.product_id = b.id WHERE a.published = 1 AND b.published = 1 AND a.price > 0 AND a.stock > 0 AND a.user_id = ? AND a.id = ?', Db::FETCH_OBJ, [$merchant->id, $item->id]);
 					if (!$product) {
 						throw new \Exception('Order Anda tidak valid');
 					}
@@ -247,7 +247,7 @@ QUERY
 					$orderProduct->productId  = $product->id;
 					$orderProduct->name       = $product->name;
 					$orderProduct->price      = $product->price;
-					$orderProduct->stockUnit  = $product->stockUnit;
+					$orderProduct->stockUnit  = $product->stock_unit;
 					$orderProduct->quantity   = min(max($item->quantity, 0), $product->stock);
 					$orderProduct->createdBy  = $this->_currentUser->id;
 					$order->originalBill     += $orderProduct->quantity * $product->price;
@@ -268,12 +268,12 @@ QUERY
 					$order->originalBill         += $orderProduct->quantity * $salePackage->price;
 					$orderProducts[]              = $orderProduct;
 				}
-				if ($order->originalBill < $merchant->minimumPurchase || !$orderProducts) {
+				if ($order->originalBill < $merchant->minimum_purchase || !$orderProducts) {
 					throw new \Exception('Order Anda tidak valid!');
 				}
 				$order->finalBill     = $order->originalBill;
 				$order->discount      = 0;
-				$order->shippingCost  = $merchant->shippingCost;
+				$order->shippingCost  = $merchant->shipping_cost;
 				$order->orderProducts = $orderProducts;
 				if (!$order->validation()) {
 					throw new \Exception('Order Anda tidak valid!');
@@ -285,10 +285,10 @@ QUERY
 				throw new \Exception('Belanja minimal Rp. ' . number_format($minimumPurchase) . ' untuk dapat diproses!');
 			}
 			if ($coupon) {
-				if ($total < $coupon->minimumPurchase) {
+				if ($total < $coupon->minimum_purchase) {
 					throw new \Exception('Order Anda tidak valid!');
 				}
-				$discount = $coupon->discountType == 1 ? $coupon->priceDiscount : ceil($coupon->priceDiscount * $total / 100);
+				$discount = $coupon->discount_type == 1 ? $coupon->price_discount : ceil($coupon->price_discount * $total / 100);
 			}
 			foreach ($orders as $order) {
 				if ($discount) {

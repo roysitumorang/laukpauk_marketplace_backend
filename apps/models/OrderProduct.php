@@ -76,7 +76,7 @@ class OrderProduct extends ModelBase {
 			SELECT
 				c.id,
 				c.name,
-				c.stock_unit AS "stockUnit",
+				c.stock_unit,
 				b.price,
 				b.published,
 				a.quantity
@@ -98,7 +98,7 @@ QUERY
 				'productId'     => $item->id,
 				'name'          => $item->name,
 				'price'         => $item->price,
-				'stockUnit'     => $item->stockUnit,
+				'stockUnit'     => $item->stock_unit,
 				'quantity'      => $item->quantity * $this->quantity,
 				'createdBy'     => $this->createdBy,
 				'createdAt'     => $this->createdAt,

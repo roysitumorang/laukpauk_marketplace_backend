@@ -94,7 +94,7 @@
 								</tr>
 								<tr>
 									<td>Total Order / Pending / Completed / Cancelled</td>
-									<td>{{ total.orders }} / {{ total.pendingOrders }} / {{ total.completedOrders }} / {{ total.cancelledOrders }}</td>
+									<td>{{ total.orders }} / {{ total.pending_orders }} / {{ total.completed_orders }} / {{ total.cancelled_orders }}</td>
 								</tr>
 								{% if user.role.name == 'Merchant' %}
 								<tr>

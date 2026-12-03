@@ -36,7 +36,7 @@
 											<strong>Group Produk</strong>
 											<select name="product_group_id">
 												{% for item in productGroups %}
-													<option value="{{ item.id }}"{% if item.id == productGroup.id %} selected{% endif %}>{{ item.name }} ({{ item.totalProducts }})</option>
+													<option value="{{ item.id }}"{% if item.id == productGroup.id %} selected{% endif %}>{{ item.name }} ({{ item.total_products }})</option>
 												{% endfor %}
 											</select>
 											<br>
@@ -45,7 +45,7 @@
 											<select name="product_category_id">
 												<option value="">Semua Kategori</option>
 												{% for item in productCategories %}
-													<option value="{{ item.id }}"{% if item.id == productCategoryId %} selected{% endif %}>{{ item.name }} ({{ item.totalProducts }})</option>
+													<option value="{{ item.id }}"{% if item.id == productCategoryId %} selected{% endif %}>{{ item.name }} ({{ item.total_products }})</option>
 												{% endfor %}
 											</select>
 											<strong>Nama Produk</strong>

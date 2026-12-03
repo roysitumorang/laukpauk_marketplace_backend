@@ -98,14 +98,14 @@
 									<br>
 									<i class="fa fa-user"></i> {{ item.company }}
 									<br>
-									<i class="fa fa-mobile"></i> {{ item.mobilePhone }}
+									<i class="fa fa-mobile"></i> {{ item.mobile_phone }}
 									<br>
 									<i class="fa fa-map-marker"></i> {{ item.address }}
 								{% endif %}
 							</td>
 							<td class="text-nowrap">
 								{{ tag.selectField('quantity[' ~ item.id ~ ']', item.quantities, item.quantity, ['id': 'quantity_' ~ item.id, 'class': 'quantity', 'data-id': item.id]) }}
-								x Rp. {{ item.price | number_format }} @ {{ item.stockUnit }}
+								x Rp. {{ item.price | number_format }} @ {{ item.stock_unit }}
 							</td>
 							<td><b>Rp. {{ (item.quantity * item.price) | number_format }}</b></td>
 							<td>

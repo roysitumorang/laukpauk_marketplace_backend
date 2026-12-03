@@ -168,7 +168,7 @@ class ProductsController extends ControllerBase {
 
 	private function _prepareDatas() {
 		$categories = [];
-		$result     = $this->db->query("SELECT a.id, a.name, COUNT(b.id) AS \"totalProducts\" FROM product_categories a LEFT JOIN products b ON a.id = b.product_category_id WHERE a.user_id = {$this->currentUser->id} GROUP BY a.id ORDER BY a.user_id NULLS FIRST, a.name ASC");
+		$result     = $this->db->query("SELECT a.id, a.name, COUNT(b.id) AS total_products FROM product_categories a LEFT JOIN products b ON a.id = b.product_category_id WHERE a.user_id = {$this->currentUser->id} GROUP BY a.id ORDER BY a.user_id NULLS FIRST, a.name ASC");
 		$result->setFetchMode(Db::FETCH_OBJ);
 		while ($row = $result->fetch()) {
 			$categories[] = $row;

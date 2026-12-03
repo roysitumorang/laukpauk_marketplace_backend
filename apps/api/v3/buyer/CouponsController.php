@@ -18,14 +18,14 @@ class CouponsController extends ControllerBase {
 			$params = [<<<QUERY
 				SELECT
 					a.id,
-					a.price_discount AS "priceDiscount",
-					a.discount_type AS "discountType",
-					a.multiple_use AS "multipleUse",
-					a.minimum_purchase AS "minimumPurchase",
-					d.version AS "minimumVersion",
-					a.maximum_usage AS "maximumUsage",
-					COUNT(DISTINCT b.id) AS "personalUsage",
-					COUNT(DISTINCT c.id) AS "totalUsage"
+					a.price_discount,
+					a.discount_type,
+					a.multiple_use,
+					a.minimum_purchase,
+					d.version AS minimum_version,
+					a.maximum_usage,
+					COUNT(DISTINCT b.id) AS personal_usage,
+					COUNT(DISTINCT c.id) AS total_usage
 				FROM
 					coupons a
 					LEFT JOIN orders b ON a.id = b.coupon_id AND b.status != '1' AND b.buyer_id = ?
@@ -46,9 +46,9 @@ QUERY
 			];
 			$coupon = $this->db->fetchOne(array_shift($params), Db::FETCH_OBJ, $params);
 			if (!$coupon ||
-				($coupon->maximumUsage && $coupon->totalUsage >= $coupon->maximumUsage) ||
-				($coupon->minimumVersion && (!$appVersion || !Release::findFirst(['userType = ?0 AND version = ?1', 'bind' => ['buyer', $appVersion]]) || $appVersion < $coupon->minimumVersion)) ||
-				(!$coupon->multipleUse && $coupon->personalUsage >= 1)) {
+				($coupon->maximum_usage && $coupon->total_usage >= $coupon->maximum_usage) ||
+				($coupon->minimum_version && (!$appVersion || !Release::findFirst(['userType = ?0 AND version = ?1', 'bind' => ['buyer', $appVersion]]) || $appVersion < $coupon->minimum_version)) ||
+				(!$coupon->multiple_use && $coupon->personal_usage >= 1)) {
 				throw new \Exception("Kode voucher {$code} tidak valid! Silahkan cek lagi atau kosongkan untuk melanjutkan pemesanan.");
 			}
 			foreach ($this->_server->orders ?? [] as $cart) {
@@ -56,8 +56,8 @@ QUERY
 					SELECT
 						a.id,
 						a.company,
-						b.shipping_cost AS "shippingCost",
-						a.minimum_purchase AS "minimumPurchase"
+						b.shipping_cost,
+						a.minimum_purchase
 					FROM
 						users a
 						JOIN coverage_area b ON a.id = b.user_id
@@ -87,16 +87,16 @@ QUERY
 					}
 					$purchase += min(max($item->quantity, 0), $salePackage->stock) * $salePackage->price;
 				}
-				if ($purchase < $merchant->minimumPurchase) {
-					throw new \Exception("Order di {$merchant->company} minimal Rp. " . number_format($merchant->minimumPurchase) . " untuk dapat diproses!");
+				if ($purchase < $merchant->minimum_purchase) {
+					throw new \Exception("Order di {$merchant->company} minimal Rp. " . number_format($merchant->minimum_purchase) . " untuk dapat diproses!");
 				}
 				$total += $purchase;
 			}
-			if ($coupon->minimumPurchase && $total < $coupon->minimumPurchase) {
-				throw new \Exception("Kode voucher {$code} berlaku untuk belanja minimal Rp. " . number_format($coupon->minimumPurchase));
+			if ($coupon->minimum_purchase && $total < $coupon->minimum_purchase) {
+				throw new \Exception("Kode voucher {$code} berlaku untuk belanja minimal Rp. " . number_format($coupon->minimum_purchase));
 			}
 			$this->_response['status']           = 1;
-			$this->_response['data']['discount'] = $coupon->discountType == 1 ? $coupon->priceDiscount : ceil($coupon->priceDiscount * $total / 100.0);
+			$this->_response['data']['discount'] = $coupon->discount_type == 1 ? $coupon->price_discount : ceil($coupon->price_discount * $total / 100.0);
 		} catch (\Exception $e) {
 			$this->_response['message'] = $e->getMessage();
 		}

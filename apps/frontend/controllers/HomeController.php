@@ -23,8 +23,8 @@ class HomeController extends ControllerBase {
 		foreach ($this->db->fetchAll("SELECT TO_CHAR(a.name, 'DD') AS date, COUNT(b.id) AS amount FROM dates a LEFT JOIN orders b ON a.name = DATE(b.created_at) AND b.merchant_id = ? AND b.status = 1 WHERE a.name BETWEEN ? AND ? GROUP BY date ORDER BY date", Db::FETCH_OBJ, [$this->currentUser->id, $this->currentDatetime->format('Y-m') . '-01', $this->currentDatetime->format('Y-m-d')]) as $sale) {
 			$dailySales[] = [$sale->date, $sale->amount];
 		}
-		foreach ($this->db->fetchAll("SELECT TO_CHAR(created_at, 'MM') AS \"monthNumber\", TO_CHAR(created_at, 'Mon') AS \"monthName\", COUNT(1) AS amount FROM orders WHERE merchant_id = ? AND status = 1 AND DATE(created_at) BETWEEN ? AND ? GROUP BY \"monthNumber\", \"monthName\" ORDER BY \"monthNumber\"", Db::FETCH_OBJ, [$this->currentUser->id, $this->currentDatetime->format('Y') . '-01-01', $this->currentDatetime->format('Y-m-d')]) as $sale) {
-			$monthlySales[] = [$sale->monthName, $sale->amount];
+		foreach ($this->db->fetchAll("SELECT TO_CHAR(created_at, 'MM') AS month_number, TO_CHAR(created_at, 'Mon') AS month_name, COUNT(1) AS amount FROM orders WHERE merchant_id = ? AND status = 1 AND DATE(created_at) BETWEEN ? AND ? GROUP BY month_number, month_name ORDER BY month_number", Db::FETCH_OBJ, [$this->currentUser->id, $this->currentDatetime->format('Y') . '-01-01', $this->currentDatetime->format('Y-m-d')]) as $sale) {
+			$monthlySales[] = [$sale->month_name, $sale->amount];
 		}
 		foreach ($this->db->fetchAll("SELECT TO_CHAR(created_at, 'YYYY') AS year, COUNT(1) AS amount FROM orders WHERE merchant_id = ? AND status = 1 GROUP BY year ORDER BY year", Db::FETCH_OBJ, [$this->currentUser->id]) as $sale) {
 			$annualSales[] = [$sale->year, $sale->amount];

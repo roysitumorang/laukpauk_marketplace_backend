@@ -123,7 +123,7 @@ class SalePackagesController extends ControllerBase {
 				SELECT
 					a.id,
 					c.name,
-					c.stock_unit AS "stockUnit",
+					c.stock_unit,
 					b.price,
 					b.published,
 					a.quantity
@@ -149,9 +149,9 @@ QUERY
 			}
 			$result = $this->db->query(<<<QUERY
 				SELECT
-					a.id AS "userProductId",
+					a.id AS user_product_id,
 					b.name,
-					b.stock_unit AS "stockUnit"
+					b.stock_unit
 				FROM
 					user_product a
 					JOIN products b ON a.product_id = b.id

@@ -77,14 +77,14 @@ class CoverageAreasController extends ControllerBase {
 		$villages     = [];
 		$result       = $this->db->query(<<<QUERY
 			SELECT
-				a.id AS "provinceId",
-				a.name AS "provinceName",
-				b.id AS "cityId",
-				CONCAT_WS(' ', b.type, b.name) AS "cityName",
-				c.id AS "subdistrictId",
-				c.name AS "subdistrictName",
-				d.id AS "villageId",
-				d.name AS "villageName"
+				a.id AS province_id,
+				a.name AS province_name,
+				b.id AS city_id,
+				CONCAT_WS(' ', b.type, b.name) AS city_name,
+				c.id AS subdistrict_id,
+				c.name AS subdistrict_name,
+				d.id AS village_id,
+				d.name AS village_name
 			FROM provinces a
 			JOIN cities b ON a.id = b.province_id
 			JOIN subdistricts c ON b.id = c.city_id
@@ -92,18 +92,18 @@ class CoverageAreasController extends ControllerBase {
 			WHERE
 				b.id = {$this->currentUser->village->subdistrict->city->id} AND
 				NOT EXISTS(SELECT 1 FROM coverage_area e WHERE e.village_id = d.id AND e.user_id = {$this->currentUser->id})
-			ORDER BY "provinceName", "cityName", "subdistrictName", "villageName"
+			ORDER BY province_name, city_name, subdistrict_name, village_name
 QUERY
 		);
 		$result->setFetchMode(Db::FETCH_OBJ);
 		while ($row = $result->fetch()) {
-			$provinces[$row->provinceId] = $row->provinceName;
-			$cities[$row->provinceId] ??= [];
-			$cities[$row->provinceId][$row->cityId] ??= $row->cityName;
-			$subdistricts[$row->cityId] ??= [];
-			$subdistricts[$row->cityId][$row->subdistrictId] ??= $row->subdistrictName;
-			$villages[$row->subdistrictId] ??= [];
-			$villages[$row->subdistrictId][$row->villageId] ??= $row->villageName;
+			$provinces[$row->province_id] = $row->province_name;
+			$cities[$row->province_id] ??= [];
+			$cities[$row->province_id][$row->city_id] ??= $row->city_name;
+			$subdistricts[$row->city_id] ??= [];
+			$subdistricts[$row->city_id][$row->subdistrict_id] ??= $row->subdistrict_name;
+			$villages[$row->subdistrict_id] ??= [];
+			$villages[$row->subdistrict_id][$row->village_id] ??= $row->village_name;
 		}
 		// every village of the merchant's city may already be covered
 		$currentProvinceId    = array_key_first($provinces);

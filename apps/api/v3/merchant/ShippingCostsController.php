@@ -37,7 +37,7 @@ QUERY;
 		$result             = $this->db->query(strtr($query, ['COUNT(1)' => <<<QUERY
 			a.id,
 			b.name,
-			a.shipping_cost AS "shippingCost"
+			a.shipping_cost
 QUERY
 		]) . " ORDER BY b.name LIMIT {$limit} OFFSET {$offset}", $params);
 		$result->setFetchMode(Db::FETCH_OBJ);
