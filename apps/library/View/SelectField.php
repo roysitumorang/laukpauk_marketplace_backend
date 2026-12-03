@@ -38,10 +38,10 @@ final readonly class SelectField {
 		return (string) $select->fromData(new ArrayData($using ? self::map($options, ...$using) : (is_array($options) ? $options : iterator_to_array($options))));
 	}
 
-	private static function map(iterable $rows, string $value_field, string $label_field): array {
+	private static function map(iterable $rows, string $valueField, string $labelField): array {
 		$options = [];
 		foreach ($rows as $row) {
-			$options[(string) self::field($row, $value_field)] = self::field($row, $label_field);
+			$options[(string) self::field($row, $valueField)] = self::field($row, $labelField);
 		}
 		return $options;
 	}

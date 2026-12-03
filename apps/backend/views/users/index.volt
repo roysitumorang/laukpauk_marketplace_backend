@@ -28,11 +28,11 @@
 					<div id="users" class="tab-pane active">
 						{{ flashSession.output() }}
 						<div style="padding:10px;background:#e5f2ff;font-size:14px;color:#333333">
-							<strong>Total Members:</strong>&nbsp;{{ total_users }} members /
+							<strong>Total Members:</strong>&nbsp;{{ totalUsers }} members /
 							<font size="2">
-								<strong>Pending:</strong>&nbsp;{{ total_pending_users }} /
-								<strong>Aktif:</strong>&nbsp;{{ total_active_users }} /
-								<strong>Suspended:</strong>&nbsp;{{ total_suspended_users }}
+								<strong>Pending:</strong>&nbsp;{{ totalPendingUsers }} /
+								<strong>Aktif:</strong>&nbsp;{{ totalActiveUsers }} /
+								<strong>Suspended:</strong>&nbsp;{{ totalSuspendedUsers }}
 							</font>
 						</div>
 						{{ tag.form(['action': '/admin/users', 'method': 'GET', 'id': 'search']) }}
@@ -40,11 +40,11 @@
 								<tr>
 									<td><i class="fa fa-tag"></i> Status</td>
 									<td>
-										{{ tag.selectField('status', user_status, current_status, []) }}
+										{{ tag.selectField('status', userStatus, currentStatus, []) }}
 									</td>
 									<td class="text-nowrap"><i class="fa fa-users"></i> Role</td>
 									<td>
-										{{ tag.selectField('role_id', roles, current_role, [], ['id', 'name'], '- semua -') }}
+										{{ tag.selectField('role_id', roles, currentRole, [], ['id', 'name'], '- semua -') }}
 									</td>
 								</tr>
 								<tr>
@@ -77,11 +77,11 @@
 										{% if user.email %}
 										<i class="fa fa-envelope"></i>&nbsp;&nbsp;<a href="mailto:{{ user.email }}" target="_blank">{{ user.email }}</a><br>
 										{% endif %}
-										<i class="fa fa-key"></i>&nbsp;&nbsp;{{ user.api_key | orElse('-') }}<br>
-										<i class="fa fa-mobile"></i>&nbsp;&nbsp;{{ user.mobile_phone }}<br>
+										<i class="fa fa-key"></i>&nbsp;&nbsp;{{ user.apiKey | orElse('-') }}<br>
+										<i class="fa fa-mobile"></i>&nbsp;&nbsp;{{ user.mobilePhone }}<br>
 										<i class="fa fa-sign-in"></i>&nbsp;
-										{% if user.last_login %}
-										<a href="/admin/users/{{ user.id }}/login_history">{{ user.last_login }}</a>
+										{% if user.lastLogin %}
+										<a href="/admin/users/{{ user.id }}/login_history">{{ user.lastLogin }}</a>
 										{% else %}
 										No login yet
 										{% endif %}
@@ -93,7 +93,7 @@
 										{% endif %}
 									</td>
 									<td>
-										<i class="fa fa-calendar-check-o"></i> {{ user.created_at | datetime }}<br>
+										<i class="fa fa-calendar-check-o"></i> {{ user.createdAt | datetime }}<br>
 										<br><i class="fa fa-money"></i>&nbsp;{% if user.deposit %}Rp. {{ user.deposit | number_format }}{% else %}-{% endif %}
 									</td>
 									<td>
@@ -129,7 +129,7 @@
 									{% if i == pagination.current %}
 										<b>{{ i }}</b>
 									{% else %}
-										<a href="/admin/users/index{% if current_status %}/status:{{ current_status }}{% endif %}{% if current_role %}/role_id:{{ current_role }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}{% if i > 1 %}/page:{{ i }}{% endif %}">{{ i }}</a>
+										<a href="/admin/users/index{% if currentStatus %}/status:{{ currentStatus }}{% endif %}{% if currentRole %}/role_id:{{ currentRole }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}{% if i > 1 %}/page:{{ i }}{% endif %}">{{ i }}</a>
 									{% endif %}
 								{% endfor %}
 							</p>

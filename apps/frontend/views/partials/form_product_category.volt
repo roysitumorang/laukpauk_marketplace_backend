@@ -11,7 +11,7 @@
 		<tr>
 			<td><b>Permalink</b></td>
 			<td>
-				<input type="text" name="new_permalink" value="{{ category.new_permalink }}" size="40" placeholder="Permalink"><br>
+				<input type="text" name="new_permalink" value="{{ category.newPermalink }}" size="40" placeholder="Permalink"><br>
 				<i>Kosongkan jika Anda ingin system mengisi permalink secara otomatis</i>
 			</td>
 		</tr>
@@ -60,17 +60,17 @@
 		</tr>
 		<tr>
 			<td><b>Meta Title</b></td>
-			<td><input type="text" name="meta_title" value="{{ category.meta_title }}" size="40" placeholder="Meta Title"></td>
+			<td><input type="text" name="meta_title" value="{{ category.metaTitle }}" size="40" placeholder="Meta Title"></td>
 		</tr>
 		<tr>
 			<td><b>Meta Desc</b></td>
 			<td>
-				<textarea name="meta_desc" cols="60" rows="2" placeholder="Meta Desc">{{ category.meta_desc }}</textarea>
+				<textarea name="meta_desc" cols="60" rows="2" placeholder="Meta Desc">{{ category.metaDesc }}</textarea>
 			</td>
 		</tr>
 		<tr>
 			<td><b>Meta Keyword</b></td>
-			<td><input type="text" name="meta_keyword" value="{{ category.meta_keyword }}" size="40" placeholder="Meta Desc"></td>
+			<td><input type="text" name="meta_keyword" value="{{ category.metaKeyword }}" size="40" placeholder="Meta Desc"></td>
 		</tr>
 		<tr>
 			<td>&nbsp;</td>

@@ -48,13 +48,13 @@ class SettingsController extends ControllerBase {
 	}
 
 	private function _render(?Setting $setting = null) {
-		$limit        = $this->config->per_page;
-		$current_page = $this->dispatcher->getParam('page', 'int') ?: 1;
-		$offset       = ($current_page - 1) * $limit;
-		$paginator    = new QueryBuilder([
+		$limit       = $this->config->perPage;
+		$currentPage = $this->dispatcher->getParam('page', 'int') ?: 1;
+		$offset      = ($currentPage - 1) * $limit;
+		$paginator   = new QueryBuilder([
 			'builder' => $this->modelsManager->createBuilder(['order' => 'name'])->from(Setting::class),
 			'limit'   => $limit,
-			'page'    => $current_page,
+			'page'    => $currentPage,
 		]);
 		$page     = $paginator->paginate();
 		$pages    = $this->_setPaginationRange($page);

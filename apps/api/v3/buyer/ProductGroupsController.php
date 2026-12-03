@@ -6,14 +6,14 @@ use Phalcon\Db\Enum as Db;
 
 class ProductGroupsController extends ControllerBase {
 	function indexAction() {
-		$current_page   = $this->dispatcher->getParam('page', 'int', 1);
-		$search_query   = $this->dispatcher->getParam('keyword', 'string') ?: null;
-		$limit          = 10;
-		$product_groups = [];
-		$query          = 'SELECT COUNT(1) FROM product_groups WHERE published = 1';
-		$keywords       = '';
-		if ($search_query) {
-			$words = preg_split('/ /', strtolower($search_query), -1, PREG_SPLIT_NO_EMPTY);
+		$currentPage   = $this->dispatcher->getParam('page', 'int', 1);
+		$searchQuery   = $this->dispatcher->getParam('keyword', 'string') ?: null;
+		$limit         = 10;
+		$productGroups = [];
+		$query         = 'SELECT COUNT(1) FROM product_groups WHERE published = 1';
+		$keywords      = '';
+		if ($searchQuery) {
+			$words = preg_split('/ /', strtolower($searchQuery), -1, PREG_SPLIT_NO_EMPTY);
 			foreach ($words as $i => $word) {
 				$keywords .= ($i > 0 ? ' & ' : '') . $word . ':*';
 			}
@@ -21,25 +21,25 @@ class ProductGroupsController extends ControllerBase {
 				$query .= " AND keywords @@ TO_TSQUERY('{$keywords}')";
 			}
 		}
-		$total_rows  = $this->db->fetchColumn($query);
-		$total_pages = ceil($total_rows / $limit);
-		$offset      = ($current_page - 1) * $limit;
-		$result      = $this->db->query(strtr($query, ['COUNT(1)' => 'name, url' . ($keywords ? ", TS_RANK(keywords, TO_TSQUERY('{$keywords}')) AS relevancy" : '')]) . ' ORDER BY ' . ($keywords ? 'relevancy DESC,' : '') . "name LIMIT {$limit} OFFSET {$offset}");
+		$totalRows  = $this->db->fetchColumn($query);
+		$totalPages = ceil($totalRows / $limit);
+		$offset     = ($currentPage - 1) * $limit;
+		$result     = $this->db->query(strtr($query, ['COUNT(1)' => 'name, url' . ($keywords ? ", TS_RANK(keywords, TO_TSQUERY('{$keywords}')) AS relevancy" : '')]) . ' ORDER BY ' . ($keywords ? 'relevancy DESC,' : '') . "name LIMIT {$limit} OFFSET {$offset}");
 		$result->setFetchMode(Db::FETCH_OBJ);
 		while ($row = $result->fetch()) {
 			unset($row->relevancy);
-			$product_groups[] = $row;
+			$productGroups[] = $row;
 		}
-		if (!$total_rows) {
+		if (!$totalRows) {
 			if ($keywords) {
 				$this->_response['message'] = 'Resep tidak ditemukan.';
-			} else if (!$total_pages) {
+			} else if (!$totalPages) {
 				$this->_response['message'] = 'Resep belum ada.';
 			}
 		} else {
 			$this->_response['status'] = 1;
 		}
-		$this->_response['data']['product_groups'] = $product_groups;
+		$this->_response['data']['product_groups'] = $productGroups;
 		$this->response->setJsonContent($this->_response, JSON_NUMERIC_CHECK | JSON_UNESCAPED_SLASHES);
 		return $this->response;
 	}

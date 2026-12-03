@@ -10,17 +10,17 @@
 	<!-- start: search & user box -->
 	<div class="header-right">
 		<span id="inbox">
-			{{ partial('partials/inbox', ['unread_notifications': unread_notifications, 'unread_messages': unread_messages]) }}
+			{{ partial('partials/inbox', ['unreadNotifications': unreadNotifications, 'unreadMessages': unreadMessages]) }}
 		</span>
 		<span class="separator"></span>
 		<div id="userbox" class="userbox">
 			<a href="#" data-toggle="dropdown">
 				<figure class="profile-picture">
-					<img src="/backend/images/!logged-user.jpg" alt="{{ current_user.name }}" class="img-circle" data-lock-picture="/backend/images/!logged-user.jpg">
+					<img src="/backend/images/!logged-user.jpg" alt="{{ currentUser.name }}" class="img-circle" data-lock-picture="/backend/images/!logged-user.jpg">
 				</figure>
-				<div class="profile-info" data-lock-name="{{ current_user.name }}" data-lock-email="{{ current_user.email }}">
-					<span class="name">{{ current_user.name }}</span>
-					<span class="role">{{ current_user.role.name }}</span>
+				<div class="profile-info" data-lock-name="{{ currentUser.name }}" data-lock-email="{{ currentUser.email }}">
+					<span class="name">{{ currentUser.name }}</span>
+					<span class="role">{{ currentUser.role.name }}</span>
 				</div>
 				<i class="fa custom-caret"></i>
 			</a>

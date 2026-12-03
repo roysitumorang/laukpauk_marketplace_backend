@@ -6,7 +6,7 @@
 			<td>
 				<b><font color="#000099">Kategori</font> <font color="red">*</font></b>
 				<br>
-				{{ tag.selectField('product_category_id', categories, product.product_category_id, []) }}
+				{{ tag.selectField('product_category_id', categories, product.productCategoryId, []) }}
 			</td>
 		</tr>
 		<tr>
@@ -20,7 +20,7 @@
 			<td>
 				<b><font color="#000099">Satuan Produk</font> <font color="red">*</font></b>
 				<br>
-				{{ tag.inputText('stock_unit', product.stock_unit, ['size': 30, 'placeholder': 'Satuan produk']) }}
+				{{ tag.inputText('stock_unit', product.stockUnit, ['size': 30, 'placeholder': 'Satuan produk']) }}
 			</td>
 		</tr>
 		<tr>

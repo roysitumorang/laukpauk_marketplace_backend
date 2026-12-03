@@ -12,10 +12,10 @@ class Setting extends ModelBase {
 	public $id;
 	public $name;
 	public $value;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
 
 

@@ -16,54 +16,54 @@ class AccountController extends ControllerBase {
 	}
 
 	function createAction() {
-		$device_token = $this->_post->device_token ?? null;
+		$deviceToken = $this->_post->device_token ?? null;
 		try {
 			if (!$this->request->isPost()) {
 				throw new \Exception('Request tidak valid!');
 			}
 			$user = new User;
-			if (($village_id = filter_var($this->_post->village_id, FILTER_VALIDATE_INT)) && ($village = Village::findFirst($village_id))) {
-				$user->village_id     = $village->id;
-				$user->subdistrict_id = $village->subdistrict_id;
+			if (($villageId = filter_var($this->_post->village_id, FILTER_VALIDATE_INT)) && ($village = Village::findFirst($villageId))) {
+				$user->villageId     = $village->id;
+				$user->subdistrictId = $village->subdistrictId;
 			}
 			$user->setName($this->_post->name);
 			$user->setNewPassword($this->_post->new_password);
 			$user->setNewPasswordConfirmation($this->_post->new_password);
 			$user->setMobilePhone($this->_post->mobile_phone);
 			$user->setDeposit(0);
-			$user->role_id = Role::BUYER;
-			if ($device_token && strlen($device_token) > 36) {
-				$old_owner = User::findFirstByDeviceToken($device_token);
-				if ($old_owner) {
-					$old_owner->assign(['device_token' => null])->update();
+			$user->roleId = Role::BUYER;
+			if ($deviceToken && strlen($deviceToken) > 36) {
+				$oldOwner = User::findFirstByDeviceToken($deviceToken);
+				if ($oldOwner) {
+					$oldOwner->assign(['deviceToken' => null])->update();
 				}
-				$user->setDeviceToken($device_token);
+				$user->setDeviceToken($deviceToken);
 			}
 			if (!$user->validation() || !$user->create()) {
 				$errors = new Set;
 				foreach ($user->getMessages() as $error) {
-					if ($error->getField() != 'new_password_confirmation') {
+					if ($error->getField() != 'newPasswordConfirmation') {
 						$errors->add($error->getMessage());
 					}
 				}
 				throw new \Exception($errors->join('<br>'));
 			}
-			if ($device_token && strlen($device_token) === 36 && !$user->device_token) {
-				$device = Device::findFirstByToken($device_token);
+			if ($deviceToken && strlen($deviceToken) === 36 && !$user->deviceToken) {
+				$device = Device::findFirstByToken($deviceToken);
 				if (!$device) {
-					$device             = new Device;
-					$device->user       = $user;
-					$device->token      = $device_token;
-					$device->created_by = $user->id;
+					$device            = new Device;
+					$device->user      = $user;
+					$device->token     = $deviceToken;
+					$device->createdBy = $user->id;
 					$device->create();
 				} else {
-					$device->user       = $user;
-					$device->updated_by = $user->id;
+					$device->user      = $user;
+					$device->updatedBy = $user->id;
 					$device->update();
 				}
 			}
 			$this->_response['status']                   = 1;
-			$this->_response['data']['activation_token'] = $user->activation_token;
+			$this->_response['data']['activation_token'] = $user->activationToken;
 		} catch (\Exception $e) {
 			$this->_response['message'] = $e->getMessage();
 		}
@@ -71,20 +71,20 @@ class AccountController extends ControllerBase {
 		return $this->response;
 	}
 
-	function activateAction($activation_token) {
+	function activateAction($activationToken) {
 		try {
 			if (!$this->request->isPost()) {
 				throw new \Exception('Request tidak valid!');
 			}
-			if (!$user = User::findFirst(['status = 0 AND role_id = ?0 AND activation_token = ?1', 'bind' => [Role::BUYER, $activation_token]])) {
+			if (!$user = User::findFirst(['status = 0 AND roleId = ?0 AND activationToken = ?1', 'bind' => [Role::BUYER, $activationToken]])) {
 				throw new \Exception('Token aktivasi tidak valid!');
 			}
 			$user->activate();
-			$current_user = [
+			$currentUser = [
 				'id'           => $user->id,
 				'name'         => $user->name,
 				'role'         => $user->role->name,
-				'mobile_phone' => $user->mobile_phone,
+				'mobile_phone' => $user->mobilePhone,
 				'address'      => $user->address,
 				'village'      => [
 					'id'   => $user->village->id,
@@ -103,11 +103,11 @@ class AccountController extends ControllerBase {
 					'name' => $user->village->subdistrict->city->province->name,
 				],
 			];
-			$payload                                 = ['api_key' => $user->api_key];
+			$payload                                 = ['api_key' => $user->apiKey];
 			$this->_response['status']               = 1;
 			$this->_response['message']              = 'Aktivasi account berhasil!';
-			$this->_response['data']['access_token'] = new BuyerAccessToken($this->config->encryption_key)->issue($payload);
-			$this->_response['data']['current_user'] = $current_user;
+			$this->_response['data']['access_token'] = new BuyerAccessToken($this->config->encryptionKey)->issue($payload);
+			$this->_response['data']['current_user'] = $currentUser;
 		} catch (\Exception $e) {
 			$this->_response['message'] = $e->getMessage();
 		}
@@ -116,7 +116,7 @@ class AccountController extends ControllerBase {
 	}
 
 	function updateAction() {
-		$device_token = $this->_post->device_token ?? null;
+		$deviceToken = $this->_post->device_token ?? null;
 		try {
 			if ($this->request->isOptions()) {
 				$provinces    = [];
@@ -187,7 +187,7 @@ QUERY
 						JOIN coverage_area e ON d.id = e.village_id
 						JOIN users f ON e.user_id = f.id
 					WHERE
-						c.id = {$this->_current_user->village->subdistrict_id}
+						c.id = {$this->_currentUser->village->subdistrictId}
 					GROUP BY d.id
 					ORDER BY d.name
 QUERY
@@ -203,69 +203,69 @@ QUERY
 				$this->_response['data']['villages']     = $villages;
 				throw new \Exception;
 			}
-			if (($village_id = filter_var($this->_post->village_id, FILTER_VALIDATE_INT)) && ($village = Village::findFirst($village_id))) {
-				$this->_current_user->village_id     = $village->id;
-				$this->_current_user->subdistrict_id = $village->subdistrict_id;
+			if (($villageId = filter_var($this->_post->village_id, FILTER_VALIDATE_INT)) && ($village = Village::findFirst($villageId))) {
+				$this->_currentUser->villageId     = $village->id;
+				$this->_currentUser->subdistrictId = $village->subdistrictId;
 			}
-			$this->_current_user->setName($this->_post->name);
-			$this->_current_user->setMobilePhone($this->_post->mobile_phone);
-			$this->_current_user->setAddress($this->_post->address);
-			if (!$this->_current_user->validation() || !$this->_current_user->update()) {
+			$this->_currentUser->setName($this->_post->name);
+			$this->_currentUser->setMobilePhone($this->_post->mobile_phone);
+			$this->_currentUser->setAddress($this->_post->address);
+			if (!$this->_currentUser->validation() || !$this->_currentUser->update()) {
 				$errors = new Set;
-				foreach ($this->_current_user->getMessages() as $error) {
+				foreach ($this->_currentUser->getMessages() as $error) {
 					$errors->add($error->getMessage());
 				}
 				throw new \Exception($errors->join('<br>'));
 			}
-			if ($device_token) {
-				if (strlen($device_token) === 36 && !$this->_current_user->device_token) {
-					$device = Device::findFirstByToken($device_token);
+			if ($deviceToken) {
+				if (strlen($deviceToken) === 36 && !$this->_currentUser->deviceToken) {
+					$device = Device::findFirstByToken($deviceToken);
 					if (!$device) {
-						$device             = new Device;
-						$device->user       = $this->_current_user;
-						$device->token      = $device_token;
-						$device->created_by = $this->_current_user->id;
+						$device            = new Device;
+						$device->user      = $this->_currentUser;
+						$device->token     = $deviceToken;
+						$device->createdBy = $this->_currentUser->id;
 						$device->create();
 					} else {
-						$device->user       = $this->_current_user;
-						$device->updated_by = $this->_current_user->id;
+						$device->user      = $this->_currentUser;
+						$device->updatedBy = $this->_currentUser->id;
 						$device->update();
 					}
-				} else if ($device_token != $this->_current_user->device_token) {
-					$old_owner = User::findFirst(['id != ?0 AND device_token = ?1', 'bind' => [$this->_current_user->id, $device_token]]);
-					if ($old_owner) {
-						$old_owner->assign(['device_token' => null])->update();
+				} else if ($deviceToken != $this->_currentUser->deviceToken) {
+					$oldOwner = User::findFirst(['id != ?0 AND deviceToken = ?1', 'bind' => [$this->_currentUser->id, $deviceToken]]);
+					if ($oldOwner) {
+						$oldOwner->assign(['deviceToken' => null])->update();
 					}
-					$this->_current_user->assign(['device_token' => $device_token])->update();
-					$this->_current_user->getDevices()->delete();
+					$this->_currentUser->assign(['deviceToken' => $deviceToken])->update();
+					$this->_currentUser->getDevices()->delete();
 				}
 			}
-			$current_user = [
-				'id'           => $this->_current_user->id,
-				'name'         => $this->_current_user->name,
-				'role'         => $this->_current_user->role->name,
-				'mobile_phone' => $this->_current_user->mobile_phone,
-				'address'      => $this->_current_user->address,
+			$currentUser = [
+				'id'           => $this->_currentUser->id,
+				'name'         => $this->_currentUser->name,
+				'role'         => $this->_currentUser->role->name,
+				'mobile_phone' => $this->_currentUser->mobilePhone,
+				'address'      => $this->_currentUser->address,
 				'village'      => [
-					'id'   => $this->_current_user->village->id,
-					'name' => $this->_current_user->village->name,
+					'id'   => $this->_currentUser->village->id,
+					'name' => $this->_currentUser->village->name,
 				],
 				'subdistrict'  => [
-					'id'   => $this->_current_user->village->subdistrict->id,
-					'name' => $this->_current_user->village->subdistrict->name,
+					'id'   => $this->_currentUser->village->subdistrict->id,
+					'name' => $this->_currentUser->village->subdistrict->name,
 				],
 				'city'         => [
-					'id'   => $this->_current_user->village->subdistrict->city->id,
-					'name' => $this->_current_user->village->subdistrict->city->name,
+					'id'   => $this->_currentUser->village->subdistrict->city->id,
+					'name' => $this->_currentUser->village->subdistrict->city->name,
 				],
 				'province'     => [
-					'id'   => $this->_current_user->village->subdistrict->city->province->id,
-					'name' => $this->_current_user->village->subdistrict->city->province->name,
+					'id'   => $this->_currentUser->village->subdistrict->city->province->id,
+					'name' => $this->_currentUser->village->subdistrict->city->province->name,
 				],
 			];
 			$this->_response['status']               = 1;
 			$this->_response['message']              = 'Update profil berhasil!';
-			$this->_response['data']['current_user'] = $current_user;
+			$this->_response['data']['current_user'] = $currentUser;
 		} catch (\Exception $e) {
 			$this->_response['message'] = $e->getMessage();
 		}
@@ -274,7 +274,7 @@ QUERY
 	}
 
 	function authorizeAction() {
-		$device_token = $this->_post->device_token ?? null;
+		$deviceToken = $this->_post->device_token ?? null;
 		try {
 			$errors = new Set;
 			if (!$this->_post->mobile_phone) {
@@ -286,41 +286,41 @@ QUERY
 			if (!$errors->isEmpty()) {
 				throw new \Exception($errors->join('<br>'));
 			}
-			$user = User::findFirst(['status = 1 AND role_id = ?0 AND mobile_phone = ?1', 'bind' => [Role::BUYER, $this->_post->mobile_phone]]);
+			$user = User::findFirst(['status = 1 AND roleId = ?0 AND mobilePhone = ?1', 'bind' => [Role::BUYER, $this->_post->mobile_phone]]);
 			if (!$user || !$user->verifyPassword($this->_post->password ?? null)) {
 				throw new \Exception('Nomor HP dan/atau password salah!');
 			}
-			if ($device_token) {
-				if (strlen($device_token) === 36 && !$user->device_token) {
-					$device = Device::findFirstByToken($device_token);
+			if ($deviceToken) {
+				if (strlen($deviceToken) === 36 && !$user->deviceToken) {
+					$device = Device::findFirstByToken($deviceToken);
 					if (!$device) {
-						$device             = new Device;
-						$device->user       = $user;
-						$device->token      = $device_token;
-						$device->created_by = $user->id;
+						$device            = new Device;
+						$device->user      = $user;
+						$device->token     = $deviceToken;
+						$device->createdBy = $user->id;
 						$device->create();
-					} else if ($device->user_id != $user->id) {
-						$device->user       = $user;
-						$device->updated_by = $user->id;
+					} else if ($device->userId != $user->id) {
+						$device->user      = $user;
+						$device->updatedBy = $user->id;
 						$device->update();
 					}
-				} else if ($device_token != $user->device_token) {
-					$old_owner = User::findFirst(['id != ?0 AND device_token = ?1', 'bind' => [$user->id, $device_token]]);
-					if ($old_owner) {
-						$old_owner->assign(['device_token' => null])->update();
+				} else if ($deviceToken != $user->deviceToken) {
+					$oldOwner = User::findFirst(['id != ?0 AND deviceToken = ?1', 'bind' => [$user->id, $deviceToken]]);
+					if ($oldOwner) {
+						$oldOwner->assign(['deviceToken' => null])->update();
 					}
-					$user->assign(['device_token' => $device_token])->update();
+					$user->assign(['deviceToken' => $deviceToken])->update();
 					$user->getDevices()->delete();
 				}
 			}
-			$login_history          = new LoginHistory;
-			$login_history->user_id = $user->id;
-			$login_history->create();
-			$current_user = [
+			$loginHistory         = new LoginHistory;
+			$loginHistory->userId = $user->id;
+			$loginHistory->create();
+			$currentUser = [
 				'id'           => $user->id,
 				'name'         => $user->name,
 				'role'         => $user->role->name,
-				'mobile_phone' => $user->mobile_phone,
+				'mobile_phone' => $user->mobilePhone,
 				'address'      => $user->address,
 				'village'      => [
 					'id'   => $user->village->id,
@@ -339,10 +339,10 @@ QUERY
 					'name' => $user->village->subdistrict->city->province->name,
 				],
 			];
-			$payload                                 = ['api_key' => $user->api_key];
+			$payload                                 = ['api_key' => $user->apiKey];
 			$this->_response['status']               = 1;
-			$this->_response['data']['access_token'] = new BuyerAccessToken($this->config->encryption_key)->issue($payload);
-			$this->_response['data']['current_user'] = $current_user;
+			$this->_response['data']['access_token'] = new BuyerAccessToken($this->config->encryptionKey)->issue($payload);
+			$this->_response['data']['current_user'] = $currentUser;
 		} catch (\Exception $e) {
 			$this->_response['message'] = $e->getMessage();
 		}

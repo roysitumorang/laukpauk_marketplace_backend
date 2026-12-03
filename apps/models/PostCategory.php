@@ -12,16 +12,16 @@ class PostCategory extends ModelBase {
 	public $id;
 	public $name;
 	public $permalink;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
 	#[\Override]
 	function initialize() {
 		parent::initialize();
 		$this->keepSnapshots(true);
-		$this->hasMany('id', Post::class, 'post_category_id', [
+		$this->hasMany('id', Post::class, 'postCategoryId', [
 			'alias'      => 'posts',
 			'foreignKey' => [
 				'message' => 'kategori tidak dapat dihapus karena memiliki konten',

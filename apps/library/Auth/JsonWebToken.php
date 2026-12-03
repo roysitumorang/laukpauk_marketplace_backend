@@ -23,7 +23,7 @@ final readonly class JsonWebToken {
 
 	#[\NoDiscard]
 	function encode(array $data): string {
-		$header_payload = implode('.', [
+		$headerPayload = implode('.', [
 			self::base64UrlEncode('{"alg":"HS256","typ":"JWT"}'),
 			self::base64UrlEncode(json_encode([
 				'iat'  => $this->timestamp,
@@ -32,7 +32,7 @@ final readonly class JsonWebToken {
 				'data' => $data,
 			], JSON_NUMERIC_CHECK)),
 		]);
-		return $header_payload . '.' . self::base64UrlEncode($this->sign($header_payload));
+		return $headerPayload . '.' . self::base64UrlEncode($this->sign($headerPayload));
 	}
 
 	/**
@@ -44,20 +44,20 @@ final readonly class JsonWebToken {
 		if (count($segments) !== 3) {
 			throw new Exception('Wrong number of segments');
 		}
-		[$encoded_header, $encoded_payload, $encoded_signature] = $segments;
-		if (!($header = json_decode(self::base64UrlDecode($encoded_header)))) {
+		[$encodedHeader, $encodedPayload, $encodedSignature] = $segments;
+		if (!($header = json_decode(self::base64UrlDecode($encodedHeader)))) {
 			throw new Exception('Invalid header encoding');
 		}
-		if (!($payload = json_decode(self::base64UrlDecode($encoded_payload)))) {
+		if (!($payload = json_decode(self::base64UrlDecode($encodedPayload)))) {
 			throw new Exception('Invalid claims encoding');
 		}
-		if (!($signature = self::base64UrlDecode($encoded_signature))) {
+		if (!($signature = self::base64UrlDecode($encodedSignature))) {
 			throw new Exception('Invalid signature encoding');
 		}
 		match (true) {
 			empty($header->alg)                                                       => throw new Exception('Empty algorithm'),
 			$header->alg != 'HS256'                                                   => throw new Exception('Invalid algorithm'),
-			!hash_equals($signature, $this->sign("{$encoded_header}.{$encoded_payload}")) => throw new Exception('Signature verification failed'),
+			!hash_equals($signature, $this->sign("{$encodedHeader}.{$encodedPayload}")) => throw new Exception('Signature verification failed'),
 			isset($payload->nbf) && $payload->nbf > $this->timestamp                  => throw new Exception('Cannot handle token prior to ' . date(DateTimeInterface::ISO8601, (int) $payload->nbf)),
 			isset($payload->iat) && $payload->iat > $this->timestamp                  => throw new Exception('Cannot handle token prior to ' . date(DateTimeInterface::ISO8601, (int) $payload->iat)),
 			isset($payload->exp) && $this->timestamp >= $payload->exp                 => throw new Exception('Expired token'),

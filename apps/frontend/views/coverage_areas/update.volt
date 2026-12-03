@@ -24,7 +24,7 @@
 			<div class="panel-body">
 				<!-- Content //-->
 				{{ flashSession.output() }}
-				{% if coverage_areas %}
+				{% if coverageAreas %}
 				<form method="POST" action="/coverage_areas/update{% if page.current > 1 %}/page:{{ page.current }}{% endif %}">
 				{% endif %}
 					<table class="table table-striped">
@@ -40,21 +40,21 @@
 							</tr>
 						</thead>
 						<tbody>
-						{% for coverage_area in coverage_areas %}
+						{% for coverageArea in coverageAreas %}
 							<tr>
 								<td>
-									{{ coverage_area.rank }}
-									<input type="hidden" name="id[]" value="{{ coverage_area.id }}">
+									{{ coverageArea.rank }}
+									<input type="hidden" name="id[]" value="{{ coverageArea.id }}">
 								</td>
-								<td>{{ coverage_area.province_name }}</td>
-								<td>{{ coverage_area.city_name }}</td>
-								<td>{{ coverage_area.subdistrict_name }}</td>
-								<td>{{ coverage_area.village_name }}</td>
+								<td>{{ coverageArea.provinceName }}</td>
+								<td>{{ coverageArea.cityName }}</td>
+								<td>{{ coverageArea.subdistrictName }}</td>
+								<td>{{ coverageArea.villageName }}</td>
 								<td>
-									<input type="text" name="shipping_cost[]" value="{{ coverage_area.shipping_cost }}" placeholder="Ongkos Kirim">
+									<input type="text" name="shipping_cost[]" value="{{ coverageArea.shippingCost }}" placeholder="Ongkos Kirim">
 								</td>
 								<td>
-									<a href="javascript:void(0)" data-user-id="{{ user.id }}" data-id="{{ coverage_area.village_id }}" class="delete" title="Hapus"><i class="fa fa-trash-o fa-2x"></i></a>
+									<a href="javascript:void(0)" data-user-id="{{ user.id }}" data-id="{{ coverageArea.villageId }}" class="delete" title="Hapus"><i class="fa fa-trash-o fa-2x"></i></a>
 								</td>
 							</tr>
 						{% elsefor %}
@@ -62,7 +62,7 @@
 								<td colspan="7"><i>Belum ada area operasional</i></td>
 							</tr>
 						{% endfor %}
-						{% if coverage_areas %}
+						{% if coverageAreas %}
 							<tr>
 								<td colspan="7" class="text-right">
 									<button type="submit" class="btn btn-info">SIMPAN</button>
@@ -71,7 +71,7 @@
 						{% endif %}
 						</tbody>
 					</table>
-				{% if coverage_areas %}
+				{% if coverageAreas %}
 				</form>
 				{% endif %}
 				{% if page.last > 1 %}

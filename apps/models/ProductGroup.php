@@ -13,15 +13,15 @@ class ProductGroup extends ModelBase {
 	public $keywords;
 	public $url;
 	public $published;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
 	#[\Override]
 	function initialize() {
 		parent::initialize();
-		$this->hasManyToMany('id', ProductGroupMember::class, 'product_group_id', 'product_id', Product::class, 'id', ['alias' => 'products']);
+		$this->hasManyToMany('id', ProductGroupMember::class, 'productGroupId', 'productId', Product::class, 'id', ['alias' => 'products']);
 	}
 
 	function setName(string $name) {

@@ -7,10 +7,10 @@ use Phalcon\Db\Enum as Db;
 
 class CouponsController extends ControllerBase {
 	function checkAction() {
-		$code        = $this->_server->coupon_code;
-		$app_version = $this->request->getServer('HTTP_APP_VERSION');
-		$total       = 0;
-		$today       = $this->currentDatetime->format('Y-m-d');
+		$code       = $this->_server->coupon_code;
+		$appVersion = $this->request->getServer('HTTP_APP_VERSION');
+		$total      = 0;
+		$today      = $this->currentDatetime->format('Y-m-d');
 		try {
 			if (!$this->request->isOptions() || !$code) {
 				throw new \Exception('Request tidak valid!');
@@ -39,7 +39,7 @@ class CouponsController extends ControllerBase {
 				GROUP BY a.id, d.version
 QUERY
 				,
-				$this->_current_user->id,
+				$this->_currentUser->id,
 				$today,
 				$today,
 				$code,
@@ -47,7 +47,7 @@ QUERY
 			$coupon = $this->db->fetchOne(array_shift($params), Db::FETCH_OBJ, $params);
 			if (!$coupon ||
 				($coupon->maximum_usage && $coupon->total_usage >= $coupon->maximum_usage) ||
-				($coupon->minimum_version && (!$app_version || !Release::findFirst(['user_type = ?0 AND version = ?1', 'bind' => ['buyer', $app_version]]) || $app_version < $coupon->minimum_version)) ||
+				($coupon->minimum_version && (!$appVersion || !Release::findFirst(['userType = ?0 AND version = ?1', 'bind' => ['buyer', $appVersion]]) || $appVersion < $coupon->minimum_version)) ||
 				(!$coupon->multiple_use && $coupon->personal_usage >= 1)) {
 				throw new \Exception("Kode voucher {$code} tidak valid! Silahkan cek lagi atau kosongkan untuk melanjutkan pemesanan.");
 			}
@@ -67,7 +67,7 @@ QUERY
 						a.id = ? AND
 						b.village_id = ?
 QUERY
-					, Role::MERCHANT, $cart->merchant_id, $this->_current_user->village->id];
+					, Role::MERCHANT, $cart->merchant_id, $this->_currentUser->village->id];
 				$merchant = $this->db->fetchOne(array_shift($params), Db::FETCH_OBJ, $params);
 				if (!$merchant) {
 					throw new \Exception("Kode voucher {$code} tidak valid! Silahkan cek lagi atau kosongkan untuk melanjutkan pemesanan.");
@@ -81,11 +81,11 @@ QUERY
 					$purchase += min(max($item->quantity, 0), $product->stock) * $product->price;
 				}
 				foreach ($cart->sale_packages as $item) {
-					$sale_package = $this->db->fetchOne("SELECT id, name, price, stock FROM sale_packages WHERE published = '1' AND price > 0 AND stock > 0 AND user_id = ? AND id = ?", Db::FETCH_OBJ, [$merchant->id, $item->id]);
-					if (!$sale_package) {
+					$salePackage = $this->db->fetchOne("SELECT id, name, price, stock FROM sale_packages WHERE published = '1' AND price > 0 AND stock > 0 AND user_id = ? AND id = ?", Db::FETCH_OBJ, [$merchant->id, $item->id]);
+					if (!$salePackage) {
 						throw new \Exception('Order Anda tidak valid');
 					}
-					$purchase += min(max($item->quantity, 0), $sale_package->stock) * $sale_package->price;
+					$purchase += min(max($item->quantity, 0), $salePackage->stock) * $salePackage->price;
 				}
 				if ($purchase < $merchant->minimum_purchase) {
 					throw new \Exception("Order di {$merchant->company} minimal Rp. " . number_format($merchant->minimum_purchase) . " untuk dapat diproses!");

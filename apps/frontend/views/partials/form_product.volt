@@ -8,7 +8,7 @@
 				<br>
 				<select name="product_category_id">
 				{% for category in categories %}
-					<option value="{{ category.id }}"{% if category.id == product.category.id %} selected{% endif %}>{% if category.parent_id %}--{% endif %}{{ category.name }} ({{ category.total_products }})</option>
+					<option value="{{ category.id }}"{% if category.id == product.category.id %} selected{% endif %}>{% if category.parentId %}--{% endif %}{{ category.name }} ({{ category.totalProducts }})</option>
 				{% endfor %}
 				</select>
 			</td>
@@ -24,7 +24,7 @@
 			<td>
 				<b><font color="#000099">Satuan Produk</font> <font color="red">*</font></b>
 				<br>
-				<input type="text" name="stock_unit" value="{{ product.stock_unit }}" placeholder="Satuan Produk" size="30" placeholder="Satuan produk">
+				<input type="text" name="stock_unit" value="{{ product.stockUnit }}" placeholder="Satuan Produk" size="30" placeholder="Satuan produk">
 			</td>
 		</tr>
 		<tr>
@@ -37,14 +37,14 @@
 			<td>
 				<b><font color="#000099">Harga</font> <font color="red">*</font></b>
 				<br>
-				<input type="text" name="price" value="{{ user_product.price }}" placeholder="Harga" size="30" placeholder="Harga">
+				<input type="text" name="price" value="{{ userProduct.price }}" placeholder="Harga" size="30" placeholder="Harga">
 			</td>
 		</tr>
 		<tr>
 			<td>
 				<b><font color="#000099">Stok</font> <font color="red">*</font></b>
 				<br>
-				<input type="text" name="stock" value="{{ user_product.stock }}" placeholder="Stok" size="30" placeholder="Stok">
+				<input type="text" name="stock" value="{{ userProduct.stock }}" placeholder="Stok" size="30" placeholder="Stok">
 			</td>
 		</tr>
 		<tr>

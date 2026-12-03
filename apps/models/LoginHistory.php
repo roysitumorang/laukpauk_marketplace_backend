@@ -8,14 +8,16 @@ use Phalcon\Mvc\Model;
 #[\AllowDynamicProperties]
 #[Source('login_history')]
 class LoginHistory extends Model {
+	use CamelCaseColumns;
+
 	public $id;
-	public $user_id;
-	public $sign_in_at;
-	public $ip_address;
-	public $user_agent;
+	public $userId;
+	public $signInAt;
+	public $ipAddress;
+	public $userAgent;
 
 	function initialize() {
-		$this->belongsTo('user_id', User::class, 'id', [
+		$this->belongsTo('userId', User::class, 'id', [
 			'alias'    => 'user',
 			'reusable' => true,
 		]);
@@ -23,8 +25,8 @@ class LoginHistory extends Model {
 
 	function beforeValidationOnCreate() {
 		$di = $this->getDI();
-		$this->sign_in_at = $di->getCurrentDatetime()->format('Y-m-d H:i:s');
-		$this->ip_address = $di->getRequest()->getClientAddress();
-		$this->user_agent = $di->getRequest()->getUserAgent();
+		$this->signInAt = $di->getCurrentDatetime()->format('Y-m-d H:i:s');
+		$this->ipAddress = $di->getRequest()->getClientAddress();
+		$this->userAgent = $di->getRequest()->getUserAgent();
 	}
 }

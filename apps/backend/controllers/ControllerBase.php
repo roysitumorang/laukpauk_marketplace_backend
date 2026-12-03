@@ -18,12 +18,12 @@ class ControllerBase extends Controller {
 			}
 			return;
 		}
-		if ($this->currentUser->role_id == Role::MERCHANT) {
+		if ($this->currentUser->roleId == Role::MERCHANT) {
 			$this->response->redirect('/home/route404');
 			return false;
 		}
-		$unread_notifications = [];
-		$datetime_formatter   = new IntlDateFormatter(
+		$unreadNotifications = [];
+		$datetimeFormatter   = new IntlDateFormatter(
 			'id_ID',
 			IntlDateFormatter::FULL,
 			IntlDateFormatter::NONE,
@@ -32,29 +32,29 @@ class ControllerBase extends Controller {
 			'd MMM yyyy HH.mm'
 		);
 		$result = $this->currentUser->getRelated('notifications', [
-			'conditions' => 'Application\Models\NotificationRecipient.read_at IS NULL',
-			'columns'    => 'Application\Models\Notification.id, Application\Models\Notification.title, Application\Models\Notification.admin_target_url, Application\Models\Notification.created_at',
+			'conditions' => 'Application\Models\NotificationRecipient.readAt IS NULL',
+			'columns'    => 'Application\Models\Notification.id, Application\Models\Notification.title, Application\Models\Notification.adminTargetUrl, Application\Models\Notification.createdAt',
 			'order'      => 'Application\Models\Notification.id DESC',
 		]);
 		foreach ($result as $item) {
-			$item->writeAttribute('created_at', $datetime_formatter->format(new DateTime($item->created_at, $this->currentDatetime->getTimezone())));
-			$unread_notifications[] = $item;
+			$item->writeAttribute('createdAt', $datetimeFormatter->format(new DateTime($item->createdAt, $this->currentDatetime->getTimezone())));
+			$unreadNotifications[] = $item;
 		}
-		$this->view->current_user         = $this->currentUser;
-		$this->view->unread_notifications = $unread_notifications;
-		$this->view->unread_messages      = $this->currentUser->getRelated('messages', [
-			'conditions' => 'Application\Models\MessageRecipient.read_at IS NULL',
+		$this->view->currentUser         = $this->currentUser;
+		$this->view->unreadNotifications = $unreadNotifications;
+		$this->view->unreadMessages      = $this->currentUser->getRelated('messages', [
+			'conditions' => 'Application\Models\MessageRecipient.readAt IS NULL',
 			'columns'    => 'Application\Models\Message.id, Application\Models\Message.subject, Application\Models\Message.body',
 			'order'      => 'Application\Models\Message.id DESC',
 		]);
-		$this->currentUser->assign(['last_seen' => $this->currentDatetime->format('Y-m-d H:i:s')])->update();
+		$this->currentUser->assign(['lastSeen' => $this->currentDatetime->format('Y-m-d H:i:s')])->update();
 	}
 
 	protected function _menu(?string $expanded = null) : array {
 		return [[
-				'label'     => 'Dashboard',
-				'link'      => 'home',
-				'icon'      => 'home',
+				'label' => 'Dashboard',
+				'link'  => 'home',
+				'icon'  => 'home',
 			], [
 				'label'     => 'Mailbox',
 				'link'      => null,
@@ -79,9 +79,9 @@ class ControllerBase extends Controller {
 					['label' => 'Banner', 'link' => 'banners'],
 				],
 			], [
-				'label'     => 'Members',
-				'link'      => 'users',
-				'icon'      => 'users',
+				'label' => 'Members',
+				'link'  => 'users',
+				'icon'  => 'users',
 			], [
 				'label'     => 'Products',
 				'link'      => null,
@@ -98,9 +98,9 @@ class ControllerBase extends Controller {
 					['label' => 'Hari Jam Operasional',   'link' => 'operations'],
 				],
 			], [
-				'label'     => 'Order',
-				'link'      => 'orders',
-				'icon'      => 'shopping-cart',
+				'label' => 'Order',
+				'link'  => 'orders',
+				'icon'  => 'shopping-cart',
 			], [
 				'label'     => 'Options',
 				'link'      => null,
@@ -114,23 +114,23 @@ class ControllerBase extends Controller {
 					['label' => 'Template Notifikasi', 'link' => 'notification_templates'],
 				],
 			], [
-				'label'     => 'Logout',
-				'link'      => 'sessions/delete',
-				'icon'      => 'sign-out',
+				'label' => 'Logout',
+				'link'  => 'sessions/delete',
+				'icon'  => 'sign-out',
 			],
 		];
 	}
 
 	protected function _setPaginationRange($page) : array {
-		$paging_limit   = 10;
-		$paging_total   = ceil($page->last / $paging_limit);
-		$paging_current = ceil($page->current / $paging_limit);
-		$start          = 1;
-		$end            = $page->last;
-		if ($paging_current <= $paging_total) {
-			$offset = ($paging_current - 1) * $paging_limit;
+		$pagingLimit   = 10;
+		$pagingTotal   = ceil($page->last / $pagingLimit);
+		$pagingCurrent = ceil($page->current / $pagingLimit);
+		$start         = 1;
+		$end           = $page->last;
+		if ($pagingCurrent <= $pagingTotal) {
+			$offset = ($pagingCurrent - 1) * $pagingLimit;
 			$start  = $offset + 1;
-			$end    = min($offset + $paging_limit, $page->last);
+			$end    = min($offset + $pagingLimit, $page->last);
 		}
 		$pages = new Vector(range($start, $end));
 		if ($start > 2) {

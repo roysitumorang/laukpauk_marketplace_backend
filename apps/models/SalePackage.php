@@ -13,24 +13,24 @@ class SalePackage extends ModelBase {
 	const array THUMBNAIL_WIDTHS = [120, 300];
 
 	public $id;
-	public $user_id;
+	public $userId;
 	public $name;
 	public $price;
 	public $stock;
 	public $picture;
-	public $new_picture;
+	public $newPicture;
 	public $thumbnails;
 	public $keywords;
 	public $published;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
 	#[\Override]
 	function initialize() {
 		parent::initialize();
-		$this->belongsTo('user_id', User::class, 'id', [
+		$this->belongsTo('userId', User::class, 'id', [
 			'alias'      => 'user',
 			'reusable'   => true,
 			'foreignKey' => [
@@ -38,8 +38,8 @@ class SalePackage extends ModelBase {
 				'message'    => 'penjual harus diisi',
 			],
 		]);
-		$this->hasManyToMany('id', SalePackageProduct::class, 'sale_package_id', 'user_product_id', UserProduct::class, 'id', ['alias' => 'userProducts']);
-		$this->hasManyToMany('id', OrderProduct::class, 'sale_package_id', 'order_id', Order::class, 'id', ['alias' => 'orders']);
+		$this->hasManyToMany('id', SalePackageProduct::class, 'salePackageId', 'userProductId', UserProduct::class, 'id', ['alias' => 'userProducts']);
+		$this->hasManyToMany('id', OrderProduct::class, 'salePackageId', 'orderId', Order::class, 'id', ['alias' => 'orders']);
 	}
 
 	function setName(string $name) {
@@ -54,9 +54,9 @@ class SalePackage extends ModelBase {
 		$this->stock = $stock;
 	}
 
-	function setNewPicture($new_picture) {
-		if (is_array($new_picture) && $new_picture['tmp_name'] && $new_picture['size'] && !$new_picture['error']) {
-			$this->new_picture = $new_picture;
+	function setNewPicture($newPicture) {
+		if (is_array($newPicture) && $newPicture['tmp_name'] && $newPicture['size'] && !$newPicture['error']) {
+			$this->newPicture = $newPicture;
 		}
 	}
 
@@ -79,7 +79,7 @@ class SalePackage extends ModelBase {
 				'stock' => 'stok dalam bentuk angka',
 			]
 		]));
-		$validator->add(['user_id', 'name'], new Uniqueness([
+		$validator->add(['userId', 'name'], new Uniqueness([
 			'message' => 'nama sudah ada',
 		]));
 		$validator->add('published', new Between([
@@ -87,11 +87,11 @@ class SalePackage extends ModelBase {
 			'maximum' => 1,
 			'message' => 'tampilkan harus antara 0 and 1',
 		]));
-		if ($this->new_picture) {
-			$max_size = $this->getDI()->getConfig()->upload->max_size;
-			$validator->add('new_picture', new File([
-				'maxSize'      => $max_size,
-				'messageSize'  => 'ukuran file maksimal ' . $max_size,
+		if ($this->newPicture) {
+			$maxSize = $this->getDI()->getConfig()->upload->maxSize;
+			$validator->add('newPicture', new File([
+				'maxSize'      => $maxSize,
+				'messageSize'  => 'ukuran file maksimal ' . $maxSize,
 				'allowedTypes' => ['image/jpeg', 'image/png'],
 				'messageType'  => 'format gambar harus JPG atau PNG',
 			]));
@@ -102,7 +102,7 @@ class SalePackage extends ModelBase {
 	function beforeSave() {
 		$this->name     = implode(' ', preg_split('/\s/', $this->name, -1, PREG_SPLIT_NO_EMPTY));
 		$this->keywords = $this->getDI()->getDb()->fetchColumn("SELECT TO_TSVECTOR('simple', '{$this->name}')");
-		if ($this->new_picture) {
+		if ($this->newPicture) {
 			if (!$this->picture) {
 				$random = new Random;
 				do {
@@ -112,7 +112,7 @@ class SalePackage extends ModelBase {
 					}
 				} while (1);
 			}
-			$image = new Imagick($this->new_picture['tmp_name']);
+			$image = new Imagick($this->newPicture['tmp_name']);
 			$image->setInterlaceScheme(Imagick::INTERLACE_PLANE);
 			$this->thumbnails = (array) $this->thumbnails;
 			foreach (static::THUMBNAIL_WIDTHS as $width) {
@@ -124,7 +124,7 @@ class SalePackage extends ModelBase {
 			}
 			$image->thumbnailImage(512, 0);
 			$image->writeImage($this->getDI()->getConfig()->upload->path . $this->picture);
-			unlink($this->new_picture['tmp_name']);
+			unlink($this->newPicture['tmp_name']);
 		}
 		$this->thumbnails = is_array($this->thumbnails) ? (implode(',', array_filter($this->thumbnails)) ?: null) : null;
 	}

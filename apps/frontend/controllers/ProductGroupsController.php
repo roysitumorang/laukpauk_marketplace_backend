@@ -15,20 +15,20 @@ class ProductGroupsController extends ControllerBase {
 	}
 
 	function indexAction() {
-		$limit        = $this->config->per_page;
-		$current_page = $this->dispatcher->getParam('page', 'int') ?: 1;
-		$offset       = ($current_page - 1) * $limit;
-		$keyword      = $this->dispatcher->getParam('keyword');
-		$builder      = $this->modelsManager->createBuilder()
+		$limit       = $this->config->perPage;
+		$currentPage = $this->dispatcher->getParam('page', 'int') ?: 1;
+		$offset      = ($currentPage - 1) * $limit;
+		$keyword     = $this->dispatcher->getParam('keyword');
+		$builder     = $this->modelsManager->createBuilder()
 			->columns([
 				'a.id',
 				'a.name',
 				'a.published',
-				'total_products' => 'COUNT(b.product_id)',
+				'totalProducts' => 'COUNT(b.productId)',
 			])
 			->from(['a' => ProductGroup::class])
-			->leftJoin(ProductGroupMember::class, 'a.id = b.product_group_id', 'b')
-			->where("a.user_id = {$this->currentUser->id}")
+			->leftJoin(ProductGroupMember::class, 'a.id = b.productGroupId', 'b')
+			->where("a.userId = {$this->currentUser->id}")
 			->groupBy('a.id')
 			->orderBy('a.name ASC');
 		if ($keyword) {
@@ -37,65 +37,65 @@ class ProductGroupsController extends ControllerBase {
 		$paginator = new PaginatorQueryBuilder([
 			'builder' => $builder,
 			'limit'   => $limit,
-			'page'    => $current_page,
+			'page'    => $currentPage,
 		]);
-		$page           = $paginator->paginate();
-		$pages          = $this->_setPaginationRange($page);
-		$product_groups = [];
+		$page          = $paginator->paginate();
+		$pages         = $this->_setPaginationRange($page);
+		$productGroups = [];
 		foreach ($page->items as $item) {
 			$item->writeAttribute('rank', ++$offset);
-			$product_groups[] = $item;
+			$productGroups[] = $item;
 		}
-		$this->view->keyword        = $keyword;
-		$this->view->product_groups = $product_groups;
-		$this->view->page           = $paginator->paginate();
-		$this->view->pages          = $pages;
+		$this->view->keyword       = $keyword;
+		$this->view->productGroups = $productGroups;
+		$this->view->page          = $paginator->paginate();
+		$this->view->pages         = $pages;
 	}
 
 	function createAction() {
-		$product_group = new ProductGroup;
+		$productGroup = new ProductGroup;
 		if ($this->request->isPost()) {
-			$product_group->user_id   = $this->currentUser->id;
-			$product_group->name      = $this->request->getPost('name');
-			$product_group->published = $this->request->getPost('published');
-			if ($product_group->validation() && $product_group->create()) {
+			$productGroup->userId    = $this->currentUser->id;
+			$productGroup->name      = $this->request->getPost('name');
+			$productGroup->published = $this->request->getPost('published');
+			if ($productGroup->validation() && $productGroup->create()) {
 				$this->flashSession->success('Penambahan data berhasil.');
 				return $this->response->redirect('/product_groups');
 			}
 			$this->flashSession->error('Penambahan data tidak berhasil, silahkan cek form dan coba lagi.');
-			foreach ($product_group->getMessages() as $error) {
+			foreach ($productGroup->getMessages() as $error) {
 				$this->flashSession->error($error);
 			}
 		}
-		$this->view->product_group = $product_group;
+		$this->view->productGroup = $productGroup;
 	}
 
 	function updateAction($id) {
-		$product_group = ProductGroup::findFirst(['user_id = ?0 AND id = ?1', 'bind' => [$this->currentUser->id, $id]]);
-		if (!$product_group) {
+		$productGroup = ProductGroup::findFirst(['userId = ?0 AND id = ?1', 'bind' => [$this->currentUser->id, $id]]);
+		if (!$productGroup) {
 			$this->flashSession->error('Group produk tidak ditemukan.');
 			return $this->response->redirect('/product_groups');
 		}
 		if ($this->request->isPost()) {
-			$product_group->name      = $this->request->getPost('name');
-			$product_group->published = $this->request->getPost('published');
-			if ($product_group->validation() && $product_group->update()) {
+			$productGroup->name      = $this->request->getPost('name');
+			$productGroup->published = $this->request->getPost('published');
+			if ($productGroup->validation() && $productGroup->update()) {
 				$this->flashSession->success('Update data berhasil.');
 				return $this->response->redirect('/product_groups');
 			}
 			$this->flashSession->error('Update data tidak berhasil, silahkan cek form dan coba lagi.');
-			foreach ($product_group->getMessages() as $error) {
+			foreach ($productGroup->getMessages() as $error) {
 				$this->flashSession->error($error);
 			}
 		}
-		$this->view->product_group = $product_group;
+		$this->view->productGroup = $productGroup;
 	}
 
 	function publishAction($id) {
 		if ($this->request->isPost()) {
-			$product_group = ProductGroup::findFirst(['user_id = ?0 AND id = ?1 AND published = 0', 'bind' => [$this->currentUser->id, $id]]);
-			if ($product_group) {
-				$product_group->assign(['published' => 1])->update();
+			$productGroup = ProductGroup::findFirst(['userId = ?0 AND id = ?1 AND published = 0', 'bind' => [$this->currentUser->id, $id]]);
+			if ($productGroup) {
+				$productGroup->assign(['published' => 1])->update();
 			} else {
 				$this->flashSession->error('Group produk tidak ditemukan!');
 			}
@@ -105,9 +105,9 @@ class ProductGroupsController extends ControllerBase {
 
 	function unpublishAction($id) {
 		if ($this->request->isPost()) {
-			$product_group = ProductGroup::findFirst(['user_id = ?0 AND id = ?1 AND published = 1', 'bind' => [$this->currentUser->id, $id]]);
-			if ($product_group) {
-				$product_group->assign(['published' => 0])->update();
+			$productGroup = ProductGroup::findFirst(['userId = ?0 AND id = ?1 AND published = 1', 'bind' => [$this->currentUser->id, $id]]);
+			if ($productGroup) {
+				$productGroup->assign(['published' => 0])->update();
 			} else {
 				$this->flashSession->error('Group produk tidak ditemukan!');
 			}
@@ -117,14 +117,14 @@ class ProductGroupsController extends ControllerBase {
 
 	function deleteAction($id) {
 		try {
-			$product_group = ProductGroup::findFirst(['user_id = ?0 AND id = ?1', 'bind' => [$this->currentUser->id, $id]]);
-			if (!$product_group) {
+			$productGroup = ProductGroup::findFirst(['userId = ?0 AND id = ?1', 'bind' => [$this->currentUser->id, $id]]);
+			if (!$productGroup) {
 				throw new Exception('Data tidak ditemukan.');
 			}
-			if (ProductGroupMember::findFirstByProductGroupId($product_group->id)) {
+			if (ProductGroupMember::findFirstByProductGroupId($productGroup->id)) {
 				throw new Exception('Data tidak dapat dihapus.');
 			}
-			$product_group->delete();
+			$productGroup->delete();
 			$this->flashSession->success('Data berhasil dihapus');
 		} catch (Exception $e) {
 			$this->flashSession->error($e->getMessage());

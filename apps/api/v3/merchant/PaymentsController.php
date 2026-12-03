@@ -10,12 +10,12 @@ use Phalcon\Db\Enum as Db;
 
 class PaymentsController extends ControllerBase {
 	function indexAction() {
-		$payments     = [];
-		$limit        = 10;
-		$page         = $this->dispatcher->getParam('page', 'int');
-		$current_page = $page > 0 ? $page : 1;
-		$offset       = ($current_page - 1) * $limit;
-		$result       = $this->db->query(<<<QUERY
+		$payments    = [];
+		$limit       = 10;
+		$page        = $this->dispatcher->getParam('page', 'int');
+		$currentPage = $page > 0 ? $page : 1;
+		$offset      = ($currentPage - 1) * $limit;
+		$result      = $this->db->query(<<<QUERY
 			SELECT
 				a.id,
 				a.code,
@@ -56,14 +56,14 @@ QUERY
 			if (!$this->request->isPost()) {
 				throw new Exception('Request tidak valid!');
 			}
-			$payment                  = new Payment;
-			$payment->user_id         = $this->currentUser->id;
-			$payment->bank_account_id = BankAccount::findFirstById($this->post->bank_account_id)->id;
+			$payment                = new Payment;
+			$payment->userId        = $this->currentUser->id;
+			$payment->bankAccountId = BankAccount::findFirstById($this->post->bank_account_id)->id;
 			$payment->setPayerBank($this->post->payer_bank);
 			$payment->setPayerAccountNumber($this->post->payer_account_number);
 			$payment->setAmount($this->post->amount);
 			$payment->setStatus(0);
-			$payment->created_by = $this->currentUser->id;
+			$payment->createdBy = $this->currentUser->id;
 			if (!$payment->validation() || !$payment->create()) {
 				$errors = new Set;
 				foreach ($payment->getMessages() as $error) {

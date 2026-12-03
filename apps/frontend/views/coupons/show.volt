@@ -38,10 +38,10 @@
 						<tr>
 							<td>
 								<font size="6">
-								{% if coupon.discount_type == 1 %}
-									Rp. {{ number_format(coupon.discount_amount) }}
+								{% if coupon.discountType == 1 %}
+									Rp. {{ number_format(coupon.discountAmount) }}
 								{% else %}
-									{{ coupon.discount_amount }} %
+									{{ coupon.discountAmount }} %
 								{% endif %}
 								</font>
 							</td>
@@ -56,7 +56,7 @@
 					</thead>
 					<tbody>
 						<tr>
-							<td>Rp. {{ number_format(coupon.minimum_purchase) }}</td>
+							<td>Rp. {{ number_format(coupon.minimumPurchase) }}</td>
 						</tr>
 					</tbody>
 				</table>
@@ -68,7 +68,7 @@
 					</thead>
 					<tbody>
 						<tr>
-							<td>{{ coupon.effective_date_start }} s/d {{ coupon.effective_date_end }}</td>
+							<td>{{ coupon.effectiveDateStart }} s/d {{ coupon.effectiveDateEnd }}</td>
 						</tr>
 					</tbody>
 				</table>
@@ -80,7 +80,7 @@
 					</thead>
 					<tbody>
 						<tr>
-							<td>{{ coupon.usage_type }}</td>
+							<td>{{ coupon.usageType }}</td>
 						</tr>
 					</tbody>
 				</table>

@@ -8,13 +8,13 @@ use IntlDateFormatter;
 use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class CouponsController extends ControllerBase {
-	private $_date_formatter;
+	private $_dateFormatter;
 
 	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
-		$this->view->menu      = $this->_menu('Products');
-		$this->_date_formatter = new IntlDateFormatter(
+		$this->view->menu     = $this->_menu('Products');
+		$this->_dateFormatter = new IntlDateFormatter(
 			'id_ID',
 			IntlDateFormatter::FULL,
 			IntlDateFormatter::NONE,
@@ -25,59 +25,59 @@ class CouponsController extends ControllerBase {
 	}
 
 	function indexAction() {
-		$coupons        = [];
-		$limit          = $this->config->per_page;
-		$current_page   = $this->dispatcher->getParam('page', 'int', 1);
-		$offset         = ($current_page - 1) * $limit;
-		$keyword        = $this->dispatcher->getParam('keyword', 'string');
-		$current_status = $this->dispatcher->getParam('status', 'int');
-		$builder        = $this->modelsManager->createBuilder()
+		$coupons       = [];
+		$limit         = $this->config->perPage;
+		$currentPage   = $this->dispatcher->getParam('page', 'int', 1);
+		$offset        = ($currentPage - 1) * $limit;
+		$keyword       = $this->dispatcher->getParam('keyword', 'string');
+		$currentStatus = $this->dispatcher->getParam('status', 'int');
+		$builder       = $this->modelsManager->createBuilder()
 			->columns([
 				'a.id',
 				'a.code',
-				'a.effective_date',
-				'a.expiry_date',
-				'a.price_discount',
-				'a.discount_type',
+				'a.effectiveDate',
+				'a.expiryDate',
+				'a.priceDiscount',
+				'a.discountType',
 				'a.status',
-				'a.multiple_use',
-				'a.minimum_purchase',
-				'a.release_id',
-				'a.maximum_usage',
-				'minimum_version' => "STRING_AGG(DISTINCT b.version, '')",
-				'total_usage'     => 'SUM(c.discount) / a.price_discount',
+				'a.multipleUse',
+				'a.minimumPurchase',
+				'a.releaseId',
+				'a.maximumUsage',
+				'minimumVersion' => "STRING_AGG(DISTINCT b.version, '')",
+				'totalUsage'     => 'SUM(c.discount) / a.priceDiscount',
 			])
 			->from(['a' => Coupon::class])
-			->leftJoin(Release::class, 'a.release_id = b.id', 'b')
-			->leftJoin(Order::class, 'a.id = c.coupon_id AND c.status = 1', 'c')
+			->leftJoin(Release::class, 'a.releaseId = b.id', 'b')
+			->leftJoin(Order::class, 'a.id = c.couponId AND c.status = 1', 'c')
 			->groupBy('a.id')
 			->orderBy('a.id DESC');
 		if ($keyword) {
 			$builder->andWhere('a.code ILIKE :code:', ['code' => "%{$keyword}%"]);
 		}
-		if (ctype_digit((string) $current_status)) {
-			$builder->andWhere("a.status = :status:", ['status' => $current_status]);
+		if (ctype_digit((string) $currentStatus)) {
+			$builder->andWhere("a.status = :status:", ['status' => $currentStatus]);
 		}
 		$pagination = new QueryBuilder([
 			'builder' => $builder,
 			'limit'   => $limit,
-			'page'    => $current_page,
+			'page'    => $currentPage,
 		])->paginate();
 		foreach ($pagination->items as $item) {
 			$item->writeAttribute('rank', ++$offset);
-			$item->writeAttribute('multiple_use', Coupon::USAGE_TYPES[$item->multiple_use]);
-			$item->writeAttribute('effective_date_start', $this->_date_formatter->format(new DateTime($item->effective_date, $this->currentDatetime->getTimezone())));
-			$item->writeAttribute('effective_date_end', $this->_date_formatter->format(new DateTime($item->expiry_date, $this->currentDatetime->getTimezone())->modify('-1 day')));
+			$item->writeAttribute('multipleUse', Coupon::USAGE_TYPES[$item->multipleUse]);
+			$item->writeAttribute('effectiveDateStart', $this->_dateFormatter->format(new DateTime($item->effectiveDate, $this->currentDatetime->getTimezone())));
+			$item->writeAttribute('effectiveDateEnd', $this->_dateFormatter->format(new DateTime($item->expiryDate, $this->currentDatetime->getTimezone())->modify('-1 day')));
 			$coupons[] = $item;
 		}
 		$this->view->setVars([
-			'coupons'        => $coupons,
-			'pagination'     => $pagination,
-			'pages'          => $this->_setPaginationRange($pagination),
-			'coupon_status'  => Coupon::STATUS,
-			'keyword'        => $keyword,
-			'current_status' => $current_status,
-			'current_date'   => $this->currentDatetime->format('Y-m-d'),
+			'coupons'       => $coupons,
+			'pagination'    => $pagination,
+			'pages'         => $this->_setPaginationRange($pagination),
+			'couponStatus'  => Coupon::STATUS,
+			'keyword'       => $keyword,
+			'currentStatus' => $currentStatus,
+			'currentDate'   => $this->currentDatetime->format('Y-m-d'),
 		]);
 	}
 
@@ -86,10 +86,10 @@ class CouponsController extends ControllerBase {
 			$this->flashSession->error('Kupon tidak ditemukan.');
 			return $this->response->redirect('/admin/coupons');
 		}
-		$coupon->effective_date_start = $this->_date_formatter->format(new DateTime($coupon->effective_date, $this->currentDatetime->getTimezone()));
-		$coupon->effective_date_end   = $this->_date_formatter->format(new DateTime($coupon->expiry_date, $this->currentDatetime->getTimezone())->modify('-1 day'));
-		$coupon->usage_type           = Coupon::USAGE_TYPES[$coupon->multiple_use];
-		$this->view->coupon           = $coupon;
+		$coupon->effectiveDateStart = $this->_dateFormatter->format(new DateTime($coupon->effectiveDate, $this->currentDatetime->getTimezone()));
+		$coupon->effectiveDateEnd   = $this->_dateFormatter->format(new DateTime($coupon->expiryDate, $this->currentDatetime->getTimezone())->modify('-1 day'));
+		$coupon->usageType          = Coupon::USAGE_TYPES[$coupon->multipleUse];
+		$this->view->coupon         = $coupon;
 	}
 
 	function createAction() {
@@ -131,7 +131,7 @@ class CouponsController extends ControllerBase {
 		$keyword = $this->dispatcher->getParam('keyword');
 		$status  = $this->dispatcher->getParam('status', 'int');
 		$page    = $this->dispatcher->getParam('page', 'int', 1);
-		if (!$this->request->isPost() || !($coupon = Coupon::findFirst(['id = ?0 AND expiry_date > ?1', 'bind' => [$id, $this->currentDatetime->format('Y-m-d')]]))) {
+		if (!$this->request->isPost() || !($coupon = Coupon::findFirst(['id = ?0 AND expiryDate > ?1', 'bind' => [$id, $this->currentDatetime->format('Y-m-d')]]))) {
 			$this->flashSession->error('Kupon tidak ditemukan.');
 		} else {
 			$coupon->assign(['status' => $coupon->status ? 0 : 1])->update();
@@ -141,11 +141,11 @@ class CouponsController extends ControllerBase {
 
 	private function _prepareForm(Coupon &$coupon) {
 		$this->view->setVars([
-			'coupon'         => $coupon,
-			'discount_types' => Coupon::DISCOUNT_TYPES,
-			'coupon_status'  => Coupon::STATUS,
-			'usage_types'    => Coupon::USAGE_TYPES,
-			'releases'       => Release::find(["user_type = 'buyer'", 'columns' => 'id, version', 'order' => 'version DESC']),
+			'coupon'        => $coupon,
+			'discountTypes' => Coupon::DISCOUNT_TYPES,
+			'couponStatus'  => Coupon::STATUS,
+			'usageTypes'    => Coupon::USAGE_TYPES,
+			'releases'      => Release::find(["userType = 'buyer'", 'columns' => 'id, version', 'order' => 'version DESC']),
 		]);
 	}
 
@@ -153,16 +153,16 @@ class CouponsController extends ControllerBase {
 		if (!$coupon->id) {
 			$coupon->code = $this->request->getPost('code');
 		}
-		$coupon->assign($this->request->getPost(), [
-			'price_discount',
-			'discount_type',
-			'effective_date',
-			'expiry_date',
-			'minimum_purchase',
+		$coupon->assignColumns($this->request->getPost(), [
+			'priceDiscount',
+			'discountType',
+			'effectiveDate',
+			'expiryDate',
+			'minimumPurchase',
 			'status',
-			'multiple_use',
-			'release_id',
-			'maximum_usage',
+			'multipleUse',
+			'releaseId',
+			'maximumUsage',
 			'description',
 		]);
 	}

@@ -10,8 +10,8 @@
 			</div>
 			<div class="panel-body">
 				{{ flashSession.output() }}
-				<form method="POST" action="/admin/sessions/create{% if next_url %}?next={{ next_url }}{% endif %}">
-					<input type="hidden" name="{{ token_key }}" value="{{ token }}">
+				<form method="POST" action="/admin/sessions/create{% if nextUrl %}?next={{ nextUrl }}{% endif %}">
+					<input type="hidden" name="{{ tokenKey }}" value="{{ token }}">
 					<div class="form-group mb-lg">
 						<label>Email</label>
 						<div class="input-group input-group-icon">

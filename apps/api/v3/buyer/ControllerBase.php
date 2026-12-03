@@ -13,10 +13,10 @@ abstract class ControllerBase extends Controller {
 		'status' => -1,
 		'data'   => [],
 	];
-	protected $_current_user;
+	protected $_currentUser;
 	protected $_post;
 	protected $_server;
-	protected $_date_formatter;
+	protected $_dateFormatter;
 
 	function initialize() {
 		if (Setting::findFirstByName('maintenance_mode')->value) {
@@ -25,9 +25,9 @@ abstract class ControllerBase extends Controller {
 			$this->response->send();
 			exit;
 		}
-		$this->_post           = $this->request->getJsonRawBody();
-		$this->_server         = json_decode($this->request->getServer('HTTP_USER_DATA') ?? '');
-		$this->_date_formatter = new IntlDateFormatter(
+		$this->_post          = $this->request->getJsonRawBody();
+		$this->_server        = json_decode($this->request->getServer('HTTP_USER_DATA') ?? '');
+		$this->_dateFormatter = new IntlDateFormatter(
 			'id_ID',
 			IntlDateFormatter::FULL,
 			IntlDateFormatter::NONE,
@@ -39,11 +39,11 @@ abstract class ControllerBase extends Controller {
 
 	function beforeExecuteRoute() {
 		try {
-			if (!$access_token = strtr((string) filter_input(INPUT_SERVER, 'Authorization'), ['Bearer ' => ''])) {
+			if (!$accessToken = strtr((string) filter_input(INPUT_SERVER, 'Authorization'), ['Bearer ' => ''])) {
 				throw new \Exception(static::INVALID_API_KEY_MESSAGE);
 			}
-			$payload = new BuyerAccessToken($this->config->encryption_key)->read($access_token);
-			if (!isset($payload->api_key) || !$this->_current_user = User::findFirst(['status = 1 AND role_id = ?0 AND api_key = ?1', 'bind' => [Role::BUYER, $payload->api_key]])) {
+			$payload = new BuyerAccessToken($this->config->encryptionKey)->read($accessToken);
+			if (!isset($payload->api_key) || !$this->_currentUser = User::findFirst(['status = 1 AND roleId = ?0 AND apiKey = ?1', 'bind' => [Role::BUYER, $payload->api_key]])) {
 				throw new \Exception(static::INVALID_API_KEY_MESSAGE);
 			}
 			$this->_response['version'] = $this->db->fetchColumn("SELECT a.version FROM releases a WHERE a.user_type = 'buyer' AND NOT EXISTS(SELECT 1 FROM releases b WHERE b.user_type = a.user_type AND b.id > a.id)");

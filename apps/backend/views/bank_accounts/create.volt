@@ -24,7 +24,7 @@
 			</header>
 			<div class="panel-body">
 				<!-- Content //-->
-				{{ partial('partials/form_bank_account', ['action': '/admin/bank_accounts/create', 'bank_account': bank_account]) }}
+				{{ partial('partials/form_bank_account', ['action': '/admin/bank_accounts/create', 'bankAccount': bankAccount]) }}
 				<!-- eof Content //-->
 			</div>
 			<!-- end: page -->

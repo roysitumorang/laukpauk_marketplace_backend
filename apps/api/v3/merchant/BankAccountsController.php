@@ -8,13 +8,13 @@ use Exception;
 class BankAccountsController extends ControllerBase {
 	function indexAction() {
 		try {
-			$bank_accounts = [];
-			foreach (BankAccount::find(['published = 1', 'columns' => 'id, bank, number, holder']) as $bank_account) {
-				$bank_accounts[] = $bank_account;
+			$bankAccounts = [];
+			foreach (BankAccount::find(['published = 1', 'columns' => 'id, bank, number, holder']) as $bankAccount) {
+				$bankAccounts[] = $bankAccount;
 			}
 			$this->_response['status']                = 1;
 			$this->_response['data']['banks']         = BankAccount::BANKS;
-			$this->_response['data']['bank_accounts'] = $bank_accounts;
+			$this->_response['data']['bank_accounts'] = $bankAccounts;
 		} catch (Exception $e) {
 			$this->_response['message'] = $e->getMessage();
 		}

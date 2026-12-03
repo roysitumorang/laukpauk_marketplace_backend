@@ -25,7 +25,7 @@
 			<div class="panel-body">
 				<!-- Content //-->
 				<div class="tabs">
-					{{ partial('partials/tabs_province', ['active_tab': active_tab]) }}
+					{{ partial('partials/tabs_province', ['activeTab': activeTab]) }}
 					<div class="tab-content">
 						<div id="provinces" class="tab-pane active">
 							{{ partial('partials/form_province', ['action': '/admin/provinces/update/' ~ province.id, 'province': province, 'pages': pages, 'page': page, 'provinces': provinces]) }}

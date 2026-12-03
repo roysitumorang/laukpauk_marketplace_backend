@@ -12,67 +12,67 @@ use Phalcon\Db\Enum as Db;
 use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class ProductGroupMembersController extends ControllerBase {
-	private $_product_group;
+	private $_productGroup;
 
 	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
-		$product_categories = [];
-		$product_groups     = [];
+		$productCategories = [];
+		$productGroups     = [];
 		if ($this->request->isGet()) {
 			$result = $this->db->query("SELECT a.id, a.name, COUNT(b.product_id) AS total_products FROM product_groups a LEFT JOIN product_group_member b ON a.id = b.product_group_id WHERE a.user_id = {$this->currentUser->id} GROUP BY a.id ORDER BY a.name");
 			$result->setFetchMode(Db::FETCH_OBJ);
 			while ($item = $result->fetch()) {
-				$product_groups[] = $item;
+				$productGroups[] = $item;
 			}
-			if (!$product_groups) {
+			if (!$productGroups) {
 				$this->flashSession->error('Belum ada group produk.');
 				return $this->response->redirect('/product_groups');
 			}
 		}
-		$product_group_id = $this->dispatcher->getParam('product_group_id', 'int');
-		if ($product_group_id) {
-			$this->_product_group = ProductGroup::findFirst(['user_id = ?0 AND id = ?1', 'bind' => [$this->currentUser->id, $product_group_id]]);
+		$productGroupId = $this->dispatcher->getParam('product_group_id', 'int');
+		if ($productGroupId) {
+			$this->_productGroup = ProductGroup::findFirst(['userId = ?0 AND id = ?1', 'bind' => [$this->currentUser->id, $productGroupId]]);
 		}
-		if (!$this->_product_group) {
-			$this->_product_group = ProductGroup::findFirst(['user_id = ?0 AND id = ?1', 'bind' => [$this->currentUser->id, $product_groups[0]->id]]);
+		if (!$this->_productGroup) {
+			$this->_productGroup = ProductGroup::findFirst(['userId = ?0 AND id = ?1', 'bind' => [$this->currentUser->id, $productGroups[0]->id]]);
 		}
 		$result = $this->db->query("SELECT a.id, a.name, COUNT(b.id) AS total_products FROM product_categories a LEFT JOIN products b ON a.id = b.product_category_id WHERE a.user_id = {$this->currentUser->id} GROUP BY a.id ORDER BY a.name");
 		$result->setFetchMode(Db::FETCH_OBJ);
 		while ($item = $result->fetch()) {
-			$product_categories[] = $item;
+			$productCategories[] = $item;
 		}
-		$this->view->menu               = $this->_menu('Products');
-		$this->view->product_group      = $this->_product_group;
-		$this->view->product_groups     = $product_groups;
-		$this->view->product_categories = $product_categories;
+		$this->view->menu              = $this->_menu('Products');
+		$this->view->productGroup      = $this->_productGroup;
+		$this->view->productGroups     = $productGroups;
+		$this->view->productCategories = $productCategories;
 	}
 
 	function indexAction() {
-		$product_category_id = $this->dispatcher->getParam('product_category_id', 'int');
-		$keyword             = $this->dispatcher->getParam('keyword');
-		$limit               = 16;
-		$current_page        = $this->dispatcher->getParam('page', 'int') ?: 1;
-		$products            = [];
-		$builder             = $this->modelsManager->createBuilder()
+		$productCategoryId = $this->dispatcher->getParam('product_category_id', 'int');
+		$keyword           = $this->dispatcher->getParam('keyword');
+		$limit             = 16;
+		$currentPage       = $this->dispatcher->getParam('page', 'int') ?: 1;
+		$products          = [];
+		$builder           = $this->modelsManager->createBuilder()
 			->columns([
 				'a.id',
 				'a.name',
-				'a.stock_unit',
+				'a.stockUnit',
 				'a.published',
 				'a.picture',
 				'a.thumbnails',
 			])
 			->from(['a' => Product::class])
-			->join(UserProduct::class, 'a.id = b.product_id', 'b')
-			->join(User::class, 'b.user_id = c.id', 'c')
-			->join(ProductGroupMember::class, 'a.id = d.product_id AND d.product_group_id = ' . $this->_product_group->id, 'd')
-			->where('c.premium_merchant = 1')
-			->andWhere("d.product_group_id = {$this->_product_group->id}")
+			->join(UserProduct::class, 'a.id = b.productId', 'b')
+			->join(User::class, 'b.userId = c.id', 'c')
+			->join(ProductGroupMember::class, 'a.id = d.productId AND d.productGroupId = ' . $this->_productGroup->id, 'd')
+			->where('c.premiumMerchant = 1')
+			->andWhere("d.productGroupId = {$this->_productGroup->id}")
 			->groupBy('a.id')
-			->orderBy('a.name ASC, a.stock_unit ASC');
-		if ($product_category_id) {
-			$builder->andWhere("a.product_category_id = {$product_category_id}");
+			->orderBy('a.name ASC, a.stockUnit ASC');
+		if ($productCategoryId) {
+			$builder->andWhere("a.productCategoryId = {$productCategoryId}");
 		}
 		if ($keyword) {
 			$builder->andWhere("a.name ILIKE '%{$keyword}%'");
@@ -80,7 +80,7 @@ class ProductGroupMembersController extends ControllerBase {
 		$paginator = new QueryBuilder([
 			'builder' => $builder,
 			'limit'   => $limit,
-			'page'    => $current_page,
+			'page'    => $currentPage,
 		]);
 		$page  = $paginator->paginate();
 		$pages = $this->_setPaginationRange($page);
@@ -90,56 +90,56 @@ class ProductGroupMembersController extends ControllerBase {
 			}
 			$products[] = $item;
 		}
-		$this->view->product_category_id = $product_category_id;
-		$this->view->products            = $products;
-		$this->view->keyword             = $keyword;
-		$this->view->page                = $page;
-		$this->view->pages               = $pages;
+		$this->view->productCategoryId = $productCategoryId;
+		$this->view->products          = $products;
+		$this->view->keyword           = $keyword;
+		$this->view->page              = $page;
+		$this->view->pages             = $pages;
 	}
 
 	function createAction() {
-		$product_ids = [];
-		if ($this->request->isPost() && ($product_ids = $this->request->getPost('product_ids'))) {
-			foreach ($product_ids as $product_id) {
-				if ($this->db->fetchColumn('SELECT COUNT(1) FROM products a JOIN user_product b ON a.id = b.product_id JOIN users c ON b.user_id = c.id WHERE a.id = ? AND c.id = ? AND c.premium_merchant = 1', [$product_id, $this->currentUser->id]) && !$this->db->fetchColumn('SELECT COUNT(1) FROM product_group_member WHERE product_group_id = ? AND product_id = ?', [$this->_product_group->id, $product_id])) {
+		$productIds = [];
+		if ($this->request->isPost() && ($productIds = $this->request->getPost('product_ids'))) {
+			foreach ($productIds as $productId) {
+				if ($this->db->fetchColumn('SELECT COUNT(1) FROM products a JOIN user_product b ON a.id = b.product_id JOIN users c ON b.user_id = c.id WHERE a.id = ? AND c.id = ? AND c.premium_merchant = 1', [$productId, $this->currentUser->id]) && !$this->db->fetchColumn('SELECT COUNT(1) FROM product_group_member WHERE product_group_id = ? AND product_id = ?', [$this->_productGroup->id, $productId])) {
 					$link = new ProductGroupMember;
-					$link->assign(['product_group_id' => $this->_product_group->id, 'product_id' => $product_id])->create();
+					$link->assign(['productGroupId' => $this->_productGroup->id, 'productId' => $productId])->create();
 				}
 			}
-			$product_groups = [];
-			$result         = $this->db->query("SELECT a.id, a.name, COUNT(b.product_id) AS total_products FROM product_groups a LEFT JOIN product_group_member b ON a.id = b.product_group_id WHERE a.user_id = {$this->currentUser->id} GROUP BY a.id ORDER BY a.name");
+			$productGroups = [];
+			$result        = $this->db->query("SELECT a.id, a.name, COUNT(b.product_id) AS total_products FROM product_groups a LEFT JOIN product_group_member b ON a.id = b.product_group_id WHERE a.user_id = {$this->currentUser->id} GROUP BY a.id ORDER BY a.name");
 			$result->setFetchMode(Db::FETCH_OBJ);
 			while ($item = $result->fetch()) {
-				$product_groups[] = $item;
+				$productGroups[] = $item;
 			}
-			$this->view->product_groups = $product_groups;
+			$this->view->productGroups = $productGroups;
 			$this->flashSession->success('Penambahan data berhasil.');
 		}
-		$product_category_id = $this->dispatcher->getParam('product_category_id', 'int');
-		$keyword             = $this->dispatcher->getParam('keyword');
-		$limit               = 16;
-		$current_page        = $this->dispatcher->getParam('page', 'int') ?: 1;
-		$products            = [];
-		$builder             = $this->modelsManager->createBuilder()
+		$productCategoryId = $this->dispatcher->getParam('product_category_id', 'int');
+		$keyword           = $this->dispatcher->getParam('keyword');
+		$limit             = 16;
+		$currentPage       = $this->dispatcher->getParam('page', 'int') ?: 1;
+		$products          = [];
+		$builder           = $this->modelsManager->createBuilder()
 			->columns([
 				'a.id',
 				'a.name',
-				'a.stock_unit',
+				'a.stockUnit',
 				'a.published',
 				'a.picture',
 				'a.thumbnails',
 			])
 			->from(['a' => Product::class])
-			->join(UserProduct::class, 'a.id = b.product_id', 'b')
-			->join(User::class, 'b.user_id = c.id', 'c')
-			->leftJoin(ProductGroupMember::class, 'a.id = d.product_id' . ($this->_product_group_id ? ' AND d.product_group_id = ' . $this->_product_group->id : ''), 'd')
+			->join(UserProduct::class, 'a.id = b.productId', 'b')
+			->join(User::class, 'b.userId = c.id', 'c')
+			->leftJoin(ProductGroupMember::class, 'a.id = d.productId' . ($this->_productGroupId ? ' AND d.productGroupId = ' . $this->_productGroup->id : ''), 'd')
 			->where("c.id = {$this->currentUser->id}")
-			->andWhere('c.premium_merchant = 1')
-			->andWhere('d.product_id IS NULL')
+			->andWhere('c.premiumMerchant = 1')
+			->andWhere('d.productId IS NULL')
 			->groupBy('a.id')
-			->orderBy('a.name ASC, a.stock_unit ASC');
-		if ($product_category_id) {
-			$builder->andWhere("a.product_category_id = {$product_category_id}");
+			->orderBy('a.name ASC, a.stockUnit ASC');
+		if ($productCategoryId) {
+			$builder->andWhere("a.productCategoryId = {$productCategoryId}");
 		}
 		if ($keyword) {
 			$builder->andWhere("a.name ILIKE '%{$keyword}%'");
@@ -147,7 +147,7 @@ class ProductGroupMembersController extends ControllerBase {
 		$paginator = new QueryBuilder([
 			'builder' => $builder,
 			'limit'   => $limit,
-			'page'    => $current_page,
+			'page'    => $currentPage,
 		]);
 		$page  = $paginator->paginate();
 		$pages = $this->_setPaginationRange($page);
@@ -157,18 +157,18 @@ class ProductGroupMembersController extends ControllerBase {
 			}
 			$products[] = $item;
 		}
-		$this->view->products            = $products;
-		$this->view->product_category_id = $product_category_id;
-		$this->view->product_ids         = $product_ids;
-		$this->view->keyword             = $keyword;
-		$this->view->page                = $page;
-		$this->view->pages               = $pages;
+		$this->view->products          = $products;
+		$this->view->productCategoryId = $productCategoryId;
+		$this->view->productIds        = $productIds;
+		$this->view->keyword           = $keyword;
+		$this->view->page              = $page;
+		$this->view->pages             = $pages;
 	}
 
 	function deleteAction() {
 		try {
-			$product_id = $this->dispatcher->getParam('product_id', 'int');
-			if (!$product_id || !($link = ProductGroupMember::findFirst(['product_group_id = ?0 AND product_id = ?1', 'bind' => [$this->_product_group->id, $product_id]]))) {
+			$productId = $this->dispatcher->getParam('product_id', 'int');
+			if (!$productId || !($link = ProductGroupMember::findFirst(['productGroupId = ?0 AND productId = ?1', 'bind' => [$this->_productGroup->id, $productId]]))) {
 				throw new Exception('Data tidak ditemukan.');
 			}
 			$link->delete();
@@ -176,12 +176,12 @@ class ProductGroupMembersController extends ControllerBase {
 		} catch (Exception $e) {
 			$this->flashSession->error($e->getMessage());
 		}
-			return $this->response->redirect("/product_group_members/index/product_group_id:{$this->_product_group->id}");
+			return $this->response->redirect("/product_group_members/index/product_group_id:{$this->_productGroup->id}");
 	}
 
 	function truncateAction() {
-		$this->db->execute('DELETE FROM product_group_member WHERE product_group_id = ?', [$this->_product_group->id]);
+		$this->db->execute('DELETE FROM product_group_member WHERE product_group_id = ?', [$this->_productGroup->id]);
 		$this->flashSession->success('Data berhasil dihapus');
-		return $this->response->redirect("/product_group_members/index/product_group_id:{$this->_product_group->id}");
+		return $this->response->redirect("/product_group_members/index/product_group_id:{$this->_productGroup->id}");
 	}
 }

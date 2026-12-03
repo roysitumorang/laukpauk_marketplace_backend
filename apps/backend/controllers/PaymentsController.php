@@ -15,7 +15,7 @@ class PaymentsController extends ControllerBase {
 	}
 
 	function indexAction() {
-		$datetime_formatter = new IntlDateFormatter(
+		$datetimeFormatter = new IntlDateFormatter(
 			'id_ID',
 			IntlDateFormatter::FULL,
 			IntlDateFormatter::NONE,
@@ -23,47 +23,47 @@ class PaymentsController extends ControllerBase {
 			IntlDateFormatter::GREGORIAN,
 			'd MMM yyyy HH.mm'
 		);
-		$all_status     = array_keys(Payment::STATUS);
-		$current_status = $this->dispatcher->getParam('status', 'int');
-		$keyword        = $this->dispatcher->getParam('keyword');
-		$limit          = $this->config->per_page;
-		$current_page   = $this->dispatcher->getParam('page', 'int') ?: 1;
-		$offset         = ($current_page - 1) * $limit;
-		$params         = ['1 = 1', 'bind' => [], 'order' => 'id DESC'];
-		if (is_int($current_status) && in_array($current_status, $all_status)) {
-			$params[0] .= " AND status = {$current_status}";
+		$allStatus     = array_keys(Payment::STATUS);
+		$currentStatus = $this->dispatcher->getParam('status', 'int');
+		$keyword       = $this->dispatcher->getParam('keyword');
+		$limit         = $this->config->perPage;
+		$currentPage   = $this->dispatcher->getParam('page', 'int') ?: 1;
+		$offset        = ($currentPage - 1) * $limit;
+		$params        = ['1 = 1', 'bind' => [], 'order' => 'id DESC'];
+		if (is_int($currentStatus) && in_array($currentStatus, $allStatus)) {
+			$params[0] .= " AND status = {$currentStatus}";
 		}
 		if ($keyword) {
-			$search_query = "%{$keyword}%";
-			$params[0]   .= ' AND (code ILIKE ?0 OR EXISTS(SELECT 1 FROM Application\Models\User WHERE user_id = Application\Models\User.id AND Application\Models\User.company ILIKE ?1))';
+			$searchQuery  = "%{$keyword}%";
+			$params[0]   .= ' AND (code ILIKE ?0 OR EXISTS(SELECT 1 FROM Application\Models\User WHERE userId = Application\Models\User.id AND Application\Models\User.company ILIKE ?1))';
 			for ($i = 0; $i < 2; $i++) {
-				$params['bind'][] = $search_query;
+				$params['bind'][] = $searchQuery;
 			}
 		}
 		$paginator = new QueryBuilder([
 			'builder' => $this->modelsManager->createBuilder($params)->from(Payment::class),
 			'limit'   => $limit,
-			'page'    => $current_page,
+			'page'    => $currentPage,
 		]);
 		$page     = $paginator->paginate();
 		$pages    = $this->_setPaginationRange($page);
 		$payments = [];
 		foreach ($page->items as $item) {
 			$item->writeAttribute('rank', ++$offset);
-			$item->writeAttribute('created_at', $datetime_formatter->format(new DateTime($item->created_at, $this->currentDatetime->getTimezone())));
+			$item->writeAttribute('createdAt', $datetimeFormatter->format(new DateTime($item->createdAt, $this->currentDatetime->getTimezone())));
 			$payments[] = $item;
 		}
-		$this->view->payments                = $payments;
-		$this->view->page                    = $page;
-		$this->view->pages                   = $pages;
-		$this->view->all_status              = Payment::STATUS;
-		$this->view->current_status          = $current_status;
-		$this->view->keyword                 = $keyword;
-		$this->view->total_payments          = Payment::count();
-		$this->view->total_pending_payments  = Payment::count('status = 0');
-		$this->view->total_approved_payments = Payment::count('status = 1');
-		$this->view->total_rejected_payments = Payment::count('status = -1');
-		$this->view->next                    = '/admin/payments/index' . ($current_status ? '/status:' . $current_status : '') . ($keyword ? '/keyword:' . $keyword : '') . ($current_page > 1 ? '/page:' . $current_page : '');
+		$this->view->payments              = $payments;
+		$this->view->page                  = $page;
+		$this->view->pages                 = $pages;
+		$this->view->allStatus             = Payment::STATUS;
+		$this->view->currentStatus         = $currentStatus;
+		$this->view->keyword               = $keyword;
+		$this->view->totalPayments         = Payment::count();
+		$this->view->totalPendingPayments  = Payment::count('status = 0');
+		$this->view->totalApprovedPayments = Payment::count('status = 1');
+		$this->view->totalRejectedPayments = Payment::count('status = -1');
+		$this->view->next                  = '/admin/payments/index' . ($currentStatus ? '/status:' . $currentStatus : '') . ($keyword ? '/keyword:' . $keyword : '') . ($currentPage > 1 ? '/page:' . $currentPage : '');
 	}
 
 	function approveAction($id) {

@@ -35,7 +35,7 @@
 								<select name="status">
 									<option value="">All</option>
 									{% for key, value in status %}
-									<option value="{{ key }}"{% if current_status === key %} selected{% endif %}>{{ value }}</option>
+									<option value="{{ key }}"{% if currentStatus === key %} selected{% endif %}>{{ value }}</option>
 									{% endfor %}
 								</select>
 								<button type="submit" class="btn btn-info">CARI</button>
@@ -60,20 +60,20 @@
 							<td>
 								<font size="4" color="#006bb3"><strong><a href="/coupons/{{ coupon.id }}">{{ coupon.code }}</a></strong></font>&nbsp;
 								<img src="/assets/image/bullet-{% if coupon.status == 1 %}green{% else %}red{% endif %}.png" border="0"><br>
-								{{ coupon.multiple_use }}
+								{{ coupon.multipleUse }}
 								<br><br>
-								Min. Pembelian: Rp. {{ number_format(coupon.minimum_purchase) }}
+								Min. Pembelian: Rp. {{ number_format(coupon.minimumPurchase) }}
 							</td>
 							<td>
 								<font size="4">
-									{% if coupon.discount_type == 1 %}
-									Rp. {{ number_format(coupon.price_discount) }}
+									{% if coupon.discountType == 1 %}
+									Rp. {{ number_format(coupon.priceDiscount) }}
 									{% else %}
-									{{ coupon.price_discount }} %
+									{{ coupon.priceDiscount }} %
 									{% endif %}
 								</font>
 							</td>
-							<td>{{ coupon.effective_date_start }} s/d {{ coupon.effective_date_end }}</td>
+							<td>{{ coupon.effectiveDateStart }} s/d {{ coupon.effectiveDateEnd }}</td>
 							<td>
 								<a href="/coupons/{{ coupon.id }}/update" title="Ubah"><i class="fa fa-pencil-square fa-2x"></i></a>
 							</td>

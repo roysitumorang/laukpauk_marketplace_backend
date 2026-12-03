@@ -14,28 +14,28 @@ class Product extends ModelBase {
 	const array THUMBNAIL_WIDTHS = [120, 300];
 
 	public $id;
-	public $product_category_id;
+	public $productCategoryId;
 	public $name;
 	public $description;
-	public $stock_unit;
+	public $stockUnit;
 	public $picture;
-	public $new_picture;
+	public $newPicture;
 	public $thumbnails;
 	public $published;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
 	function onConstruct() {
-		$this->_upload_config = $this->getDI()->getConfig()->upload;
+		$this->_uploadConfig = $this->getDI()->getConfig()->upload;
 	}
 
 	#[\Override]
 	function initialize() {
 		parent::initialize();
 		$this->keepSnapshots(true);
-		$this->belongsTo('product_category_id', ProductCategory::class, 'id', [
+		$this->belongsTo('productCategoryId', ProductCategory::class, 'id', [
 			'alias'      => 'category',
 			'reusable'   => true,
 			'foreignKey' => [
@@ -43,9 +43,9 @@ class Product extends ModelBase {
 				'message'    => 'kategori harus diisi',
 			],
 		]);
-		$this->hasManyToMany('id', ProductGroupMember::class, 'product_id', 'product_group_id', ProductGroup::class, 'id', ['alias' => 'groups']);
-		$this->hasManyToMany('id', UserProduct::class, 'product_id', 'user_id', User::class, 'id', ['alias' => 'merchants']);
-		$this->hasManyToMany('id', OrderProduct::class, 'product_id', 'order_id', Order::class, 'id', ['alias' => 'orders']);
+		$this->hasManyToMany('id', ProductGroupMember::class, 'productId', 'productGroupId', ProductGroup::class, 'id', ['alias' => 'groups']);
+		$this->hasManyToMany('id', UserProduct::class, 'productId', 'userId', User::class, 'id', ['alias' => 'merchants']);
+		$this->hasManyToMany('id', OrderProduct::class, 'productId', 'orderId', Order::class, 'id', ['alias' => 'orders']);
 	}
 
 	function setName($name) {
@@ -58,13 +58,13 @@ class Product extends ModelBase {
 		}
 	}
 
-	function setStockUnit($stock_unit) {
-		$this->stock_unit = $this->sanitize($stock_unit, ['string', 'trim']);
+	function setStockUnit($stockUnit) {
+		$this->stockUnit = $this->sanitize($stockUnit, ['string', 'trim']);
 	}
 
-	function setNewPicture(File $new_picture) {
-		if ($new_picture->getTempName() && $new_picture->getSize() && !$new_picture->getError()) {
-			$this->new_picture = $new_picture;
+	function setNewPicture(File $newPicture) {
+		if ($newPicture->getTempName() && $newPicture->getSize() && !$newPicture->getError()) {
+			$this->newPicture = $newPicture;
 		}
 	}
 
@@ -82,29 +82,29 @@ class Product extends ModelBase {
 
 	function validation() {
 		$validator = new Validation;
-		$validator->add(['name', 'stock_unit'], new PresenceOf([
+		$validator->add(['name', 'stockUnit'], new PresenceOf([
 			'message' => [
-				'name'       => 'nama harus diisi',
-				'stock_unit' => 'satuan harus diisi',
+				'name'      => 'nama harus diisi',
+				'stockUnit' => 'satuan harus diisi',
 			],
 		]));
-		$validator->add('stock_unit', new StringLength([
+		$validator->add('stockUnit', new StringLength([
 			'min'            => 1,
 			'max'            => 20,
 			'messageMinimum' => 'satuan minimal 1 karakter',
 			'messageMaximum' => 'satuan maksimal 20 karakter',
 		]));
-		$validator->add(['product_category_id', 'name', 'stock_unit'], new Uniqueness([
+		$validator->add(['productCategoryId', 'name', 'stockUnit'], new Uniqueness([
 			'message' => 'nama, satuan dan kategori sudah ada',
 		]));
-		if ($this->new_picture) {
-			$max_size = $this->_upload_config->max_size;
-			$validator->add('new_picture', new Callback([
-				'callback' => fn($data) => $data->new_picture->getSize() <= intval($max_size) * 1024 ** 2,
-				'message' => 'ukuran gambar maksimal ' . $max_size,
+		if ($this->newPicture) {
+			$maxSize = $this->_uploadConfig->maxSize;
+			$validator->add('newPicture', new Callback([
+				'callback' => fn($data) => $data->newPicture->getSize() <= intval($maxSize) * 1024 ** 2,
+				'message' => 'ukuran gambar maksimal ' . $maxSize,
 			]));
-			$validator->add('new_picture', new Callback([
-				'callback' => fn($data) => in_array($data->new_picture->getRealType(), ['image/jpeg', 'image/png']),
+			$validator->add('newPicture', new Callback([
+				'callback' => fn($data) => in_array($data->newPicture->getRealType(), ['image/jpeg', 'image/png']),
 				'message' => 'format gambar harus JPG atau PNG',
 			]));
 		}
@@ -116,18 +116,18 @@ class Product extends ModelBase {
 	}
 
 	function beforeSave() {
-		if ($this->new_picture) {
+		if ($this->newPicture) {
 			if (!$this->picture) {
 				$random = new Random;
 				do {
 					$this->picture = $random->hex(16) . '.jpg';
-					if (!is_readable($this->_upload_config->path . $this->picture) && !static::findFirstByPicture($this->picture)) {
+					if (!is_readable($this->_uploadConfig->path . $this->picture) && !static::findFirstByPicture($this->picture)) {
 						break;
 					}
 				} while (1);
 			}
-			$picture = $this->_upload_config->path . $this->picture;
-			$this->new_picture->moveTo($picture);
+			$picture = $this->_uploadConfig->path . $this->picture;
+			$this->newPicture->moveTo($picture);
 			$image = new Imagick($picture);
 			$image->setInterlaceScheme(Imagick::INTERLACE_PLANE);
 			$this->thumbnails = (array) $this->thumbnails;
@@ -136,7 +136,7 @@ class Product extends ModelBase {
 				in_array($file, $this->thumbnails) || $this->thumbnails[] = $file;
 				$thumbnail = clone $image;
 				$thumbnail->thumbnailImage($width, 0);
-				$thumbnail->writeImage($this->_upload_config->path . $file);
+				$thumbnail->writeImage($this->_uploadConfig->path . $file);
 			}
 			$image->thumbnailImage(512, 0);
 			$image->writeImage($picture);
@@ -152,7 +152,7 @@ class Product extends ModelBase {
 		$this->thumbnails   = (array) $this->thumbnails;
 		$this->thumbnails[] = $this->picture;
 		foreach ($this->thumbnails as $thumbnail) {
-			unlink($this->_upload_config->path . $thumbnail);
+			unlink($this->_uploadConfig->path . $thumbnail);
 		}
 	}
 
@@ -172,7 +172,7 @@ class Product extends ModelBase {
 		$this->thumbnails   = (array) $this->thumbnails;
 		$this->thumbnails[] = $this->picture;
 		foreach ($this->thumbnails as $thumbnail) {
-			unlink($this->_upload_config->path . $thumbnail);
+			unlink($this->_uploadConfig->path . $thumbnail);
 		}
 		$this->assign(['picture' => null, 'thumbnails' => null])->save();
 	}

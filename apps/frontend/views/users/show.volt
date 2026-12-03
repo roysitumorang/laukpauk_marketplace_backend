@@ -40,10 +40,10 @@
 								<tbody>
 									<tr>
 										<td>
-											<font size="5">{{ user.name }}{% if user.company %} / {{ user.company }}{% endif %}{% if user.premium_merchant%} <i class="fa fa-check-circle"></i>{% endif %}</font>
+											<font size="5">{{ user.name }}{% if user.company %} / {{ user.company }}{% endif %}{% if user.premiumMerchant%} <i class="fa fa-check-circle"></i>{% endif %}</font>
 										</td>
 										<td>
-											<i class="fa fa-sign-in"></i>&nbsp;{{ last_login | default('No login yet') }}
+											<i class="fa fa-sign-in"></i>&nbsp;{{ lastLogin | default('No login yet') }}
 										</td>
 										<td>
 											{{ status[user.status] }}
@@ -66,7 +66,7 @@
 								</tr>
 								<tr>
 									<td>Tanggal Lahir</td>
-									<td>{{ user.date_of_birth | default('Belum ada data') }}</td>
+									<td>{{ user.dateOfBirth | default('Belum ada data') }}</td>
 								</tr>
 								<tr>
 									<td>Jenis Kelamin</td>
@@ -75,7 +75,7 @@
 								{% if user.role.name == 'Merchant' %}
 								<tr>
 									<td>Buka</td>
-									<td>{{ user.businessDays() }} ({{ user.business_opening_hour }}.00-{{ user.business_closing_hour }}.00 WIB)</td>
+									<td>{{ user.businessDays() }} ({{ user.businessOpeningHour }}.00-{{ user.businessClosingHour }}.00 WIB)</td>
 								</tr>
 								<tr>
 									<td>Pengantaran</td>
@@ -90,7 +90,7 @@
 								</tr>
 								<tr>
 									<td>Tanggal / IP Pendaftaran / Aktivasi </td>
-									<td>{{ user.created_at }} /{{ user.registration_ip }} / {{ user.activated_at | default('Belum aktif') }}
+									<td>{{ user.createdAt }} /{{ user.registrationIp }} / {{ user.activatedAt | default('Belum aktif') }}
 								</tr>
 								<tr>
 									<td>Total Order / Pending / Completed / Cancelled</td>
@@ -99,11 +99,11 @@
 								{% if user.role.name == 'Merchant' %}
 								<tr>
 									<td>Produk</td>
-									<td>{{ total_products }}</td>
+									<td>{{ totalProducts }}</td>
 								</tr>
 								<tr>
 									<td>Service Area</td>
-									<td>{{ total_coverage_areas }}</td>
+									<td>{{ totalCoverageAreas }}</td>
 								</tr>
 								{% endif %}
 							</table>

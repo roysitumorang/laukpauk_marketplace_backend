@@ -8,7 +8,7 @@
 		<!-- end: sidebar -->
 		<section role="main" class="content-body">
 			<header class="page-header">
-				<a href="/admin/notification_templates/update/{{ notification_template.id }}"><h2>Edit Template Notifikasi</h2></a>
+				<a href="/admin/notification_templates/update/{{ notificationTemplate.id }}"><h2>Edit Template Notifikasi</h2></a>
 				<div class="right-wrapper pull-right">
 					<ol class="breadcrumbs">
 						<li><a href="/admin"><i class="fa fa-home"></i></a></li>
@@ -24,7 +24,7 @@
 			</header>
 			<div class="panel-body">
 				<!-- Content //-->
-				{{ partial('partials/form_notification_template', ['action': '/admin/notification_templates/update/' ~ notification_template.id, 'notification_template': notification_template]) }}
+				{{ partial('partials/form_notification_template', ['action': '/admin/notification_templates/update/' ~ notificationTemplate.id, 'notificationTemplate': notificationTemplate]) }}
 				<!-- eof Content //-->
 			</div>
 			<!-- end: page -->

@@ -9,25 +9,25 @@ use Phalcon\Filter\Validation\Validator\{Digit, InclusionIn, PresenceOf, Uniquen
 #[Source('user_product')]
 class UserProduct extends ModelBase {
 	public $id;
-	public $user_id;
-	public $product_id;
+	public $userId;
+	public $productId;
 	public $price;
 	public $stock;
 	public $published;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
 	function onConstruct() {
-		$this->_upload_config = $this->getDI()->getConfig()->upload;
+		$this->_uploadConfig = $this->getDI()->getConfig()->upload;
 	}
 
 	#[\Override]
 	function initialize() {
 		parent::initialize();
 		$this->keepSnapshots(true);
-		$this->belongsTo('user_id', User::class, 'id', [
+		$this->belongsTo('userId', User::class, 'id', [
 			'alias'      => 'user',
 			'reusable'   => true,
 			'foreignKey' => [
@@ -35,7 +35,7 @@ class UserProduct extends ModelBase {
 				'message'    => 'merchant harus diisi',
 			],
 		]);
-		$this->belongsTo('product_id', Product::class, 'id', [
+		$this->belongsTo('productId', Product::class, 'id', [
 			'alias'      => 'product',
 			'reusable'   => true,
 			'foreignKey' => [
@@ -43,7 +43,7 @@ class UserProduct extends ModelBase {
 				'message'    => 'produk harus diisi',
 			],
 		]);
-		$this->hasManyToMany('id', SalePackageProduct::class, 'user_product_id', 'sale_package_id', SalePackage::class, 'id', ['alias' => 'salePackages']);
+		$this->hasManyToMany('id', SalePackageProduct::class, 'userProductId', 'salePackageId', SalePackage::class, 'id', ['alias' => 'salePackages']);
 	}
 
 	function setPrice($price) {
@@ -70,7 +70,7 @@ class UserProduct extends ModelBase {
 				'stock' => 'stok harus diisi',
 			],
 		]));
-		$validator->add(['user_id', 'product_id'], new Uniqueness([
+		$validator->add(['userId', 'productId'], new Uniqueness([
 			'message' => 'produk sudah ada',
 		]));
 		$validator->add(['price', 'stock'], new Digit([

@@ -9,7 +9,7 @@ class NotificationsController extends ControllerBase {
 	function indexAction() {
 		$notifications = [];
 		$result        = $this->currentUser->getRelated('notifications', [
-			'Application\Models\NotificationRecipient.read_at IS NULL',
+			'Application\Models\NotificationRecipient.readAt IS NULL',
 			'order'   => 'id DESC',
 			'columns' => 'id, title',
 		]);
@@ -31,15 +31,15 @@ class NotificationsController extends ControllerBase {
 			if (!$notification) {
 				throw new Exception('Notifikasi tidak ditemukan!');
 			}
-			$notification_recipient = NotificationRecipient::findFirst([
-				'user_id = ?0 AND notification_id = ?1 AND read_at IS NULL',
+			$notificationRecipient = NotificationRecipient::findFirst([
+				'userId = ?0 AND notificationId = ?1 AND readAt IS NULL',
 				'bind' => [
 					$this->currentUser->id,
 					$notification->id,
 				],
 			]);
-			if ($notification_recipient) {
-				$notification_recipient->read();
+			if ($notificationRecipient) {
+				$notificationRecipient->read();
 			}
 			$this->_response['status']               = 1;
 			$this->_response['data']['notification'] = [
@@ -47,9 +47,9 @@ class NotificationsController extends ControllerBase {
 				'title'   => $notification->title,
 				'message' => $notification->message,
 			];
-			if ($notification->new_mobile_target_url != 'tab.notification') {
-				$this->_response['data']['notification']['target_url']        = $notification->new_mobile_target_url;
-				$this->_response['data']['notification']['target_parameters'] = $notification->new_mobile_target_parameters;
+			if ($notification->newMobileTargetUrl != 'tab.notification') {
+				$this->_response['data']['notification']['target_url']        = $notification->newMobileTargetUrl;
+				$this->_response['data']['notification']['target_parameters'] = $notification->newMobileTargetParameters;
 			}
 			$this->_response['data']['total_new_notifications'] = $this->currentUser->totalNewNotifications();
 		} catch (Exception $e) {

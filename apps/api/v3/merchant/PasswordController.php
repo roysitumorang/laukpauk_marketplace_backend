@@ -9,7 +9,7 @@ use Exception;
 
 class PasswordController extends ControllerBase {
 	function saveAction() {
-		$device_token = $this->post->device_token ?? null;
+		$deviceToken = $this->post->device_token ?? null;
 		try {
 			if (!$this->post->old_password) {
 				throw new Exception('Password Lama harus diisi.');
@@ -25,26 +25,26 @@ class PasswordController extends ControllerBase {
 			if (!$this->currentUser->validation() || !$this->currentUser->update()) {
 				throw new Exception('Ganti password tidak berhasil!');
 			}
-			if ($device_token) {
-				if (strlen($device_token) === 36 && !$this->currentUser->device_token) {
-					$device = Device::findFirstByToken($device_token);
+			if ($deviceToken) {
+				if (strlen($deviceToken) === 36 && !$this->currentUser->deviceToken) {
+					$device = Device::findFirstByToken($deviceToken);
 					if (!$device) {
-						$device             = new Device;
-						$device->user_id    = $this->currentUser->id;
-						$device->token      = $device_token;
-						$device->created_by = $this->currentUser->id;
+						$device            = new Device;
+						$device->userId    = $this->currentUser->id;
+						$device->token     = $deviceToken;
+						$device->createdBy = $this->currentUser->id;
 						$device->create();
-					} else if ($device->user_id != $this->currentUser->id) {
-						$device->user_id    = $this->currentUser->id;
-						$device->updated_by = $this->currentUser->id;
+					} else if ($device->userId != $this->currentUser->id) {
+						$device->userId    = $this->currentUser->id;
+						$device->updatedBy = $this->currentUser->id;
 						$device->update();
 					}
-				} else if ($device_token != $this->currentUser->device_token) {
-					$old_owner = User::findFirstByDeviceToken($device_token);
-					if ($old_owner) {
-						$old_owner->assign(['device_token' => null])->update();
+				} else if ($deviceToken != $this->currentUser->deviceToken) {
+					$oldOwner = User::findFirstByDeviceToken($deviceToken);
+					if ($oldOwner) {
+						$oldOwner->assign(['deviceToken' => null])->update();
 					}
-					$this->currentUser->assign(['device_token' => $device_token])->update();
+					$this->currentUser->assign(['deviceToken' => $deviceToken])->update();
 					$this->currentUser->getDevices()->delete();
 				}
 			}
@@ -59,7 +59,7 @@ class PasswordController extends ControllerBase {
 
 	function sendResetTokenAction() {
 		try {
-			if (!$this->post->mobile_phone || !($user = User::findFirst(['role_id = ?0 AND mobile_phone = ?1', 'bind' => [Role::MERCHANT, $this->post->mobile_phone]]))) {
+			if (!$this->post->mobile_phone || !($user = User::findFirst(['roleId = ?0 AND mobilePhone = ?1', 'bind' => [Role::MERCHANT, $this->post->mobile_phone]]))) {
 				throw new Exception('No HP tidak terdaftar!');
 			}
 			if ($user->status == -1) {
@@ -76,34 +76,34 @@ class PasswordController extends ControllerBase {
 	}
 
 	function resetAction() {
-		$device_token = $this->post->device_token ?? null;
+		$deviceToken = $this->post->device_token ?? null;
 		try {
-			if (!$this->post->password_reset_token || !($user = User::findFirst(['role_id = ?0 AND password_reset_token = ?1 AND status = 1', 'bind' => [Role::MERCHANT, $this->post->password_reset_token]]))) {
+			if (!$this->post->password_reset_token || !($user = User::findFirst(['roleId = ?0 AND passwordResetToken = ?1 AND status = 1', 'bind' => [Role::MERCHANT, $this->post->password_reset_token]]))) {
 				throw new Exception('Token reset password tidak valid!.');
 			}
 			if (!$this->post->new_password) {
 				throw new Exception('Password baru harus diisi.');
 			}
-			if ($device_token) {
-				if (strlen($device_token) === 36 && !$user->device_token) {
-					$device = Device::findFirstByToken($device_token);
+			if ($deviceToken) {
+				if (strlen($deviceToken) === 36 && !$user->deviceToken) {
+					$device = Device::findFirstByToken($deviceToken);
 					if (!$device) {
-						$device             = new Device;
-						$device->token      = $device_token;
-						$device->user_id    = $user->id;
-						$device->created_by = $user->id;
+						$device            = new Device;
+						$device->token     = $deviceToken;
+						$device->userId    = $user->id;
+						$device->createdBy = $user->id;
 						$device->create();
-					} else if ($device->user_id != $user->id) {
-						$device->user_id    = $user->id;
-						$device->updated_by = $user->id;
+					} else if ($device->userId != $user->id) {
+						$device->userId    = $user->id;
+						$device->updatedBy = $user->id;
 						$device->update();
 					}
-				} else if ($device_token != $user->device_token) {
-					$old_owner = User::findFirstByDeviceToken($device_token);
-					if ($old_owner) {
-						$old_owner->assign(['device_token' => null])->update();
+				} else if ($deviceToken != $user->deviceToken) {
+					$oldOwner = User::findFirstByDeviceToken($deviceToken);
+					if ($oldOwner) {
+						$oldOwner->assign(['deviceToken' => null])->update();
 					}
-					$user->assign(['device_token' => $device_token])->update();
+					$user->assign(['deviceToken' => $deviceToken])->update();
 					$user->getDevices()->delete();
 				}
 			}
@@ -111,12 +111,12 @@ class PasswordController extends ControllerBase {
 				throw new Exception('Reset password tidak berhasil!');
 			}
 			$this->_response['status']               = 1;
-			$this->_response['data']['access_token'] = $this->jsonWebToken->encode(['api_key' => $user->api_key]);
+			$this->_response['data']['access_token'] = $this->jsonWebToken->encode(['api_key' => $user->apiKey]);
 			$this->_response['data']['current_user'] = [
 				'id'           => $user->id,
 				'name'         => $user->name,
 				'role'         => $user->role->name,
-				'mobile_phone' => $user->mobile_phone,
+				'mobile_phone' => $user->mobilePhone,
 				'address'      => $user->address,
 				'village'      => [
 					'id'   => $user->village->id,
@@ -134,18 +134,18 @@ class PasswordController extends ControllerBase {
 					'id'   => $user->village->subdistrict->city->province->id,
 					'name' => $user->village->subdistrict->city->province->name,
 				],
-				'open_on_sunday'        => $user->open_on_sunday,
-				'open_on_monday'        => $user->open_on_monday,
-				'open_on_tuesday'       => $user->open_on_tuesday,
-				'open_on_wednesday'     => $user->open_on_wednesday,
-				'open_on_thursday'      => $user->open_on_thursday,
-				'open_on_friday'        => $user->open_on_friday,
-				'open_on_saturday'      => $user->open_on_saturday,
-				'business_opening_hour' => strval($user->business_opening_hour),
-				'business_closing_hour' => strval($user->business_closing_hour),
-				'merchant_note'         => $user->merchant_note,
-				'minimum_purchase'      => $user->minimum_purchase,
-				'delivery_hours'        => array_fill_keys($user->delivery_hours ?: range($user->business_opening_hour, $user->business_closing_hour), 1),
+				'open_on_sunday'        => $user->openOnSunday,
+				'open_on_monday'        => $user->openOnMonday,
+				'open_on_tuesday'       => $user->openOnTuesday,
+				'open_on_wednesday'     => $user->openOnWednesday,
+				'open_on_thursday'      => $user->openOnThursday,
+				'open_on_friday'        => $user->openOnFriday,
+				'open_on_saturday'      => $user->openOnSaturday,
+				'business_opening_hour' => strval($user->businessOpeningHour),
+				'business_closing_hour' => strval($user->businessClosingHour),
+				'merchant_note'         => $user->merchantNote,
+				'minimum_purchase'      => $user->minimumPurchase,
+				'delivery_hours'        => array_fill_keys($user->deliveryHours ?: range($user->businessOpeningHour, $user->businessClosingHour), 1),
 			];
 			throw new Exception('Reset password berhasil!');
 		} catch (Exception $e) {

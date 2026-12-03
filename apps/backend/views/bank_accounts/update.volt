@@ -8,7 +8,7 @@
 		<!-- end: sidebar -->
 		<section role="main" class="content-body">
 			<header class="page-header">
-				<a href="/admin/bank_accounts/update/{{ bank_account.id }}"><h2>Edit Rekening Bank</h2></a>
+				<a href="/admin/bank_accounts/update/{{ bankAccount.id }}"><h2>Edit Rekening Bank</h2></a>
 				<div class="right-wrapper pull-right">
 					<ol class="breadcrumbs">
 						<li><a href="/admin"><i class="fa fa-home"></i></a></li>
@@ -24,7 +24,7 @@
 			</header>
 			<div class="panel-body">
 				<!-- Content //-->
-				{{ partial('partials/form_bank_account', ['action': '/admin/bank_accounts/' ~ bank_account.id ~ '/update', 'bank_account': bank_account]) }}
+				{{ partial('partials/form_bank_account', ['action': '/admin/bank_accounts/' ~ bankAccount.id ~ '/update', 'bankAccount': bankAccount]) }}
 				<!-- eof Content //-->
 			</div>
 			<!-- end: page -->

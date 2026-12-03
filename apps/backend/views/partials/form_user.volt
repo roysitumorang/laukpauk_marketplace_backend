@@ -23,7 +23,7 @@
 			<td>
 				Role (*) :<br>
 				{% for role in roles %}
-					{{ tag.inputRadio('role_id', role.id, ['checked': role.id == user.role_id ? true: null, 'id': 'role_id_' ~ role.id]) }} {{ role.name }}&nbsp;&nbsp;
+					{{ tag.inputRadio('role_id', role.id, ['checked': role.id == user.roleId ? true: null, 'id': 'role_id_' ~ role.id]) }} {{ role.name }}&nbsp;&nbsp;
 				{% endfor %}
 			</td>
 		</tr>
@@ -36,7 +36,7 @@
 		<tr>
 			<td>
 				Nomor HP (*) :<br>
-				{{ tag.inputText('mobile_phone', user.mobile_phone, ['size': 15, 'placeholder': 'Nomor HP']) }}
+				{{ tag.inputText('mobile_phone', user.mobilePhone, ['size': 15, 'placeholder': 'Nomor HP']) }}
 			</td>
 		</tr>
 		<tr>
@@ -48,43 +48,43 @@
 		<tr>
 			<td>
 				Catatan Penjual (untuk merchant) :<br>
-				{{ tag.inputTextarea('merchant_note', user.merchant_note, ['cols': 50, 'rows': 5, 'placeholder': 'Catatan penjual']) }}
+				{{ tag.inputTextarea('merchant_note', user.merchantNote, ['cols': 50, 'rows': 5, 'placeholder': 'Catatan penjual']) }}
 			</td>
 		</tr>
 		<tr>
 			<td>
 				Minimal Order (untuk merchant) :<br>
-				{{ tag.inputText('minimum_purchase', user.minimum_purchase, ['size': 20, 'placeholder': 'Minimal order']) }}
+				{{ tag.inputText('minimum_purchase', user.minimumPurchase, ['size': 20, 'placeholder': 'Minimal order']) }}
 			</td>
 		</tr>
 		<tr>
 			<td>
 				Biaya Administrasi (untuk merchant) :<br>
-				{{ tag.inputText('admin_fee', user.admin_fee, ['size': 20, 'placeholder': 'Biaya administrasi']) }}
+				{{ tag.inputText('admin_fee', user.adminFee, ['size': 20, 'placeholder': 'Biaya administrasi']) }}
 			</td>
 		</tr>
 		<tr>
 			<td>
 				Jumlah Akumulasi Dikenai Biaya Administrasi (untuk merchant) :<br>
-				{{ tag.inputText('accumulation_divisor', user.accumulation_divisor, ['size': 20, 'placeholder': 'Jumlah Akumulasi Dikenai Biaya Administrasi']) }}
+				{{ tag.inputText('accumulation_divisor', user.accumulationDivisor, ['size': 20, 'placeholder': 'Jumlah Akumulasi Dikenai Biaya Administrasi']) }}
 			</td>
 		</tr>
 		<tr>
 			<td>
 				Jarak pengiriman maksimal (untuk merchant) :<br>
-				{{ tag.inputText('delivery_max_distance', user.delivery_max_distance, ['size': 20, 'placeholder': 'Jarak pengiriman maksimal']) }}
+				{{ tag.inputText('delivery_max_distance', user.deliveryMaxDistance, ['size': 20, 'placeholder': 'Jarak pengiriman maksimal']) }}
 			</td>
 		</tr>
 		<tr>
 			<td>
 				Jarak pengiriman gratis (untuk merchant) :<br>
-				{{ tag.inputText('delivery_free_distance', user.delivery_free_distance, ['size': 20, 'placeholder': 'Jarak pengiriman gratis']) }}
+				{{ tag.inputText('delivery_free_distance', user.deliveryFreeDistance, ['size': 20, 'placeholder': 'Jarak pengiriman gratis']) }}
 			</td>
 		</tr>
 		<tr>
 			<td>
 				Tarif pengiriman per KM (untuk merchant) :<br>
-				{{ tag.inputText('delivery_rate', user.delivery_rate, ['size': 20, 'placeholder': 'Tarif pengiriman per KM']) }}
+				{{ tag.inputText('delivery_rate', user.deliveryRate, ['size': 20, 'placeholder': 'Tarif pengiriman per KM']) }}
 			</td>
 		</tr>
 		{% if user.role and user.role.name == 'Merchant' %}
@@ -106,7 +106,7 @@
 		<tr>
 			<td>
 				Tanggal Lahir :<br>
-				{{ tag.inputText('date_of_birth', user.date_of_birth, ['size': 10, 'data-plugin-datepicker': true, 'data-date-format': 'yyyy-mm-dd', 'placeholder': 'Tanggal lahir']) }}
+				{{ tag.inputText('date_of_birth', user.dateOfBirth, ['size': 10, 'data-plugin-datepicker': true, 'data-date-format': 'yyyy-mm-dd', 'placeholder': 'Tanggal lahir']) }}
 			</td>
 		</tr>
 		<tr>
@@ -124,53 +124,53 @@
 		<tr>
 			<td>
 				Propinsi (*) :<br>
-				{{ tag.selectField('province_id', provinces, province_id, [], ['id', 'name'], '- propinsi -') }}
+				{{ tag.selectField('province_id', provinces, provinceId, [], ['id', 'name'], '- propinsi -') }}
 			</td>
 		</tr>
 		<tr>
 			<td>
 				Kabupaten / Kota (*) :<br>
-				{{ tag.selectField('city_id', cities, city_id, [], ['id', 'name'], '- kabupaten / kota -') }}
+				{{ tag.selectField('city_id', cities, cityId, [], ['id', 'name'], '- kabupaten / kota -') }}
 			</td>
 		</tr>
 		<tr>
 			<td>
 				Kecamatan (*) :<br>
-				{{ tag.selectField('subdistrict_id', subdistricts, subdistrict_id, [], ['id', 'name'], '- kecamatan -') }}
+				{{ tag.selectField('subdistrict_id', subdistricts, subdistrictId, [], ['id', 'name'], '- kecamatan -') }}
 			</td>
 		</tr>
 		<tr>
 			<td>
 				Kelurahan (*) :<br>
-				{{ tag.selectField('village_id', villages, user.village_id, [], ['id', 'name'], '- kelurahan -') }}
+				{{ tag.selectField('village_id', villages, user.villageId, [], ['id', 'name'], '- kelurahan -') }}
 			</td>
 		</tr>
 		<tr>
 			<td>
 				Hari Operasional (* untuk merchant) :<br>
-				{{ tag.inputCheckbox('open_on_sunday', 1, ['checked': user.open_on_sunday ? true : null]) }} Minggu&nbsp;&nbsp;
-				{{ tag.inputCheckbox('open_on_monday', 1, ['checked': user.open_on_monday ? true : null]) }} Senin&nbsp;&nbsp;
-				{{ tag.inputCheckbox('open_on_tuesday', 1, ['checked': user.open_on_tuesday ? true : null]) }} Selasa&nbsp;&nbsp;
-				{{ tag.inputCheckbox('open_on_wednesday', 1, ['checked': user.open_on_wednesday ? true : null]) }} Rabu&nbsp;&nbsp;
-				{{ tag.inputCheckbox('open_on_thursday', 1, ['checked': user.open_on_thursday ? true : null]) }} Kamis&nbsp;&nbsp;
-				{{ tag.inputCheckbox('open_on_friday', 1, ['checked': user.open_on_friday ? true : null]) }} Jumat&nbsp;&nbsp;
-				{{ tag.inputCheckbox('open_on_saturday', 1, ['checked': user.open_on_saturday ? true : null]) }} Sabtu
+				{{ tag.inputCheckbox('open_on_sunday', 1, ['checked': user.openOnSunday ? true : null]) }} Minggu&nbsp;&nbsp;
+				{{ tag.inputCheckbox('open_on_monday', 1, ['checked': user.openOnMonday ? true : null]) }} Senin&nbsp;&nbsp;
+				{{ tag.inputCheckbox('open_on_tuesday', 1, ['checked': user.openOnTuesday ? true : null]) }} Selasa&nbsp;&nbsp;
+				{{ tag.inputCheckbox('open_on_wednesday', 1, ['checked': user.openOnWednesday ? true : null]) }} Rabu&nbsp;&nbsp;
+				{{ tag.inputCheckbox('open_on_thursday', 1, ['checked': user.openOnThursday ? true : null]) }} Kamis&nbsp;&nbsp;
+				{{ tag.inputCheckbox('open_on_friday', 1, ['checked': user.openOnFriday ? true : null]) }} Jumat&nbsp;&nbsp;
+				{{ tag.inputCheckbox('open_on_saturday', 1, ['checked': user.openOnSaturday ? true : null]) }} Sabtu
 			</td>
 		</tr>
 		<tr>
 			<td>
 				Jam Operasional (* untuk merchant) :<br>
 				Buka
-				{{ tag.selectField('business_opening_hour', business_hours, user.business_opening_hour, [], null, '') }}
+				{{ tag.selectField('business_opening_hour', businessHours, user.businessOpeningHour, [], null, '') }}
 				- Tutup
-				{{ tag.selectField('business_closing_hour', business_hours, user.business_closing_hour, [], null, '') }}
+				{{ tag.selectField('business_closing_hour', businessHours, user.businessClosingHour, [], null, '') }}
 			</td>
 		</tr>
 		<tr>
 			<td>
 				Jam Pengantaran (* untuk merchant) :<br>
-				{% for hour, label in business_hours %}
-					{{ tag.inputCheckbox('delivery_hours[]', hour, ['checked': user.delivery_hours and in_array(hour, user.delivery_hours) ? true : null]) }} {{ label }}&nbsp;&nbsp;
+				{% for hour, label in businessHours %}
+					{{ tag.inputCheckbox('delivery_hours[]', hour, ['checked': user.deliveryHours and in_array(hour, user.deliveryHours) ? true : null]) }} {{ label }}&nbsp;&nbsp;
 				{% endfor %}
 			</td>
 		</tr>
@@ -178,13 +178,13 @@
 		<tr>
 			<td>
 				Registration Date:<br>
-				{{ user.created_at }}
+				{{ user.createdAt }}
 			</td>
 		</tr>
 		<tr>
 			<td>
 				Kode Aktivasi:<br>
-				{{ user.activation_token }}
+				{{ user.activationToken }}
 			</td>
 		</tr>
 		{% endif %}
@@ -198,11 +198,11 @@
 				{% endif %}
 			</td>
 		</tr>
-		{% if user.activated_at %}
+		{% if user.activatedAt %}
 		<tr>
 			<td>
 				Tanggal Aktif:<br>
-				{{ user.activated_at }}
+				{{ user.activatedAt }}
 			</td>
 		</tr>
 		{% endif %}
@@ -210,7 +210,7 @@
 		<tr>
 			<td>
 				Registration IP:<br>
-				{{ user.registration_ip }}
+				{{ user.registrationIp }}
 			</td>
 		</tr>
 		{% endif %}

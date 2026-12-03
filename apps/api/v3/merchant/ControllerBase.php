@@ -18,8 +18,8 @@ abstract class ControllerBase extends Controller {
 
 	function onConstruct() {
 		try {
-			$current_user = $this->currentUser;
-			if ($current_user && $current_user->role_id != Role::MERCHANT) {
+			$currentUser = $this->currentUser;
+			if ($currentUser && $currentUser->roleId != Role::MERCHANT) {
 				throw new Exception(static::INVALID_API_ENDPOINT_MESSAGE);
 			}
 			if (Setting::findFirstByName('maintenance_mode')->value) {
@@ -37,15 +37,15 @@ abstract class ControllerBase extends Controller {
 			$this->response->send();
 			exit;
 		}
-		$latest_version = $this->db->fetchColumn("SELECT a.version FROM releases a WHERE a.user_type = 'merchant' AND NOT EXISTS(SELECT 1 FROM releases b WHERE b.user_type = a.user_type AND b.id > a.id)");
-		if ($latest_version != $this->request->getServer('HTTP_APP_VERSION')) {
-			$this->_response['message'] = "Tersedia update versi {$latest_version}, silahkan download di Play Store dan instal.";
+		$latestVersion = $this->db->fetchColumn("SELECT a.version FROM releases a WHERE a.user_type = 'merchant' AND NOT EXISTS(SELECT 1 FROM releases b WHERE b.user_type = a.user_type AND b.id > a.id)");
+		if ($latestVersion != $this->request->getServer('HTTP_APP_VERSION')) {
+			$this->_response['message'] = "Tersedia update versi {$latestVersion}, silahkan download di Play Store dan instal.";
 		}
-		$gps_coordinates = json_decode($this->request->getServer('HTTP_GPS_COORDINATES') ?? '', true);
-		if ($current_user && $gps_coordinates && ($current_user->latitude != $gps_coordinates['latitude'] || $current_user->longitude != $gps_coordinates['longitude'])) {
-			$current_user->assign($gps_coordinates)->update();
+		$gpsCoordinates = json_decode($this->request->getServer('HTTP_GPS_COORDINATES') ?? '', true);
+		if ($currentUser && $gpsCoordinates && ($currentUser->latitude != $gpsCoordinates['latitude'] || $currentUser->longitude != $gpsCoordinates['longitude'])) {
+			$currentUser->assignColumns($gpsCoordinates)->update();
 		}
-		$this->_response['data']['total_new_orders']        = $current_user ? $current_user->totalNewOrders() : 0;
-		$this->_response['data']['total_new_notifications'] = $current_user ? $current_user->totalNewNotifications() : 0;
+		$this->_response['data']['total_new_orders']        = $currentUser ? $currentUser->totalNewOrders() : 0;
+		$this->_response['data']['total_new_notifications'] = $currentUser ? $currentUser->totalNewNotifications() : 0;
 	}
 }

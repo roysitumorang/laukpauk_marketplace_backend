@@ -36,37 +36,37 @@
 										<tr>
 											<td>
 												<b>Propinsi :</b><br>
-												{% if coverage_area.id %}
-													{{ coverage_area.village.subdistrict.city.province.name }}
+												{% if coverageArea.id %}
+													{{ coverageArea.village.subdistrict.city.province.name }}
 												{% else %}
-													{{ tag.selectField('province_id', provinces, province_id, [], ['id', 'name'], '- pilih -') }}
+													{{ tag.selectField('province_id', provinces, provinceId, [], ['id', 'name'], '- pilih -') }}
 												{% endif %}
 												<br>
 												<b>Kecamatan :</b><br>
-												{% if coverage_area.id %}
-													{{ coverage_area.village.subdistrict.name }}
+												{% if coverageArea.id %}
+													{{ coverageArea.village.subdistrict.name }}
 												{% else %}
-													{{ tag.selectField('subdistrict_id', subdistricts, subdistrict_id, [], null, '- pilih -') }}
+													{{ tag.selectField('subdistrict_id', subdistricts, subdistrictId, [], null, '- pilih -') }}
 												{% endif %}
 											</td>
 											<td>
 												<b>Kab/Kota :</b><br>
-												{% if coverage_area.id %}
-													{{ coverage_area.village.subdistrict.city.name }}
+												{% if coverageArea.id %}
+													{{ coverageArea.village.subdistrict.city.name }}
 												{% else %}
-													{{ tag.selectField('city_id', cities, city_id, [], null, '- pilih -') }}
+													{{ tag.selectField('city_id', cities, cityId, [], null, '- pilih -') }}
 												{% endif %}
 												<br>
 												<b>Kelurahan :</b><br>
-												{% if coverage_area.id %}
-													{{ coverage_area.village.name }}
+												{% if coverageArea.id %}
+													{{ coverageArea.village.name }}
 												{% else %}
-													{{ tag.selectField('village_id', villages, coverage_area.village_id, []) }}
+													{{ tag.selectField('village_id', villages, coverageArea.villageId, []) }}
 												{% endif %}
 											</td>
 											<td>
 												<b>Ongkos Kirim :</b><br>
-												{{ tag.inputText('shipping_cost', coverage_area.shipping_cost, ['placeholder': 'Ongkos Kirim']) }}
+												{{ tag.inputText('shipping_cost', coverageArea.shippingCost, ['placeholder': 'Ongkos Kirim']) }}
 											</td>
 											<td class="text-right">
 												<br>
@@ -76,7 +76,7 @@
 									</table>
 								{{ tag.close('form') }}
 							{% endif %}
-							{% if coverage_areas %}
+							{% if coverageAreas %}
 								<p style="margin-left:5px" class="text-right">
 									<a type="button" href="/admin/users/{{ user.id }}/coverage_areas/update{% if pagination.current > 1 %}/page:{{ pagination.current }}{% endif %}" class="btn btn-primary"><i class="fa fa-pencil"></i> Update Ongkos Kirim</a>
 								</p>
@@ -94,16 +94,16 @@
 									</tr>
 								</thead>
 								<tbody>
-								{% for coverage_area in coverage_areas %}
+								{% for coverageArea in coverageAreas %}
 									<tr>
-										<td>{{ coverage_area.rank }}</td>
-										<td>{{ coverage_area.province_name }}</td>
-										<td>{{ coverage_area.city_name }}</td>
-										<td>{{ coverage_area.subdistrict_name }}</td>
-										<td>{{ coverage_area.village_name }}</td>
-										<td>{% if coverage_area.shipping_cost %}Rp. {{ coverage_area.shipping_cost | number_format(0, ',', '.') }}{% else %}-{% endif %}</td>
+										<td>{{ coverageArea.rank }}</td>
+										<td>{{ coverageArea.provinceName }}</td>
+										<td>{{ coverageArea.cityName }}</td>
+										<td>{{ coverageArea.subdistrictName }}</td>
+										<td>{{ coverageArea.villageName }}</td>
+										<td>{% if coverageArea.shippingCost %}Rp. {{ coverageArea.shippingCost | number_format(0, ',', '.') }}{% else %}-{% endif %}</td>
 										<td>
-											<a href="javascript:void(0)" data-user-id="{{ user.id }}" data-id="{{ coverage_area.village_id }}" class="delete" title="Hapus"><i class="fa fa-trash-o fa-2x"></i></a>
+											<a href="javascript:void(0)" data-user-id="{{ user.id }}" data-id="{{ coverageArea.villageId }}" class="delete" title="Hapus"><i class="fa fa-trash-o fa-2x"></i></a>
 										</td>
 									</tr>
 								{% elsefor %}

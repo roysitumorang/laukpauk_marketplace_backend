@@ -21,7 +21,7 @@
 			<div class="panel panel-default">
 				<div class="panel-body">
 					{{ flashSession.output() }}
-					<h2>Welcome {{ current_user.name }}</h2>
+					<h2>Welcome {{ currentUser.name }}</h2>
 				</div>
 			</div>
 			<div class="row">
@@ -70,7 +70,7 @@
 											<div class="summary">
 												<h4 class="title">Total Profit</h4>
 												<div class="info">
-													<strong class="amount">Rp. {{ total_profit | number_format }}</strong>
+													<strong class="amount">Rp. {{ totalProfit | number_format }}</strong>
 												</div>
 											</div>
 											<div class="summary-footer">
@@ -94,7 +94,7 @@
 											<div class="summary">
 												<h4 class="title">Today's Orders</h4>
 												<div class="info">
-													<strong class="amount">{{ today_orders }}</strong>
+													<strong class="amount">{{ todayOrders }}</strong>
 												</div>
 											</div>
 											<div class="summary-footer">
@@ -133,17 +133,17 @@
 </section>
 <script>
 	var flotDashSales1Data = [{
-	    data: {{ daily_sales }},
+	    data: {{ dailySales }},
 	    color: "#0088cc"
 	}],
 	flotDashSales2Data = [{
-	    data: {{ monthly_sales }},
+	    data: {{ monthlySales }},
 	    color: "#2baab1"
 	}],
 	flotDashSales3Data = [{
-	    data: {{ annual_sales }},
+	    data: {{ annualSales }},
 	    color: "#734ba9"
 	}],
-	flotDashBasicData = {{ best_sales }}
+	flotDashBasicData = {{ bestSales }}
 	// See: assets/javascripts/dashboard/examples.dashboard.js for more settings.
 </script>

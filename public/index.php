@@ -6,30 +6,30 @@ use Phalcon\Di\FactoryDefault;
 use Phalcon\Mvc\Application;
 use Phalcon\Support\Debug;
 
-$request_uri = (string) filter_input(INPUT_GET, '_url');
+$requestUri = (string) filter_input(INPUT_GET, '_url');
 
-if (preg_match('#^/api/v\d/(buyer|merchant)/[a-z\d]{32}#', $request_uri)) {
+if (preg_match('#^/api/v\d/(buyer|merchant)/[a-z\d]{32}#', $requestUri)) {
 	$curl = curl_init();
 	curl_setopt_array($curl, [
-		CURLOPT_URL     => 'http://laukpauk.id:3001' . $request_uri,
+		CURLOPT_URL     => 'http://laukpauk.id:3001' . $requestUri,
 		CURLOPT_HEADER  => 0,
 		CURLOPT_TIMEOUT => 30,
 	]);
-	$custom_header = ['X-Requested-With: ' . filter_input(INPUT_SERVER, 'HTTP_X_REQUESTED_WITH')];
+	$customHeader  = ['X-Requested-With: ' . filter_input(INPUT_SERVER, 'HTTP_X_REQUESTED_WITH')];
 	$authorization = filter_input(INPUT_SERVER, 'Authorization');
-	$user_data     = filter_input(INPUT_SERVER, 'HTTP_USER_DATA');
+	$userData      = filter_input(INPUT_SERVER, 'HTTP_USER_DATA');
 	if ($authorization) {
-		$custom_header[] = 'Authorization: ' . $authorization;
+		$customHeader[] = 'Authorization: ' . $authorization;
 	}
-	if ($user_data) {
-		$custom_header[] = 'User-Data: ' . $user_data;
+	if ($userData) {
+		$customHeader[] = 'User-Data: ' . $userData;
 	}
 	$method = filter_input(INPUT_SERVER, 'REQUEST_METHOD');
 	if ($method === 'POST') {
-		$custom_header[] = 'Content-Type: ' . filter_input(INPUT_SERVER, 'CONTENT_TYPE');
+		$customHeader[] = 'Content-Type: ' . filter_input(INPUT_SERVER, 'CONTENT_TYPE');
 	}
 	// CURLOPT_* keys are integers, so merge with + (spreading would renumber them).
-	curl_setopt_array($curl, [CURLOPT_HTTPHEADER => $custom_header] + match ($method) {
+	curl_setopt_array($curl, [CURLOPT_HTTPHEADER => $customHeader] + match ($method) {
 		'POST'    => [
 			CURLOPT_POST       => 1,
 			CURLOPT_POSTFIELDS => json_encode(json_decode(file_get_contents('php://input'))),
@@ -89,7 +89,7 @@ try {
 
 	// Handle the request. Phalcon 5 no longer reads the _url parameter by itself,
 	// so pass the rewritten URI (see public/.htaccess) explicitly.
-	$response = $application->handle($request_uri !== '' ? $request_uri : '/');
+	$response = $application->handle($requestUri !== '' ? $requestUri : '/');
 
 	$response->send();
 } catch (Exception $e) {

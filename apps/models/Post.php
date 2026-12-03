@@ -11,20 +11,20 @@ use Phalcon\Filter\Validation\Validator\Uniqueness;
 #[Source('posts')]
 class Post extends ModelBase {
 	public $id;
-	public $post_category_id;
+	public $postCategoryId;
 	public $permalink;
 	public $subject;
 	public $body;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
 	#[\Override]
 	function initialize() {
 		parent::initialize();
 		$this->keepSnapshots(true);
-		$this->belongsTo('post_category_id', PostCategory::class, 'id', [
+		$this->belongsTo('postCategoryId', PostCategory::class, 'id', [
 			'alias'    => 'category',
 			'reusable' => true,
 		]);

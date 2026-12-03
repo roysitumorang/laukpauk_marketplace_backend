@@ -7,19 +7,19 @@ use Phalcon\Db\Enum as Db;
 
 class ProductsController extends ControllerBase {
 	function indexAction() {
-		$merchant_id  = $this->dispatcher->getParam('merchant_id', 'int');
-		$category_id  = $this->dispatcher->getParam('category_id', 'int');
-		$current_page = $this->dispatcher->getParam('page', 'int', 1);
-		$search_query = $this->dispatcher->getParam('keyword', 'string') ?: null;
-		$limit        = 10;
-		$params       = [];
-		$products     = [];
-		$merchant_ids = new Set;
-		$merchants    = [];
-		$stop_words   = preg_split('/,/', $this->db->fetchColumn("SELECT value FROM settings WHERE name = 'stop_words'"), -1, PREG_SPLIT_NO_EMPTY);
-		$keywords     = '';
-		if ($search_query) {
-			$words = array_values(array_diff(preg_split('/ /', strtolower($search_query), -1, PREG_SPLIT_NO_EMPTY), $stop_words));
+		$merchantId  = $this->dispatcher->getParam('merchant_id', 'int');
+		$categoryId  = $this->dispatcher->getParam('category_id', 'int');
+		$currentPage = $this->dispatcher->getParam('page', 'int', 1);
+		$searchQuery = $this->dispatcher->getParam('keyword', 'string') ?: null;
+		$limit       = 10;
+		$params      = [];
+		$products    = [];
+		$merchantIds = new Set;
+		$merchants   = [];
+		$stopWords   = preg_split('/,/', $this->db->fetchColumn("SELECT value FROM settings WHERE name = 'stop_words'"), -1, PREG_SPLIT_NO_EMPTY);
+		$keywords    = '';
+		if ($searchQuery) {
+			$words = array_values(array_diff(preg_split('/ /', strtolower($searchQuery), -1, PREG_SPLIT_NO_EMPTY), $stopWords));
 			foreach ($words as $i => $word) {
 				$keywords .= ($i > 0 ? ' & ' : '') . $word . ':*';
 			}
@@ -38,17 +38,17 @@ class ProductsController extends ControllerBase {
 			WHERE
 				a.status = 1 AND
 				b.name = 'Merchant' AND
-				c.village_id = {$this->_current_user->village->id} AND
+				c.village_id = {$this->_currentUser->village->id} AND
 				d.published = 1 AND
 				e.published = 1
 QUERY;
-		if ($merchant_id) {
-			$query .= " AND a.id = {$merchant_id}";
+		if ($merchantId) {
+			$query .= " AND a.id = {$merchantId}";
 		}
-		if ($search_query) {
-			if ($this->db->fetchColumn('SELECT COUNT(1) FROM product_groups WHERE published = 1 AND name = ?', [$search_query])) {
-				$query   .= ' AND h.published = 1 AND h.name = ?';
-				$params[] = $search_query;
+		if ($searchQuery) {
+			if ($this->db->fetchColumn('SELECT COUNT(1) FROM product_groups WHERE published = 1 AND name = ?', [$searchQuery])) {
+				$query    .= ' AND h.published = 1 AND h.name = ?';
+				$params[]  = $searchQuery;
 			} else if ($keywords) {
 				$query .= ' AND (';
 				foreach (['e.keywords', 'a.keywords'] as $i => $field) {
@@ -57,13 +57,13 @@ QUERY;
 				$query .= ')';
 			}
 		}
-		if ($category_id) {
-			$query .= " AND e.product_category_id = {$category_id}";
+		if ($categoryId) {
+			$query .= " AND e.product_category_id = {$categoryId}";
 		}
-		$total_products = $this->db->fetchColumn($query, $params);
-		$total_pages    = ceil($total_products / $limit);
-		$offset         = ($current_page - 1) * $limit;
-		$result         = $this->db->query(strtr($query, ['COUNT(DISTINCT d.id)' => <<<QUERY
+		$totalProducts = $this->db->fetchColumn($query, $params);
+		$totalPages    = ceil($totalProducts / $limit);
+		$offset        = ($currentPage - 1) * $limit;
+		$result        = $this->db->query(strtr($query, ['COUNT(DISTINCT d.id)' => <<<QUERY
 			DISTINCT
 			d.id,
 			e.name,
@@ -75,22 +75,22 @@ QUERY;
 			TS_RANK(e.keywords, TO_TSQUERY('{$keywords}')) + TS_RANK(a.keywords, TO_TSQUERY('{$keywords}')) AS relevancy
 QUERY
 		]) . " ORDER BY relevancy DESC, e.name LIMIT {$limit} OFFSET {$offset}", $params);
-		$picture_root_url = $this->request->getScheme() . '://' . $this->request->getHttpHost() . '/assets/image/';
+		$pictureRootUrl = $this->request->getScheme() . '://' . $this->request->getHttpHost() . '/assets/image/';
 		$result->setFetchMode(Db::FETCH_OBJ);
 		while ($row = $result->fetch()) {
 			unset($row->relevancy);
-			if (!$merchant_ids->contains($row->user_id)) {
-				$merchant_ids->add($row->user_id);
+			if (!$merchantIds->contains($row->user_id)) {
+				$merchantIds->add($row->user_id);
 			}
 			if ($row->picture) {
-				$row->thumbnail = $picture_root_url . strtr($row->picture, ['.jpg' => '120.jpg']);
-				$row->picture   = $picture_root_url . strtr($row->picture, ['.jpg' => '300.jpg']);
+				$row->thumbnail = $pictureRootUrl . strtr($row->picture, ['.jpg' => '120.jpg']);
+				$row->picture   = $pictureRootUrl . strtr($row->picture, ['.jpg' => '300.jpg']);
 			} else {
 				unset($row->picture);
 			}
 			$products[] = $row;
 		}
-		if (!$merchant_ids->isEmpty()) {
+		if (!$merchantIds->isEmpty()) {
 			$today    = lcfirst($this->currentDatetime->format('l'));
 			$tomorrow = lcfirst($this->currentDatetime->modify('+1 day')->format('l'));
 			$query    = sprintf(<<<QUERY
@@ -117,11 +117,11 @@ QUERY
 				WHERE
 					a.status = 1 AND
 					b.name = 'Merchant' AND
-					c.village_id = {$this->_current_user->village->id} AND
+					c.village_id = {$this->_currentUser->village->id} AND
 					a.id IN(%s)
 				ORDER BY a.company
 QUERY
-				, $merchant_ids->join(','));
+				, $merchantIds->join(','));
 			$result = $this->db->query($query);
 			$result->setFetchMode(Db::FETCH_OBJ);
 			while ($item = $result->fetch()) {
@@ -137,10 +137,10 @@ QUERY
 				} else {
 					$availability .= 'tutup';
 				}
-				$business_hours = range($item->business_opening_hour, $item->business_closing_hour);
-				$hours          = explode(',', (string) $item->delivery_hours);
+				$businessHours = range($item->business_opening_hour, $item->business_closing_hour);
+				$hours         = explode(',', (string) $item->delivery_hours);
 				if ($hours) {
-					foreach ($business_hours as &$hour) {
+					foreach ($businessHours as &$hour) {
 						if (!in_array($hour, $hours)) {
 							$hour = ',';
 						} else {
@@ -148,23 +148,23 @@ QUERY
 						}
 					}
 				}
-				$delivery_hours       = trim(preg_replace(['/\,+/', '/(0)([1-9])/', '/([1-2]?[0-9]\.00)(-[1-2]?[0-9]\.00)+(-[1-2]?[0-9]\.00)/'], [',', '\1-\2', '\1\3'], implode('', $business_hours)), ',');
+				$deliveryHours        = trim(preg_replace(['/\,+/', '/(0)([1-9])/', '/([1-2]?[0-9]\.00)(-[1-2]?[0-9]\.00)+(-[1-2]?[0-9]\.00)/'], [',', '\1-\2', '\1\3'], implode('', $businessHours)), ',');
 				$merchants[$item->id] = [
 					'id'               => $item->id,
 					'company'          => $item->company,
 					'address'          => $item->address,
 					'availability'     => $availability,
-					'delivery_hours'   => $delivery_hours ? $delivery_hours . ' WIB' : '-',
+					'delivery_hours'   => $deliveryHours ? $deliveryHours . ' WIB' : '-',
 					'minimum_purchase' => $item->minimum_purchase,
 					'shipping_cost'    => $item->shipping_cost,
 					'merchant_note'    => $item->merchant_note,
 				];
 			}
 		}
-		if (!$total_products) {
+		if (!$totalProducts) {
 			if ($keywords) {
 				$this->_response['message'] = 'Produk tidak ditemukan.';
-			} else if (!$total_pages) {
+			} else if (!$totalPages) {
 				$this->_response['message'] = 'Produk belum ada.';
 			}
 		} else {

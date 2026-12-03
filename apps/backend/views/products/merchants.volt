@@ -13,7 +13,7 @@
 					<ol class="breadcrumbs">
 						<li><a href="/admin"><i class="fa fa-home"></i></a></li>
 						<li><a href="/admin/products">Daftar Produk</a></li>
-						<li><a href="/admin/products/{{ product.id }}">{{ product.name }} {{ product.stock_unit }}</a></li>
+						<li><a href="/admin/products/{{ product.id }}">{{ product.name }} {{ product.stockUnit }}</a></li>
 						<li><span>Daftar Merchant</span></li>
 					</ol>
 					<a class="sidebar-right-toggle" data-open="sidebar-right"><i class="fa fa-chevron-left"></i></a>
@@ -21,7 +21,7 @@
 			</header>
 			<!-- start: page -->
 			<header class="panel-heading">
-				<h2 class="panel-title">Daftar Merchant Produk {{ product.name }} {{ product.stock_unit }}</h2>
+				<h2 class="panel-title">Daftar Merchant Produk {{ product.name }} {{ product.stockUnit }}</h2>
 			</header>
 			<div class="panel-body">
 				<!-- Content //-->

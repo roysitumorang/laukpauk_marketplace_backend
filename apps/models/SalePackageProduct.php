@@ -9,19 +9,19 @@ use Phalcon\Filter\Validation\Validator\{Digit, Uniqueness};
 #[Source('sale_package_product')]
 class SalePackageProduct extends ModelBase {
 	public $id;
-	public $sale_package_id;
-	public $user_product_id;
+	public $salePackageId;
+	public $userProductId;
 	public $quantity;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
 	#[\Override]
 	function initialize() {
 		parent::initialize();
 		$this->keepSnapshots(true);
-		$this->belongsTo('sale_package_id', SalePackage::class, 'id', [
+		$this->belongsTo('salePackageId', SalePackage::class, 'id', [
 			'alias'      => 'salePackage',
 			'reusable'   => true,
 			'foreignKey' => [
@@ -29,7 +29,7 @@ class SalePackageProduct extends ModelBase {
 				'message'    => 'paket penjualan harus diisi',
 			],
 		]);
-		$this->belongsTo('user_product_id', UserProduct::class, 'id', [
+		$this->belongsTo('userProductId', UserProduct::class, 'id', [
 			'alias'      => 'userProduct',
 			'reusable'   => true,
 			'foreignKey' => [
@@ -41,7 +41,7 @@ class SalePackageProduct extends ModelBase {
 
 	function validation() {
 		$validator = new Validation;
-		$validator->add(['sale_package_id', 'user_product_id'], new Uniqueness([
+		$validator->add(['salePackageId', 'userProductId'], new Uniqueness([
 			'message' => 'produk sudah ada dalam paket',
 		]));
 		$validator->add('quantity', new Digit([

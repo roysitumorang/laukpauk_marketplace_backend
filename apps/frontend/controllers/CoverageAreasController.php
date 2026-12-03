@@ -16,20 +16,20 @@ class CoverageAreasController extends ControllerBase {
 	}
 
 	function createAction() {
-		$coverage_area = new CoverageArea;
+		$coverageArea = new CoverageArea;
 		if ($this->request->isPost()) {
-			$coverage_area->user_id    = $this->currentUser->id;
-			$coverage_area->village_id = Village::findFirstById($this->request->getPost('village_id', 'int'))->id;
-			$coverage_area->setShippingCost($this->request->getPost('shipping_cost'));
-			if ($coverage_area->validation() && $coverage_area->create()) {
+			$coverageArea->userId    = $this->currentUser->id;
+			$coverageArea->villageId = Village::findFirstById($this->request->getPost('village_id', 'int'))->id;
+			$coverageArea->setShippingCost($this->request->getPost('shipping_cost'));
+			if ($coverageArea->validation() && $coverageArea->create()) {
 				$this->flashSession->success('Penambahan area operasional berhasil!');
 				return $this->response->redirect('/coverage_areas');
 			}
-			foreach ($coverage_area->getMessages() as $error) {
+			foreach ($coverageArea->getMessages() as $error) {
 				$this->flashSession->error($error);
 			}
 		}
-		$this->_render($coverage_area);
+		$this->_render($coverageArea);
 		$this->view->render('coverage_areas', 'index');
 	}
 
@@ -41,10 +41,10 @@ class CoverageAreasController extends ControllerBase {
 				'shipping_cost' => ['filter' => FILTER_VALIDATE_INT, 'flags' => FILTER_REQUIRE_ARRAY],
 			]);
 			foreach ($input['id'] as $k => $id) {
-				$coverage_area = CoverageArea::findFirst(['user_id = ?0 AND id = ?1', 'bind' => [$this->currentUser->id, $id]]);
-				if ($coverage_area) {
-					$coverage_area->setShippingCost($input['shipping_cost'][$k]);
-					$coverage_area->update();
+				$coverageArea = CoverageArea::findFirst(['userId = ?0 AND id = ?1', 'bind' => [$this->currentUser->id, $id]]);
+				if ($coverageArea) {
+					$coverageArea->setShippingCost($input['shipping_cost'][$k]);
+					$coverageArea->update();
 				}
 			}
 			$this->flashSession->success('Update area operasional berhasil!');
@@ -57,20 +57,20 @@ class CoverageAreasController extends ControllerBase {
 	function deleteAction($id) {
 		$page = $this->request->get('page', 'int') ?: 1;
 		if ($this->request->isPost()) {
-			if (!($coverage_area = CoverageArea::findFirst(['user_id = ?0 AND village_id = ?1', 'bind' => [$this->currentUser->id, $id]]))) {
+			if (!($coverageArea = CoverageArea::findFirst(['userId = ?0 AND villageId = ?1', 'bind' => [$this->currentUser->id, $id]]))) {
 				$this->flashSession->error('Area operasional tidak ditemukan');
 			} else {
-				$coverage_area->delete();
+				$coverageArea->delete();
 				$this->flashSession->success('Area operasional berhasil dihapus');
 			}
 		}
 		return $this->response->redirect('/coverage_areas' . ($page > 1 ? '/index/page:' . $page : ''));
 	}
 
-	private function _render(?CoverageArea $coverage_area = null) {
-		$limit        = $this->config->per_page;
-		$current_page = $this->dispatcher->getParam('page', 'int') ?: 1;
-		$offset       = ($current_page - 1) * $limit;
+	private function _render(?CoverageArea $coverageArea = null) {
+		$limit        = $this->config->perPage;
+		$currentPage  = $this->dispatcher->getParam('page', 'int') ?: 1;
+		$offset       = ($currentPage - 1) * $limit;
 		$provinces    = [];
 		$cities       = [];
 		$subdistricts = [];
@@ -105,57 +105,57 @@ QUERY
 			$villages[$row->subdistrict_id] ??= [];
 			$villages[$row->subdistrict_id][$row->village_id] ??= $row->village_name;
 		}
-		$current_province_id    = array_keys($provinces)[0];
-		$current_cities         = $cities[$current_province_id];
-		$current_city_id        = array_keys($current_cities)[0];
-		$current_subdistricts   = $subdistricts[$current_city_id];
-		$current_subdistrict_id = array_keys($current_subdistricts)[0];
-		$current_villages       = $villages[$current_subdistrict_id];
-		$coverage_areas         = [];
-		$builder                = $this->modelsManager->createBuilder()
+		$currentProvinceId    = array_keys($provinces)[0];
+		$currentCities        = $cities[$currentProvinceId];
+		$currentCityId        = array_keys($currentCities)[0];
+		$currentSubdistricts  = $subdistricts[$currentCityId];
+		$currentSubdistrictId = array_keys($currentSubdistricts)[0];
+		$currentVillages      = $villages[$currentSubdistrictId];
+		$coverageAreas        = [];
+		$builder              = $this->modelsManager->createBuilder()
 			->columns([
 				'e.id',
-				'province_id'      => 'a.id',
-				'province_name'    => 'a.name',
-				'city_id'          => 'b.id',
-				'city_name'        => "CONCAT_WS(' ', b.type, b.name)",
-				'subdistrict_id'   => 'c.id',
-				'subdistrict_name' => 'c.name',
-				'village_id'       => 'd.id',
-				'village_name'     => 'd.name',
-				'e.shipping_cost',
+				'provinceId'      => 'a.id',
+				'provinceName'    => 'a.name',
+				'cityId'          => 'b.id',
+				'cityName'        => "CONCAT_WS(' ', b.type, b.name)",
+				'subdistrictId'   => 'c.id',
+				'subdistrictName' => 'c.name',
+				'villageId'       => 'd.id',
+				'villageName'     => 'd.name',
+				'e.shippingCost',
 			])
 			->from(['a' => Province::class])
-			->join(City::class, 'a.id = b.province_id', 'b')
-			->join(Subdistrict::class, 'b.id = c.city_id', 'c')
-			->join(Village::class, 'c.id = d.subdistrict_id', 'd')
-			->join(CoverageArea::class, 'd.id = e.village_id', 'e')
-			->where('e.user_id = ' . $this->currentUser->id)
-			->orderBy('province_name, city_name, subdistrict_name, village_name');
+			->join(City::class, 'a.id = b.provinceId', 'b')
+			->join(Subdistrict::class, 'b.id = c.cityId', 'c')
+			->join(Village::class, 'c.id = d.subdistrictId', 'd')
+			->join(CoverageArea::class, 'd.id = e.villageId', 'e')
+			->where('e.userId = ' . $this->currentUser->id)
+			->orderBy('provinceName, cityName, subdistrictName, villageName');
 		$paginator = new QueryBuilder([
 			'builder' => $builder,
 			'limit'   => $limit,
-			'page'    => $current_page,
+			'page'    => $currentPage,
 		]);
 		$page  = $paginator->paginate();
 		$pages = $this->_setPaginationRange($page);
 		foreach ($page->items as $item) {
 			$item->writeAttribute('rank', ++$offset);
-			$coverage_areas[] = $item;
+			$coverageAreas[] = $item;
 		}
-		$this->view->menu                 = $this->_menu('Members');
-		$this->view->pages                = $pages;
-		$this->view->page                 = $page;
-		$this->view->coverage_areas       = $coverage_areas;
-		$this->view->provinces            = $provinces;
-		$this->view->cities               = $cities;
-		$this->view->subdistricts         = $subdistricts;
-		$this->view->villages             = $villages;
-		$this->view->current_cities       = $current_cities;
-		$this->view->current_subdistricts = $current_subdistricts;
-		$this->view->current_villages     = $current_villages;
-		if ($coverage_area) {
-			$this->view->coverage_area = $coverage_area;
+		$this->view->menu                = $this->_menu('Members');
+		$this->view->pages               = $pages;
+		$this->view->page                = $page;
+		$this->view->coverageAreas       = $coverageAreas;
+		$this->view->provinces           = $provinces;
+		$this->view->cities              = $cities;
+		$this->view->subdistricts        = $subdistricts;
+		$this->view->villages            = $villages;
+		$this->view->currentCities       = $currentCities;
+		$this->view->currentSubdistricts = $currentSubdistricts;
+		$this->view->currentVillages     = $currentVillages;
+		if ($coverageArea) {
+			$this->view->coverageArea = $coverageArea;
 		}
 	}
 }

@@ -30,7 +30,7 @@
 							<td>
 								<input type="text" name="keyword" value="{{ keyword }}" placeholder="Merchant">
 								<button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> CARI</button>
-								<strong>{{ page.total_items }} Merchant</strong>
+								<strong>{{ page.totalItems }} Merchant</strong>
 							</td>
 						</tr>
 					</table>
@@ -81,27 +81,27 @@
 									Buka
 									<select name="merchants[{{ merchant.id }}][business_opening_hour]">
 										<option value="">-</option>
-										{% for hour, label in business_hours %}
-											<option value="{{ hour }}"{% if merchant.business_opening_hour == hour %} selected{% endif %}>{{ label }}</option>
+										{% for hour, label in businessHours %}
+											<option value="{{ hour }}"{% if merchant.businessOpeningHour == hour %} selected{% endif %}>{{ label }}</option>
 										{% endfor %}
 									</select>
 									- Tutup
 									<select name="merchants[{{ merchant.id }}][business_closing_hour]">
 										<option value="">-</option>
-										{% for hour, label in business_hours %}
-											<option value="{{ hour }}"{% if merchant.business_closing_hour == hour %} selected{% endif %}>{{ label }}</option>
+										{% for hour, label in businessHours %}
+											<option value="{{ hour }}"{% if merchant.businessClosingHour == hour %} selected{% endif %}>{{ label }}</option>
 										{% endfor %}
 									</select>
 									<br>
 									Pengantaran :
 									<br>
-									{% for hour, label in business_hours %}
-									<input type="checkbox" name="merchants[{{ merchant.id }}][delivery_hours][]" value="{{ hour }}"{% if in_array(hour, merchant.delivery_hours) %} checked{% endif %}> {{ label }}&nbsp;&nbsp;
+									{% for hour, label in businessHours %}
+									<input type="checkbox" name="merchants[{{ merchant.id }}][delivery_hours][]" value="{{ hour }}"{% if in_array(hour, merchant.deliveryHours) %} checked{% endif %}> {{ label }}&nbsp;&nbsp;
 									{% endfor %}
 									<br>
 									Minimal Order :
 									<br>
-									<input type="text" name="merchants[{{ merchant.id }}][minimum_purchase]" value="{{ merchant.minimum_purchase }}">
+									<input type="text" name="merchants[{{ merchant.id }}][minimum_purchase]" value="{{ merchant.minimumPurchase }}">
 									<br>
 									Alamat :
 									<br>

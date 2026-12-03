@@ -7,13 +7,13 @@ use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class MessagesController extends ControllerBase {
 	function indexAction() {
-		$limit        = $this->config->per_page;
-		$current_page = $this->dispatcher->getParam('page', 'int') ?: 1;
-		$offset       = ($current_page - 1) * $limit;
-		$keyword      = $this->request->getQuery('keyword', 'string');
-		$builder      = $this->modelsManager->createBuilder()
+		$limit       = $this->config->perPage;
+		$currentPage = $this->dispatcher->getParam('page', 'int') ?: 1;
+		$offset      = ($currentPage - 1) * $limit;
+		$keyword     = $this->request->getQuery('keyword', 'string');
+		$builder     = $this->modelsManager->createBuilder()
 			->from(['m' => Message::class])
-			->where('EXISTS(SELECT 1 FROM Application\Models\MessageRecipient r WHERE r.message_id = m.id AND r.user_id = :user_id: AND r.read_at IS NULL)', ['user_id' => $this->currentUser->id])
+			->where('EXISTS(SELECT 1 FROM Application\Models\MessageRecipient r WHERE r.messageId = m.id AND r.userId = :user_id: AND r.readAt IS NULL)', ['user_id' => $this->currentUser->id])
 			->orderBy('m.id DESC');
 		if ($keyword) {
 			$builder->andWhere('m.subject ILIKE :keyword: OR m.body ILIKE :keyword:', ['keyword' => "%{$keyword}%"]);
@@ -21,23 +21,23 @@ class MessagesController extends ControllerBase {
 		$paginator = new QueryBuilder([
 			'builder' => $builder,
 			'limit'   => $limit,
-			'page'    => $current_page,
+			'page'    => $currentPage,
 		]);
-		$page      = $paginator->paginate();
-		$pages     = $this->_setPaginationRange($page);
-		$messages  = [];
+		$page     = $paginator->paginate();
+		$pages    = $this->_setPaginationRange($page);
+		$messages = [];
 		foreach ($page->items as $item) {
 			$item->writeAttribute('rank', ++$offset);
 			$messages[] = $item;
 		}
-		$this->view->menu                  = $this->_menu('Mailbox');
-		$this->view->messages              = $messages;
-		$this->view->pages                 = $pages;
-		$this->view->page                  = $page;
-		$this->view->keyword               = $keyword;
-		$this->view->total_messages        = $this->db->fetchColumn("SELECT COUNT(1) FROM message_recipients a JOIN messages b ON a.message_id = b.id WHERE a.user_id = {$this->currentUser->id}");
-		$this->view->total_unread_messages = $this->db->fetchColumn("SELECT COUNT(1) FROM message_recipients a JOIN messages b ON a.message_id = b.id WHERE a.user_id = {$this->currentUser->id} AND a.read_at IS NULL");
-		$this->view->total_read_messages   = $this->db->fetchColumn("SELECT COUNT(1) FROM message_recipients a JOIN messages b ON a.message_id = b.id WHERE a.user_id = {$this->currentUser->id} AND a.read_at IS NOT NULL");
+		$this->view->menu                = $this->_menu('Mailbox');
+		$this->view->messages            = $messages;
+		$this->view->pages               = $pages;
+		$this->view->page                = $page;
+		$this->view->keyword             = $keyword;
+		$this->view->totalMessages       = $this->db->fetchColumn("SELECT COUNT(1) FROM message_recipients a JOIN messages b ON a.message_id = b.id WHERE a.user_id = {$this->currentUser->id}");
+		$this->view->totalUnreadMessages = $this->db->fetchColumn("SELECT COUNT(1) FROM message_recipients a JOIN messages b ON a.message_id = b.id WHERE a.user_id = {$this->currentUser->id} AND a.read_at IS NULL");
+		$this->view->totalReadMessages   = $this->db->fetchColumn("SELECT COUNT(1) FROM message_recipients a JOIN messages b ON a.message_id = b.id WHERE a.user_id = {$this->currentUser->id} AND a.read_at IS NOT NULL");
 	}
 
 	function createAction() {

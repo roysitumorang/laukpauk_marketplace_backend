@@ -30,7 +30,7 @@
 							<td>
 								<input type="text" name="keyword" value="{{ keyword }}" placeholder="Nama Produk">
 								<button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> CARI</button>
-								<strong>{{ page.total_items }} Produk</strong>
+								<strong>{{ page.totalItems }} Produk</strong>
 							</td>
 						</tr>
 					</table>
@@ -51,7 +51,7 @@
 						{% for product in products %}
 							<tr>
 								<td class="text-right">{{ product.rank }}</td>
-								<td>{{ product.name }} @ {{ product.stock_unit }}</td>
+								<td>{{ product.name }} @ {{ product.stockUnit }}</td>
 								<td>{{ product.company }}</td>
 								<td class="text-center"><input type="text" name="prices[{{ product.id }}]" value="{{ product.price }}"></td>
 							</tr>

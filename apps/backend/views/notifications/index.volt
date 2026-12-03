@@ -35,11 +35,11 @@
 					</thead>
 					<tbody>
 					{% for notification in notifications %}
-						<tr class="notification"{% if !notification.read_at %} data-id="{{ notification.id }}"{% endif %} data-target-url="{{ notification.admin_target_url }}">
+						<tr class="notification"{% if !notification.readAt %} data-id="{{ notification.id }}"{% endif %} data-target-url="{{ notification.adminTargetUrl }}">
 							<td>{{ notification.rank }}</td>
-							<td>{{ notification.title }}<br><strong>Link:</strong>&nbsp;{{ notification.admin_target_url }}</td>
-							<td>{{ notification.created_at }}</td>
-							<td>{% if notification.read_at %}Read{% else %}<i><font color="#FF0000">Unread</font></i>{% endif %}</td>
+							<td>{{ notification.title }}<br><strong>Link:</strong>&nbsp;{{ notification.adminTargetUrl }}</td>
+							<td>{{ notification.createdAt }}</td>
+							<td>{% if notification.readAt %}Read{% else %}<i><font color="#FF0000">Unread</font></i>{% endif %}</td>
 						</tr>
 					{% elsefor %}
 						<tr>

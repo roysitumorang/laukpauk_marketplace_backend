@@ -54,17 +54,17 @@ class Module implements ModuleDefinitionInterface {
 			$eventsManager = new EventsManager;
 			$dispatcher->setDefaultNamespace('Application\Frontend\Controllers');
 			$eventsManager->attach('dispatch:beforeDispatchLoop', function(Event $event, $dispatcher) {
-				$old_params = $dispatcher->getParams();
-				$new_params = [];
-				foreach ($old_params as $key => $value) {
+				$oldParams = $dispatcher->getParams();
+				$newParams = [];
+				foreach ($oldParams as $key => $value) {
 					if (!is_string($value) || !str_contains($value, ':')) {
-						$new_params[$key] = $value;
+						$newParams[$key] = $value;
 						continue;
 					}
-					[$new_key, $new_value] = explode(':', $value);
-					$new_params[$new_key]      = $new_value;
+					[$newKey, $newValue] = explode(':', $value);
+					$newParams[$newKey]      = $newValue;
 				}
-				$dispatcher->setParams($new_params);
+				$dispatcher->setParams($newParams);
 			});
 			$eventsManager->attach('dispatch:beforeException', function(Event $event, $dispatcher, $exception) {
 				if ($exception instanceof DispatchException && in_array($exception->getCode(), [DispatchException::EXCEPTION_HANDLER_NOT_FOUND, DispatchException::EXCEPTION_ACTION_NOT_FOUND])) {
@@ -110,8 +110,8 @@ class Module implements ModuleDefinitionInterface {
 		$di->set('currentUser', fn() => User::findFirstById($this->getSession()->get('user_id')));
 
 		$di->set('currentDatetime', function() {
-			$current_datetime = DateTimeImmutable::createFromFormat('U.u', number_format(microtime(true), 6, '.', ''));
-			return $current_datetime->setTimezone(new DateTimeZone($this->getConfig()->timezone));
+			$currentDatetime = DateTimeImmutable::createFromFormat('U.u', number_format(microtime(true), 6, '.', ''));
+			return $currentDatetime->setTimezone(new DateTimeZone($this->getConfig()->timezone));
 		});
 	}
 }

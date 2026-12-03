@@ -17,7 +17,7 @@ class PushNotificationsController extends ControllerBase {
 	}
 
 	function indexAction() {
-		$datetime_formatter = new IntlDateFormatter(
+		$datetimeFormatter = new IntlDateFormatter(
 			'id_ID',
 			IntlDateFormatter::FULL,
 			IntlDateFormatter::NONE,
@@ -25,13 +25,13 @@ class PushNotificationsController extends ControllerBase {
 			IntlDateFormatter::GREGORIAN,
 			'd MMM yyyy HH.mm'
 		);
-		$limit        = $this->config->per_page;
-		$current_page = $this->dispatcher->getParam('page', 'int') ?: 1;
-		$offset       = ($current_page - 1) * $limit;
-		$paginator    = new QueryBuilder([
-			'builder' => $this->modelsManager->createBuilder(['user_id = ?0', 'bind' => [$this->currentUser->id], 'order' => 'id DESC'])->from(Notification::class),
+		$limit       = $this->config->perPage;
+		$currentPage = $this->dispatcher->getParam('page', 'int') ?: 1;
+		$offset      = ($currentPage - 1) * $limit;
+		$paginator   = new QueryBuilder([
+			'builder' => $this->modelsManager->createBuilder(['userId = ?0', 'bind' => [$this->currentUser->id], 'order' => 'id DESC'])->from(Notification::class),
 			'limit'   => $limit,
-			'page'    => $current_page,
+			'page'    => $currentPage,
 		]);
 		$page          = $paginator->paginate();
 		$pages         = $this->_setPaginationRange($page);
@@ -39,7 +39,7 @@ class PushNotificationsController extends ControllerBase {
 		foreach ($page->items as $item) {
 			$recipients = $item->countRecipients() > 1 ? 'Semua Member' : $item->getRelated('recipients')->getFirst()->name;
 			$item->writeAttribute('rank', ++$offset);
-			$item->writeAttribute('created_at', $datetime_formatter->format(new DateTime($item->created_at, $this->currentDatetime->getTimezone())));
+			$item->writeAttribute('createdAt', $datetimeFormatter->format(new DateTime($item->createdAt, $this->currentDatetime->getTimezone())));
 			$item->writeAttribute('recipients', $recipients);
 			$notifications[] = $item;
 		}
@@ -52,18 +52,18 @@ class PushNotificationsController extends ControllerBase {
 		$notification = new Notification;
 		$roles        = [];
 		$recipients   = [];
-		$role_id      = '';
-		$user_id      = '';
-		$condition    = 'status = 1 AND (device_token IS NOT NULL OR EXISTS(SELECT 1 FROM Application\Models\Device WHERE Application\Models\Device.user_id = Application\Models\User.id))';
+		$roleId       = '';
+		$userId       = '';
+		$condition    = 'status = 1 AND (deviceToken IS NOT NULL OR EXISTS(SELECT 1 FROM Application\Models\Device WHERE Application\Models\Device.userId = Application\Models\User.id))';
 		foreach (Role::find(["name IN('Merchant', 'Buyer')", 'column' => 'id, name', 'order' => 'LOWER(name) DESC']) as $item) {
 			$roles[] = $item;
 		}
 		if ($this->request->isPost()) {
-			if ($role_id = $this->request->getPost('role_id', 'int')) {
-				$condition .= " AND role_id = {$role_id}";
+			if ($roleId = $this->request->getPost('role_id', 'int')) {
+				$condition .= " AND roleId = {$roleId}";
 			}
-			if ($user_id = $this->request->getPost('user_id')) {
-				$condition .= " AND id = {$user_id}";
+			if ($userId = $this->request->getPost('user_id')) {
+				$condition .= " AND id = {$userId}";
 			}
 			foreach (User::find($condition) as $user) {
 				$recipients[] = $user;
@@ -77,11 +77,11 @@ class PushNotificationsController extends ControllerBase {
 				$notification->setMerchantTargetUrl('/notifications/');
 				$notification->setOldMobileTargetUrl('#/tabs/notification/');
 				$notification->setNewMobileTargetUrl('tab.notification');
-				$notification->user_id = $this->currentUser->id;
+				$notification->userId = $this->currentUser->id;
 				if ($notification->push($recipients)) {
-					$notification->setAdminTargetUrl($notification->admin_target_url . $notification->id);
-					$notification->setMerchantTargetUrl($notification->merchant_target_url . $notification->id);
-					$notification->setOldMobileTargetUrl($notification->old_mobile_target_url . $notification->id);
+					$notification->setAdminTargetUrl($notification->adminTargetUrl . $notification->id);
+					$notification->setMerchantTargetUrl($notification->merchantTargetUrl . $notification->id);
+					$notification->setOldMobileTargetUrl($notification->oldMobileTargetUrl . $notification->id);
 					$notification->update();
 					$this->flashSession->success('Notifikasi berhasil dikirim.');
 					return $this->response->redirect('/admin/push_notifications');
@@ -92,24 +92,24 @@ class PushNotificationsController extends ControllerBase {
 				}
 			}
 		} else {
-			foreach (User::find([$condition, 'columns' => 'id, COALESCE(company, name) AS name, mobile_phone', 'order' => 'LOWER(name)']) as $user) {
+			foreach (User::find([$condition, 'columns' => 'id, COALESCE(company, name) AS name, mobilePhone', 'order' => 'LOWER(name)']) as $user) {
 				$recipients[] = $user;
 			}
 		}
 		$this->view->notification = $notification;
 		$this->view->roles        = $roles;
 		$this->view->users        = $recipients;
-		$this->view->role_id      = $role_id;
-		$this->view->user_id      = $user_id;
+		$this->view->roleId       = $roleId;
+		$this->view->userId       = $userId;
 	}
 
 	function recipientsAction() {
-		$condition  = 'status = 1 AND (device_token IS NOT NULL OR EXISTS(SELECT 1 FROM Application\Models\Device WHERE Application\Models\Device.user_id = Application\Models\User.id))';
+		$condition  = 'status = 1 AND (deviceToken IS NOT NULL OR EXISTS(SELECT 1 FROM Application\Models\Device WHERE Application\Models\Device.userId = Application\Models\User.id))';
 		$recipients = [];
-		if ($role_id = $this->dispatcher->getParam('role_id', 'int')) {
-			$condition .= " AND role_id = {$role_id}";
+		if ($roleId = $this->dispatcher->getParam('role_id', 'int')) {
+			$condition .= " AND roleId = {$roleId}";
 		}
-		$result = User::find([$condition, 'columns' => 'id, COALESCE(company, name) AS name, mobile_phone', 'order' => 'LOWER(name)']);
+		$result = User::find([$condition, 'columns' => 'id, COALESCE(company, name) AS name, mobilePhone', 'order' => 'LOWER(name)']);
 		foreach ($result as $item) {
 			$recipients[] = $item;
 		}

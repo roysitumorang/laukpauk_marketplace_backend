@@ -16,29 +16,29 @@ class ProductCategoriesController extends ControllerBase {
 	}
 
 	function indexAction() {
-		$limit        = $this->config->per_page;
-		$current_page = $this->dispatcher->getParam('page', 'int') ?: 1;
-		$offset       = ($current_page - 1) * $limit;
-		$keyword      = $this->dispatcher->getParam('keyword');
-		$builder      = $this->modelsManager->createBuilder()
+		$limit       = $this->config->perPage;
+		$currentPage = $this->dispatcher->getParam('page', 'int') ?: 1;
+		$offset      = ($currentPage - 1) * $limit;
+		$keyword     = $this->dispatcher->getParam('keyword');
+		$builder     = $this->modelsManager->createBuilder()
 			->columns([
 				'a.id',
 				'a.name',
-				'permalink'      => 'a.permalink',
-				'picture'        => 'a.picture',
-				'published'      => 'a.published',
-				'description'    => 'a.description',
-				'meta_title'     => 'a.meta_title',
-				'meta_desc'      => 'a.meta_desc',
-				'meta_keyword'   => 'a.meta_keyword',
-				'created_by'     => 'a.created_by',
-				'created_at'     => 'a.created_at',
-				'updated_by'     => 'a.updated_by',
-				'updated_at'     => 'a.updated_at',
-				'total_products' => 'COUNT(DISTINCT b.id)',
+				'permalink'     => 'a.permalink',
+				'picture'       => 'a.picture',
+				'published'     => 'a.published',
+				'description'   => 'a.description',
+				'metaTitle'     => 'a.metaTitle',
+				'metaDesc'      => 'a.metaDesc',
+				'metaKeyword'   => 'a.metaKeyword',
+				'createdBy'     => 'a.createdBy',
+				'createdAt'     => 'a.createdAt',
+				'updatedBy'     => 'a.updatedBy',
+				'updatedAt'     => 'a.updatedAt',
+				'totalProducts' => 'COUNT(DISTINCT b.id)',
 			])
 			->from(['a' => ProductCategory::class])
-			->leftJoin(Product::class, 'a.id = b.product_category_id', 'b')
+			->leftJoin(Product::class, 'a.id = b.productCategoryId', 'b')
 			->groupBy('a.id')
 			->orderBy('a.name ASC');
 		if ($keyword) {
@@ -47,7 +47,7 @@ class ProductCategoriesController extends ControllerBase {
 		$paginator = new QueryBuilder([
 			'builder' => $builder,
 			'limit'   => $limit,
-			'page'    => $current_page,
+			'page'    => $currentPage,
 		]);
 		$page       = $paginator->paginate();
 		$pages      = $this->_setPaginationRange($page);
@@ -87,12 +87,12 @@ class ProductCategoriesController extends ControllerBase {
 			$this->flashSession->error('Kategori tidak ditemukan.');
 			return $this->dispatcher->forward(['controller' => 'product_categories', 'action' => 'index']);
 		}
-		$old_name = $category->name;
+		$oldName = $category->name;
 		$category->thumbnail = $category->thumbnail(120);
 		if ($this->request->isPost()) {
 			$this->_set_model_attributes($category);
 			if ($category->validation() && $category->update()) {
-				$old_name != $category->name && $this->db->execute("UPDATE products a SET keywords = TO_TSVECTOR('simple', b.name || ' ' || a.name) FROM product_categories b WHERE a.product_category_id = b.id AND b.id = ?", [$category->id]);
+				$oldName != $category->name && $this->db->execute("UPDATE products a SET keywords = TO_TSVECTOR('simple', b.name || ' ' || a.name) FROM product_categories b WHERE a.product_category_id = b.id AND b.id = ?", [$category->id]);
 				$this->flashSession->success('Update kategori berhasil.');
 				return $this->response->redirect("/admin/product_categories/{$category->id}/update");
 			}

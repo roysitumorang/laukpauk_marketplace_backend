@@ -15,15 +15,15 @@ class BankAccount extends ModelBase {
 	public $number;
 	public $holder;
 	public $published;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
 	#[\Override]
 	function initialize() {
 		parent::initialize();
-		$this->hasMany('id', Payment::class, 'bank_account_id', ['alias' => 'payments']);
+		$this->hasMany('id', Payment::class, 'bankAccountId', ['alias' => 'payments']);
 	}
 
 	function setBank($bank) {

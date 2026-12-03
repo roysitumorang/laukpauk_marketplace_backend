@@ -30,7 +30,7 @@
 					<div class="tab-content">
 						<div id="areas" class="tab-pane active">
 							{{ flashSession.output() }}
-							{% if coverage_areas %}
+							{% if coverageAreas %}
 								{{ tag.form(['action': '/admin/users/' ~ user.id ~ '/coverage_areas/update' ~ (pagination.current > 1 ? '/page:' ~ pagination.current : '')]) }}
 							{% endif %}
 							<table class="table table-striped">
@@ -46,20 +46,20 @@
 									</tr>
 								</thead>
 								<tbody>
-								{% for coverage_area in coverage_areas %}
+								{% for coverageArea in coverageAreas %}
 									<tr>
 										<td>
-											{{ coverage_area.rank }}
+											{{ coverageArea.rank }}
 										</td>
-										<td>{{ coverage_area.province_name }}</td>
-										<td>{{ coverage_area.city_name }}</td>
-										<td>{{ coverage_area.subdistrict_name }}</td>
-										<td>{{ coverage_area.village_name }}</td>
+										<td>{{ coverageArea.provinceName }}</td>
+										<td>{{ coverageArea.cityName }}</td>
+										<td>{{ coverageArea.subdistrictName }}</td>
+										<td>{{ coverageArea.villageName }}</td>
 										<td>
-											{{ tag.inputText('shipping_cost[' ~ coverage_area.id ~']', coverage_area.shipping_cost, ['placeholder': 'Ongkos Kirim']) }}
+											{{ tag.inputText('shipping_cost[' ~ coverageArea.id ~']', coverageArea.shippingCost, ['placeholder': 'Ongkos Kirim']) }}
 										</td>
 										<td>
-											<a href="javascript:void(0)" data-user-id="{{ user.id }}" data-id="{{ coverage_area.village_id }}" class="delete" title="Hapus"><i class="fa fa-trash-o fa-2x"></i></a>
+											<a href="javascript:void(0)" data-user-id="{{ user.id }}" data-id="{{ coverageArea.villageId }}" class="delete" title="Hapus"><i class="fa fa-trash-o fa-2x"></i></a>
 										</td>
 									</tr>
 									{% if loop.last %}
@@ -76,7 +76,7 @@
 								{% endfor %}
 								</tbody>
 							</table>
-							{% if coverage_areas %}
+							{% if coverageAreas %}
 								{{ tag.close('form') }}
 							{% endif %}
 							{% if pagination.last > 1 %}

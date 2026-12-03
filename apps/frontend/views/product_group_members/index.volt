@@ -35,8 +35,8 @@
 										<td>
 											<strong>Group Produk</strong>
 											<select name="product_group_id">
-												{% for item in product_groups %}
-													<option value="{{ item.id }}"{% if item.id == product_group.id %} selected{% endif %}>{{ item.name }} ({{ item.total_products }})</option>
+												{% for item in productGroups %}
+													<option value="{{ item.id }}"{% if item.id == productGroup.id %} selected{% endif %}>{{ item.name }} ({{ item.total_products }})</option>
 												{% endfor %}
 											</select>
 											<br>
@@ -44,14 +44,14 @@
 											<strong>Kategori Produk</strong>
 											<select name="product_category_id">
 												<option value="">Semua Kategori</option>
-												{% for item in product_categories %}
-													<option value="{{ item.id }}"{% if item.id == product_category_id %} selected{% endif %}>{{ item.name }} ({{ item.total_products }})</option>
+												{% for item in productCategories %}
+													<option value="{{ item.id }}"{% if item.id == productCategoryId %} selected{% endif %}>{{ item.name }} ({{ item.total_products }})</option>
 												{% endfor %}
 											</select>
 											<strong>Nama Produk</strong>
 											<input type="text" name="keyword" value="{{ keyword }}" placeholder="Nama produk">
 											<button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-search"></i> Cari</button>
-											<a type="button" href="/product_group_members/create/product_group_id:{{ product_group.id }}" class="btn btn-primary btn-sm"><i class="fa fa-plus"></i> Tambah Produk Ke Group</button>
+											<a type="button" href="/product_group_members/create/product_group_id:{{ productGroup.id }}" class="btn btn-primary btn-sm"><i class="fa fa-plus"></i> Tambah Produk Ke Group</button>
 										</td>
 									</tr>
 								</table>
@@ -60,7 +60,7 @@
 								<div class="panel panel-default">
 									<div class="panel-body">
 										<form method="POST" action="/product_group_members/truncate/product_group_id:{{ group.id }}" onsubmit="return confirm('Hapus semua produk dari group ?')">
-											<strong>Total Produk : {{ number_format(page.total_items) }}</strong>
+											<strong>Total Produk : {{ number_format(page.totalItems) }}</strong>
 											<button type="submit" class="btn btn-danger btn-sm"><i class="fa fa-trash-o"></i> Hapus semua produk</button>
 										</form>
 									</div>
@@ -71,8 +71,8 @@
 										<div class="panel-body panel-featured text-center">
 											<img src="/assets/image/{% if product.picture %}{{ product.thumbnails[0] }}{% else %}no_picture_120.png{% endif %}" border="0" width="150" height="150">
 											<br>
-											<strong>{{ product.name }}<br>({{ product.stock_unit }})</strong><br>
-											<form method="POST" action="/product_group_members/delete/product_group_id:{{ product_group.id }}/product_id:{{ product.id }}" onsubmit="return confirm('Hapus produk ini dari group ?')">
+											<strong>{{ product.name }}<br>({{ product.stockUnit }})</strong><br>
+											<form method="POST" action="/product_group_members/delete/product_group_id:{{ productGroup.id }}/product_id:{{ product.id }}" onsubmit="return confirm('Hapus produk ini dari group ?')">
 												<button type="submit" class="btn btn-danger btn-sm"><i class="fa fa-trash-o"></i></button>
 												{% if !product.published %} <font color="#FF0000"><i class="fa fa-eye-slash"></i></font>{% endif %}
 											</form>
@@ -93,7 +93,7 @@
 											{% if i == page.current %}
 											<b>{{ i }}</b>
 											{% else %}
-											<a href="/product_group_members/index/product_group_id:{{ product_group.id }}{% if product_category_id %}/product_category_id:{{ product_category_id }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}/page:{{ i }}">{{ i }}</a>
+											<a href="/product_group_members/index/product_group_id:{{ productGroup.id }}{% if productCategoryId %}/product_category_id:{{ productCategoryId }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}/page:{{ i }}">{{ i }}</a>
 											{% endif %}
 										{% endfor %}
 									</p>

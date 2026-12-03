@@ -29,36 +29,36 @@
 						<tr>
 							<td>
 								<b>Propinsi :</b><br>
-								{% if coverage_area.id %}
-								{{ coverage_area.village.subdistrict.city.province.name }}
+								{% if coverageArea.id %}
+								{{ coverageArea.village.subdistrict.city.province.name }}
 								{% else %}
 								<select id="province_id">
 									{% for id, name in provinces %}
-									<option value="{{ id }}"{% if id == coverage_area.village.subdistrict.city.province.id %} selected{% endif %}>{{ name }}</option>
+									<option value="{{ id }}"{% if id == coverageArea.village.subdistrict.city.province.id %} selected{% endif %}>{{ name }}</option>
 									{% endfor %}
 								</select>
 								{% endif %}
 							</td>
 							<td>
 								<b>Kabupaten / Kota :</b><br>
-								{% if coverage_area.id %}
-								{{ coverage_area.village.subdistrict.city.name }}
+								{% if coverageArea.id %}
+								{{ coverageArea.village.subdistrict.city.name }}
 								{% else %}
 								<select id="city_id">
-									{% for id, name in current_cities %}
-									<option value="{{ id }}"{% if id == coverage_area.village.subdistrict.city.id %} selected{% endif %}>{{ name }}</option>
+									{% for id, name in currentCities %}
+									<option value="{{ id }}"{% if id == coverageArea.village.subdistrict.city.id %} selected{% endif %}>{{ name }}</option>
 									{% endfor %}
 								</select>
 								{% endif %}
 							</td>
 							<td>
 								<b>Kecamatan :</b><br>
-								{% if coverage_area.id %}
-								{{ coverage_area.village.subdistrict.name }}
+								{% if coverageArea.id %}
+								{{ coverageArea.village.subdistrict.name }}
 								{% else %}
 								<select id="subdistrict_id">
-									{% for id, name in current_subdistricts %}
-									<option value="{{ id }}"{% if id == coverage_area.village.subdistrict.id %} selected{% endif %}>{{ name }}</option>
+									{% for id, name in currentSubdistricts %}
+									<option value="{{ id }}"{% if id == coverageArea.village.subdistrict.id %} selected{% endif %}>{{ name }}</option>
 									{% endfor %}
 								</select>
 								{% endif %}
@@ -67,19 +67,19 @@
 						<tr>
 							<td>
 								<b>Kelurahan :</b><br>
-								{% if coverage_area.id %}
-								{{ coverage_area.village.name }}
+								{% if coverageArea.id %}
+								{{ coverageArea.village.name }}
 								{% else %}
 								<select name="village_id" id="village_id">
-									{% for id, name in current_villages %}
-									<option value="{{ id }}"{% if id == coverage_area.village.id %} selected{% endif %}>{{ name }}</option>
+									{% for id, name in currentVillages %}
+									<option value="{{ id }}"{% if id == coverageArea.village.id %} selected{% endif %}>{{ name }}</option>
 									{% endfor %}
 								</select>
 								{% endif %}
 							</td>
 							<td>
 								<b>Ongkos Kirim :</b><br>
-								<input type="text" name="shipping_cost" value="{{ coverage_area.shipping_cost }}" placeholder="Ongkos Kirim">
+								<input type="text" name="shipping_cost" value="{{ coverageArea.shippingCost }}" placeholder="Ongkos Kirim">
 							</td>
 							<td class="text-right">
 								<br>
@@ -88,7 +88,7 @@
 						</tr>
 					</table>
 				</form>
-				{% if coverage_areas %}
+				{% if coverageAreas %}
 				<p style="margin-left:5px" class="text-right">
 					<a type="button" href="/coverage_areas/update{% if page.current > 1 %}/page:{{ page.current }}{% endif %}" class="btn btn-info"><i class="fa fa-pencil"></i> Update Ongkos Kirim</a>
 				</p>
@@ -106,16 +106,16 @@
 						</tr>
 					</thead>
 					<tbody>
-					{% for coverage_area in coverage_areas %}
+					{% for coverageArea in coverageAreas %}
 						<tr>
-							<td>{{ coverage_area.rank }}</td>
-							<td>{{ coverage_area.province_name }}</td>
-							<td>{{ coverage_area.city_name }}</td>
-							<td>{{ coverage_area.subdistrict_name }}</td>
-							<td>{{ coverage_area.village_name }}</td>
-							<td>{% if coverage_area.shipping_cost %}Rp. {{ number_format(coverage_area.shipping_cost, 0, ',', '.') }}{% else %}-{% endif %}</td>
+							<td>{{ coverageArea.rank }}</td>
+							<td>{{ coverageArea.provinceName }}</td>
+							<td>{{ coverageArea.cityName }}</td>
+							<td>{{ coverageArea.subdistrictName }}</td>
+							<td>{{ coverageArea.villageName }}</td>
+							<td>{% if coverageArea.shippingCost %}Rp. {{ number_format(coverageArea.shippingCost, 0, ',', '.') }}{% else %}-{% endif %}</td>
 							<td>
-								<a href="javascript:void(0)" data-user-id="{{ user.id }}" data-id="{{ coverage_area.village_id }}" class="delete" title="Hapus"><i class="fa fa-trash-o fa-2x"></i></a>
+								<a href="javascript:void(0)" data-user-id="{{ user.id }}" data-id="{{ coverageArea.villageId }}" class="delete" title="Hapus"><i class="fa fa-trash-o fa-2x"></i></a>
 							</td>
 						</tr>
 					{% elsefor %}

@@ -25,7 +25,7 @@
 			<div class="panel-body">
 				<!-- Content //-->
 				{{ flashSession.output() }}
-				{{ tag.form(['action': '/admin/orders/create/buyer_id:' ~ buyer.id ~ (product_category_id ? '/product_category_id:' ~ product_category_id : '') ~ (keyword ? '/keyword:' ~ keyword : '') ~ (pagination.current > 1 ? '/page:' ~ pagination.current : '')]) }}
+				{{ tag.form(['action': '/admin/orders/create/buyer_id:' ~ buyer.id ~ (productCategoryId ? '/product_category_id:' ~ productCategoryId : '') ~ (keyword ? '/keyword:' ~ keyword : '') ~ (pagination.current > 1 ? '/page:' ~ pagination.current : '')]) }}
 					<table class="table table-striped">
 						<tr>
 							<td>
@@ -38,7 +38,7 @@
 								<b><font color="#000099"><i class="fa fa-mobile"></i> Nomor HP :</font></b>
 							</td>
 							<td>
-								{{ buyer.mobile_phone }}
+								{{ buyer.mobilePhone }}
 							</td>
 						</tr>
 						<tr>
@@ -63,13 +63,13 @@
 								{{ buyer.village.subdistrict.name }}
 							</td>
 						</tr>
-						{% if order_products %}
+						{% if orderProducts %}
 						<tr>
 							<td class="text-nowrap">
 								<b><font color="#000099"><i class="fa fa-calendar"></i> Pengantaran :</font></b>
 							</td>
 							<td>
-								{{ tag.selectField('scheduled_delivery', delivery_datetimes, order.scheduled_delivery, []) }}
+								{{ tag.selectField('scheduled_delivery', deliveryDatetimes, order.scheduledDelivery, []) }}
 							</td>
 							<td>
 								{% if coupons %}
@@ -78,7 +78,7 @@
 							</td>
 							<td>
 								{% if coupons %}
-									{{ tag.selectField('coupon_id', coupons, order.coupon_id, [], null, '-') }}
+									{{ tag.selectField('coupon_id', coupons, order.couponId, [], null, '-') }}
 								{% endif %}
 							</td>
 						</tr>
@@ -90,11 +90,11 @@
 							<td></td>
 							<td></td>
 						</tr>
-						{% for item in order_products %}
+						{% for item in orderProducts %}
 						<tr>
 							<td class="text-nowrap">
 								<b>{{ item.name }}</b>
-								{% if !buyer.merchant_id %}
+								{% if !buyer.merchantId %}
 									<br>
 									<i class="fa fa-user"></i> {{ item.company }}
 									<br>
@@ -117,14 +117,14 @@
 							<td>
 								<b><font color="#000099"><i class="fa fa-shopping-basket"></i> Subtotal :</font></b>
 								<br>
-								<b>Rp. {{ order.original_bill | number_format }}</b>
+								<b>Rp. {{ order.originalBill | number_format }}</b>
 							</td>
 							<td>
 								<b><font color="#000099"><i class="fa fa-paper-plane"></i> Ongkos Kirim :</font></b>
 								<br>
 								<b>
-								{% if order.shipping_cost %}
-									Rp. {{ order.shipping_cost | number_format }}
+								{% if order.shippingCost %}
+									Rp. {{ order.shippingCost | number_format }}
 								{% else %}
 									-
 								{% endif %}
@@ -144,7 +144,7 @@
 							<td>
 								<b><font color="#000099"><i class="fa fa-shopping-bag"></i> Total :</font></b>
 								<br>
-								<b>Rp. {{ order.final_bill | number_format }}</b>
+								<b>Rp. {{ order.finalBill | number_format }}</b>
 							</td>
 						</tr>
 						<tr>
@@ -162,7 +162,7 @@
 						<tr>
 							<td bgcolor="#e0ebeb">
 								<strong>Kategori Produk</strong>
-								{{ tag.selectField('product_category_id', product_categories, product_category_id, [], ['id', 'name'], '- semua kategori -') }}
+								{{ tag.selectField('product_category_id', productCategories, productCategoryId, [], ['id', 'name'], '- semua kategori -') }}
 								<strong>Nama Produk</strong>
 								{{ tag.inputText('keyword', keyword, ['placeholder': 'Nama produk']) }}
 								<button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-search"></i> Cari</button>
@@ -175,16 +175,16 @@
 					{% for product in products %}
 						<div class="col-md-4 panel">
 							<div class="panel-body panel-featured text-center">
-								{{ tag.form(['action': '/admin/orders/add_product/buyer_id:' ~ buyer.id ~ (product_category_id ? '/product_category_id:' ~ product_category_id : '') ~ (keyword ? '/keyword:' ~ keyword : '') ~ (pagination.current > 1 ? '/page:' ~ pagination.current : '')]) }}
+								{{ tag.form(['action': '/admin/orders/add_product/buyer_id:' ~ buyer.id ~ (productCategoryId ? '/product_category_id:' ~ productCategoryId : '') ~ (keyword ? '/keyword:' ~ keyword : '') ~ (pagination.current > 1 ? '/page:' ~ pagination.current : '')]) }}
 									<img src="/assets/image/{% if product.picture %}{{ product.thumbnails[0] }}{% else %}no_picture_120.png{% endif %}" border="0" width="150" height="150">
 									<br>
 									<strong>{{ product.name }}</strong>
 									<br>
-									Rp. {{ product.price | number_format }} @ {{ product.stock_unit }}
+									Rp. {{ product.price | number_format }} @ {{ product.stockUnit }}
 									<br>
 									<strong><i class="fa fa-user"></i> {{ product.company }}</strong>
 									<br>
-									<strong><i class="fa fa-mobile"></i> {{ product.mobile_phone }}</strong>
+									<strong><i class="fa fa-mobile"></i> {{ product.mobilePhone }}</strong>
 									<br>
 									<strong><i class="fa fa-map-marker"></i> {{ product.address }}</strong>
 									<br>
@@ -209,7 +209,7 @@
 							{% if i == pagination.current %}
 								<b>{{ i }}</b>
 							{% else %}
-								<a href="/admin/orders/create/buyer_id:{{ buyer.id }}{% if product_category_id %}/product_category_id:{{ product_category_id }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}/page:{{ i }}">{{ i }}</a>
+								<a href="/admin/orders/create/buyer_id:{{ buyer.id }}{% if productCategoryId %}/product_category_id:{{ productCategoryId }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}/page:{{ i }}">{{ i }}</a>
 							{% endif %}
 						{% endfor %}
 					</p>
@@ -236,7 +236,7 @@
 	coupon && (coupon.addEventListener('change', event => {
 		let form = document.createElement('form'), input = document.createElement('input');
 		form.method = 'POST',
-		form.action = '/admin/orders/apply_coupon/buyer_id:{{ buyer.id }}{% if product_category_id %}/product_category_id:{{ product_category_id }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}{% if pagination.current > 1 %}/page:{{ pagination.current }}{% endif %}',
+		form.action = '/admin/orders/apply_coupon/buyer_id:{{ buyer.id }}{% if productCategoryId %}/product_category_id:{{ productCategoryId }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}{% if pagination.current > 1 %}/page:{{ pagination.current }}{% endif %}',
 		input.type = 'hidden',
 		input.name = event.target.name,
 		input.value = event.target.value,
@@ -247,7 +247,7 @@
 	scheduled_delivery && (scheduled_delivery.addEventListener('change', event => {
 		let form = document.createElement('form'), input = document.createElement('input');
 		form.method = 'POST',
-		form.action = '/admin/orders/set_delivery/buyer_id:{{ buyer.id }}{% if product_category_id %}/product_category_id:{{ product_category_id }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}{% if pagination.current > 1 %}/page:{{ pagination.current }}{% endif %}',
+		form.action = '/admin/orders/set_delivery/buyer_id:{{ buyer.id }}{% if productCategoryId %}/product_category_id:{{ productCategoryId }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}{% if pagination.current > 1 %}/page:{{ pagination.current }}{% endif %}',
 		input.type = 'hidden',
 		input.name = event.target.name,
 		input.value = event.target.value,
@@ -262,7 +262,7 @@
 			}
 			let form = document.createElement('form'), input = document.createElement('input');
 			form.method = 'POST',
-			form.action = '/admin/orders/remove_product/buyer_id:{{ buyer.id }}{% if product_category_id %}/product_category_id:{{ product_category_id }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}{% if pagination.current > 1 %}/page:{{ pagination.current }}{% endif %}',
+			form.action = '/admin/orders/remove_product/buyer_id:{{ buyer.id }}{% if productCategoryId %}/product_category_id:{{ productCategoryId }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}{% if pagination.current > 1 %}/page:{{ pagination.current }}{% endif %}',
 			input.type = 'hidden',
 			input.name = 'user_product_id',
 			input.value = event.target.parentNode.dataset.id,
@@ -275,7 +275,7 @@
 		product.addEventListener('click', event => {
 			let form = document.createElement('form'), input_id = document.createElement('input'), input_quantity = document.createElement('input');
 			form.method = 'POST',
-			form.action = '/admin/orders/add_product/buyer_id:{{ buyer.id }}{% if product_category_id %}/product_category_id:{{ product_category_id }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}{% if pagination.current > 1 %}/page:{{ pagination.current }}{% endif %}',
+			form.action = '/admin/orders/add_product/buyer_id:{{ buyer.id }}{% if productCategoryId %}/product_category_id:{{ productCategoryId }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}{% if pagination.current > 1 %}/page:{{ pagination.current }}{% endif %}',
 			input_id.type = 'hidden',
 			input_id.name = 'user_product_id',
 			input_id.value = event.target.parentNode.dataset.id,

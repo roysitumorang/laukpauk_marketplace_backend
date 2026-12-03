@@ -37,12 +37,12 @@
 											<b>Kategori :</b>
 										</td>
 										<td>
-											{% if user_product.id %}
-											{{ user_product.product.category.name }}
+											{% if userProduct.id %}
+											{{ userProduct.product.category.name }}
 											{% else %}
 											<select id="category_id">
 												{% for category in categories %}
-												<option value="{{ category.id }}"{% if user_product.product and category.id == user_product.product.category.id %} selected{% endif %}>{{ category.name }}</option>
+												<option value="{{ category.id }}"{% if userProduct.product and category.id == userProduct.product.category.id %} selected{% endif %}>{{ category.name }}</option>
 												{% endfor %}
 											</select>
 											{% endif %}
@@ -51,12 +51,12 @@
 											<b>Produk :</b>
 										</td>
 										<td colspan="2">
-											{% if user_product.id %}
-											{{ user_product.product.name }} ({{ user_product.product.stock_unit }})
+											{% if userProduct.id %}
+											{{ userProduct.product.name }} ({{ userProduct.product.stockUnit }})
 											{% else %}
 											<select name="product_id" id="product_id">
-												{% for product in current_products %}
-												<option value="{{ product.id }}"{% if product.id == user_product.product_id %} selected{% endif %}>{{ product.name }} ({{ product.stock_unit }})</option>
+												{% for product in currentProducts %}
+												<option value="{{ product.id }}"{% if product.id == userProduct.productId %} selected{% endif %}>{{ product.name }} ({{ product.stockUnit }})</option>
 												{% endfor %}
 											</select>
 											{% endif %}
@@ -67,13 +67,13 @@
 											<b>Harga :</b>
 										</td>
 										<td>
-											<input type="text" name="price" value="{{ user_product.price }}" placeholder="Harga">
+											<input type="text" name="price" value="{{ userProduct.price }}" placeholder="Harga">
 										</td>
 										<td class="text-right">
 											<b>Stok :</b>
 										</td>
 										<td>
-											<input type="text" name="stock" value="{{ user_product.stock }}" placeholder="Stok">
+											<input type="text" name="stock" value="{{ userProduct.stock }}" placeholder="Stok">
 										</td>
 										<td class="text-right">
 											<button type="submit" class="btn btn-primary"><i class="fa fa-plus-square"></i> Tambah</button>
@@ -87,7 +87,7 @@
 										<td>
 											<input type="text" name="keyword" value="{{ keyword }}" placeholder="Cari">
 											<button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> Cari</button>
-											{% if user_products %}
+											{% if userProducts %}
 												<a type="button" href="/admin/users/{{ user.id }}/products/update{% if page.current > 1 %}/page:{{ page.current }}{% endif %}" class="btn btn-primary"><i class="fa fa-pencil"></i> Update Harga &amp; Stok</a>
 											{% endif %}
 										</td>
@@ -106,22 +106,22 @@
 									</tr>
 								</thead>
 								<tbody>
-								{% for user_product in user_products %}
+								{% for userProduct in userProducts %}
 									<tr>
-										<td class="text-right">{{ user_product.rank }}</td>
-										<td>{{ user_product.category }}</td>
-										<td>{{ user_product.name }} ({{ user_product.stock_unit }})</td>
-										<td>Rp. {{ user_product.price | number_format(0, ',', '.') }}</td>
-										<td class="text-center">{{ user_product.stock }}</td>
+										<td class="text-right">{{ userProduct.rank }}</td>
+										<td>{{ userProduct.category }}</td>
+										<td>{{ userProduct.name }} ({{ userProduct.stockUnit }})</td>
+										<td>Rp. {{ userProduct.price | number_format(0, ',', '.') }}</td>
+										<td class="text-center">{{ userProduct.stock }}</td>
 										<td class="text-center">
-											{% if user_product.price %}
-											<a href="javascript:void(0)" data-user-id="{{ user.id }}" data-id="{{ user_product.product_id }}" data-published="{{ user_product.published }}" class="publish">
+											{% if userProduct.price %}
+											<a href="javascript:void(0)" data-user-id="{{ user.id }}" data-id="{{ userProduct.productId }}" data-published="{{ userProduct.published }}" class="publish">
 											{% endif %}
-											<i class="fa fa-eye{% if !user_product.published %}-slash{% endif %} fa-2x"></i>
-											{% if user_product.price %}
+											<i class="fa fa-eye{% if !userProduct.published %}-slash{% endif %} fa-2x"></i>
+											{% if userProduct.price %}
 											</a>
 											{% endif %}
-											<a href="javascript:void(0)" data-user-id="{{ user.id }}" data-id="{{ user_product.product_id }}" class="delete" title="Hapus"><i class="fa fa-trash-o fa-2x"></i></a>
+											<a href="javascript:void(0)" data-user-id="{{ user.id }}" data-id="{{ userProduct.productId }}" class="delete" title="Hapus"><i class="fa fa-trash-o fa-2x"></i></a>
 										</td>
 									</tr>
 								{% elsefor %}
@@ -182,14 +182,14 @@
         category.onchange = () => {
                 let current_products = products[category.value], new_options = '';
                 for (let i in current_products) {
-                        new_options += '<option value="' + current_products[i].id + '">' + current_products[i].name + ' (' + current_products[i].stock_unit + ')</option>'
+                        new_options += '<option value="' + current_products[i].id + '">' + current_products[i].name + ' (' + current_products[i].stockUnit + ')</option>'
                 }
                 product.innerHTML = new_options,
-                stock_unit.innerText = current_products[0].stock_unit,
+                stock_unit.innerText = current_products[0].stockUnit,
                 product.onchange = () => {
                         for (let i in current_products) {
                                 if (current_products[i].id == product.value) {
-                                        stock_unit.innerText = current_products[i].stock_unit;
+                                        stock_unit.innerText = current_products[i].stockUnit;
                                         break;
                                 }
                         }

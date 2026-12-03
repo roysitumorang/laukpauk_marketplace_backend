@@ -127,7 +127,7 @@ $di->set('currentDatetime', fn() => new DateTimeImmutable('now', new DateTimeZon
 
 $di->set('jsonWebToken', fn() => new JsonWebToken(
 	timestamp: (int) $this->getCurrentDatetime()->format('U'),
-	secretKey: $this->getConfig()->encryption_key,
+	secretKey: $this->getConfig()->encryptionKey,
 ));
 
 $di->set('pictureRootUrl', fn() => $this->getRequest()->getScheme() . '://' . $this->getRequest()->getHttpHost() . '/assets/image/');

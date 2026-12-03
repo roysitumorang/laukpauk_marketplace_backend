@@ -36,21 +36,21 @@
 						</tr>
 					</thead>
 					<tbody>
-					{% for bank_account in bank_accounts %}
-						<tr id="{{ bank_account.id }}">
-							<td class="text-right">{{ bank_account.rank }}</td>
-							<td>{{ bank_account.bank }}</td>
-							<td>{{ bank_account.number }}</td>
-							<td>{{ bank_account.holder }}</td>
+					{% for bankAccount in bankAccounts %}
+						<tr id="{{ bankAccount.id }}">
+							<td class="text-right">{{ bankAccount.rank }}</td>
+							<td>{{ bankAccount.bank }}</td>
+							<td>{{ bankAccount.number }}</td>
+							<td>{{ bankAccount.holder }}</td>
 							<td class="text-center">
-								<a href="javascript:void(0)" class="published" data-id="{{ bank_account.id }}">
-									{% if bank_account.published %}
+								<a href="javascript:void(0)" class="published" data-id="{{ bankAccount.id }}">
+									{% if bankAccount.published %}
 										<i class="fa fa-eye fa-2x"></i>
 									{% else %}
 										<font color="#FF0000"><i class="fa fa-eye-slash fa-2x"></i></font>
 									{% endif %}
 								</a>
-								<a href="/admin/bank_accounts/{{ bank_account.id }}/update" title="Update"><i class="fa fa-pencil fa-2x"></i></a>
+								<a href="/admin/bank_accounts/{{ bankAccount.id }}/update" title="Update"><i class="fa fa-pencil fa-2x"></i></a>
 							</td>
 						</tr>
 					{% elsefor %}

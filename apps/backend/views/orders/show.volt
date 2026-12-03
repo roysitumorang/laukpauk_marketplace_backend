@@ -62,17 +62,17 @@
 							<br>
 							<strong>
 							{% if order.coupon %}
-								<span style="text-decoration:line-through">Rp. {{ order.original_bill | number_format }}</span>&nbsp;&nbsp;
-								Rp. {{ order.final_bill | number_format }}
+								<span style="text-decoration:line-through">Rp. {{ order.originalBill | number_format }}</span>&nbsp;&nbsp;
+								Rp. {{ order.finalBill | number_format }}
 							{% else %}
-								Rp. {{ order.original_bill | number_format }}
+								Rp. {{ order.originalBill | number_format }}
 							{% endif %}
 							</strong>
 						</td>
 						<td bgcolor="#E0EBEB" colspan="2">
 							<b><font color="#000099"><i class="fa fa-check-square"></i> Biaya Admin</font></b>
 							<br>
-							Rp. {{ order.admin_fee | number_format }}
+							Rp. {{ order.adminFee | number_format }}
 						</td>
 					</tr>
 					<tr>
@@ -87,7 +87,7 @@
 						<td style="width:25%">
 							<b><font color="#000099"><i class="fa fa-mobile"></i> Nomor HP</font></b>
 							<br>
-							{{ order.mobile_phone }}
+							{{ order.mobilePhone }}
 						</td>
 						<td style="width:25%">
 							<b><font color="#000099"><i class="fa fa-map-marker"></i> Alamat</font></b>
@@ -109,7 +109,7 @@
 						<td>
 							<b><font color="#000099"><i class="fa fa-mobile"></i> Nomor HP</font></b>
 							<br>
-							{{ order.mobile_phone }}
+							{{ order.mobilePhone }}
 						</td>
 						<td>
 							<b><font color="#000099"><i class="fa fa-map-marker"></i> Alamat</font></b>
@@ -121,18 +121,18 @@
 						<td>
 							<b><font color="#000099"><i class="fa fa-calendar"></i> Tanggal Order</font></b>
 							<br>
-							{{ order.created_at | datetime }}
+							{{ order.createdAt | datetime }}
 						</td>
 						<td>
 							<b><font color="#000099"><i class="fa fa-calendar-o"></i> Jadwal Pengantaran</font></b>
 							<br>
-							{{ order.scheduled_delivery | datetime }}
+							{{ order.scheduledDelivery | datetime }}
 						</td>
 						<td colspan="2">
 							<b><font color="#000099"><i class="fa fa-calendar-check-o"></i> Aktual Pengantaran</font></b>
 							<br>
 							{% if order.status == 'COMPLETED' %}
-							{{ order.actual_delivery | datetime }}
+							{{ order.actualDelivery | datetime }}
 							{% else %}
 							-
 							{% endif %}
@@ -149,11 +149,11 @@
 							<b><font color="#000099"><i class="fa fa-shopping-cart"></i> Produk</font></b>
 						</td>
 					</tr>
-					{% for item in order.getRelated('orderProducts', ['parent_id IS NULL']) %}
+					{% for item in order.getRelated('orderProducts', ['parentId IS NULL']) %}
 					<tr>
 						<td colspan="2">
 							<b>{{ item.name }}</b><br>
-							{{ item.quantity }} x Rp. {{ item.price | number_format }} @ {{ item.stock_unit }}
+							{{ item.quantity }} x Rp. {{ item.price | number_format }} @ {{ item.stockUnit }}
 						</td>
 						<td colspan="2">Rp. {{ (item.quantity * item.price) | number_format }}</td>
 					</tr>
@@ -162,12 +162,12 @@
 						<td>
 							<b><font color="#000099"><i class="fa fa-shopping-basket"></i> Subtotal</font></b>
 							<br>
-							Rp. {{ order.original_bill | number_format }}
+							Rp. {{ order.originalBill | number_format }}
 						</td>
 						<td>
 							<b><font color="#000099"><i class="fa fa-paper-plane"></i> Ongkos Kirim</font></b>
 							<br>
-							{% if order.shipping_cost %}Rp. {{ order.shipping_cost | number_format }}{% else %}-{% endif %}
+							{% if order.shippingCost %}Rp. {{ order.shippingCost | number_format }}{% else %}-{% endif %}
 						</td>
 						<td>
 							<b><font color="#000099"><i class="fa fa-minus-square"></i> Diskon</font></b>
@@ -177,7 +177,7 @@
 						<td>
 							<b><font color="#000099"><i class="fa fa-shopping-bag"></i> Total</font></b>
 							<br>
-							Rp. {{ order.final_bill | number_format }}
+							Rp. {{ order.finalBill | number_format }}
 						</td>
 					</tr>
 				</table>

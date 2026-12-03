@@ -18,27 +18,27 @@ class Order extends ModelBase {
 	public $name;
 	public $email;
 	public $address;
-	public $village_id;
-	public $subdistrict_id;
-	public $mobile_phone;
-	public $final_bill;
+	public $villageId;
+	public $subdistrictId;
+	public $mobilePhone;
+	public $finalBill;
 	public $status;
-	public $merchant_id;
-	public $buyer_id;
-	public $admin_fee;
-	public $original_bill;
-	public $shipping_cost;
-	public $ip_address;
-	public $coupon_id;
+	public $merchantId;
+	public $buyerId;
+	public $adminFee;
+	public $originalBill;
+	public $shippingCost;
+	public $ipAddress;
+	public $couponId;
 	public $discount;
-	public $scheduled_delivery;
-	public $actual_delivery;
+	public $scheduledDelivery;
+	public $actualDelivery;
 	public $note;
-	public $cancellation_reason;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $cancellationReason;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
 	const array STATUS = [
 		OrderStatus::Cancelled->value => 'CANCELLED',
@@ -49,7 +49,7 @@ class Order extends ModelBase {
 	#[\Override]
 	function initialize() {
 		parent::initialize();
-		$this->belongsTo('merchant_id', User::class, 'id', [
+		$this->belongsTo('merchantId', User::class, 'id', [
 			'alias'      => 'merchant',
 			'reusable'   => true,
 			'foreignKey' => [
@@ -57,7 +57,7 @@ class Order extends ModelBase {
 				'message'    => 'merchant harus diisi',
 			],
 		]);
-		$this->belongsTo('buyer_id', User::class, 'id', [
+		$this->belongsTo('buyerId', User::class, 'id', [
 			'alias'      => 'buyer',
 			'reusable'   => true,
 			'foreignKey' => [
@@ -65,25 +65,25 @@ class Order extends ModelBase {
 				'message'    => 'pembeli harus diisi',
 			],
 		]);
-		$this->belongsTo('coupon_id', Coupon::class, 'id', [
+		$this->belongsTo('couponId', Coupon::class, 'id', [
 			'alias'      => 'coupon',
 			'reusable'   => true,
 			'foreignKey' => ['allowNulls' => true],
 		]);
-		$this->hasMany('id', OrderProduct::class, 'order_id', [
+		$this->hasMany('id', OrderProduct::class, 'orderId', [
 			'alias' => 'orderProducts',
 		]);
-		$this->hasManyToMany('id', OrderProduct::class, 'order_id', 'product_id', Product::class, 'id', ['alias' => 'products']);
+		$this->hasManyToMany('id', OrderProduct::class, 'orderId', 'productId', Product::class, 'id', ['alias' => 'products']);
 	}
 
 	#[\Override]
 	function beforeValidationOnCreate() {
 		parent::beforeValidationOnCreate();
-		$this->status        = OrderStatus::Hold->value;
-		$this->ip_address    = $this->getDI()->getRequest()->getClientAddress();
-		$this->admin_fee     = ($this->final_bill >= Setting::findFirstByName('minimum_purchase')->value) ? $this->merchant->admin_fee : 0;
-		$this->shipping_cost ??= 0;
-		$this->discount      ??= 0;
+		$this->status         = OrderStatus::Hold->value;
+		$this->ipAddress      = $this->getDI()->getRequest()->getClientAddress();
+		$this->adminFee       = ($this->finalBill >= Setting::findFirstByName('minimum_purchase')->value) ? $this->merchant->adminFee : 0;
+		$this->shippingCost ??= 0;
+		$this->discount     ??= 0;
 		do {
 			$this->code = random_int(111111, 999999);
 			if (!static::findFirstByCode($this->code)) {
@@ -94,14 +94,14 @@ class Order extends ModelBase {
 
 	function validation() {
 		$validator = new Validation;
-		$validator->add(['name', 'mobile_phone', 'address', 'village_id', 'subdistrict_id', 'scheduled_delivery'], new PresenceOf([
+		$validator->add(['name', 'mobilePhone', 'address', 'villageId', 'subdistrictId', 'scheduledDelivery'], new PresenceOf([
 			'message' => [
-				'name'               => 'nama harus diisi',
-				'mobile_phone'       => 'nomor HP harus diisi',
-				'address'            => 'alamat harus diisi',
-				'village_id'         => 'kelurahan harus diisi',
-				'subdistrict_id'     => 'kecamatan harus diisi',
-				'scheduled_delivery' => 'waktu pengantaran harus diisi',
+				'name'              => 'nama harus diisi',
+				'mobilePhone'       => 'nomor HP harus diisi',
+				'address'           => 'alamat harus diisi',
+				'villageId'         => 'kelurahan harus diisi',
+				'subdistrictId'     => 'kecamatan harus diisi',
+				'scheduledDelivery' => 'waktu pengantaran harus diisi',
 			],
 		]));
 		$validator->add('name', new Regex([
@@ -116,40 +116,40 @@ class Order extends ModelBase {
 			'message' => 'status yang valid HOLD, CANCELLED atau COMPLETED',
 		]));
 		if (!$this->id) {
-			$validator->add('scheduled_delivery', new Callback([
+			$validator->add('scheduledDelivery', new Callback([
 				'callback' => function($data) {
 					try {
-						$scheduled_delivery = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $data->scheduled_delivery, new DateTimeZone($this->getDI()->getConfig()->timezone));
-						$delivery_day       = $scheduled_delivery->format('l');
+						$scheduledDelivery = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $data->scheduledDelivery, new DateTimeZone($this->getDI()->getConfig()->timezone));
+						$deliveryDay       = $scheduledDelivery->format('l');
 					} catch (\Throwable) {
 						return false;
 					}
-					$valid_dates = [];
+					$validDates = [];
 					foreach (new DatePeriod($this->getDI()->getCurrentDatetime(), new DateInterval('P1D'), 1) as $date) {
-						$valid_dates[] = $date->format('Y-m-d');
+						$validDates[] = $date->format('Y-m-d');
 					}
-					return in_array($scheduled_delivery->format('Y-m-d'), $valid_dates) &&
-						(($delivery_day == 'Sunday' && $this->merchant->open_on_sunday) ||
-						($delivery_day == 'Monday' && $this->merchant->open_on_monday) ||
-						($delivery_day == 'Tuesday' && $this->merchant->open_on_tuesday) ||
-						($delivery_day == 'Wednesday' && $this->merchant->open_on_wednesday) ||
-						($delivery_day == 'Thursday' && $this->merchant->open_on_thursday) ||
-						($delivery_day == 'Friday' && $this->merchant->open_on_friday) ||
-						($delivery_day == 'Saturday' && $this->merchant->open_on_saturday)) &&
-						in_array($scheduled_delivery->format('G'), $this->merchant->delivery_hours) &&
-						($scheduled_delivery->format('Y-m-d') === $this->getDI()->getCurrentDatetime()->format('Y-m-d')
-						? ($scheduled_delivery->format('G') >= $this->getDI()->getCurrentDatetime()->format('G') + ($this->getDI()->getCurrentDatetime()->format('i') > 29 ? 2 : 1))
+					return in_array($scheduledDelivery->format('Y-m-d'), $validDates) &&
+						(($deliveryDay == 'Sunday' && $this->merchant->openOnSunday) ||
+						($deliveryDay == 'Monday' && $this->merchant->openOnMonday) ||
+						($deliveryDay == 'Tuesday' && $this->merchant->openOnTuesday) ||
+						($deliveryDay == 'Wednesday' && $this->merchant->openOnWednesday) ||
+						($deliveryDay == 'Thursday' && $this->merchant->openOnThursday) ||
+						($deliveryDay == 'Friday' && $this->merchant->openOnFriday) ||
+						($deliveryDay == 'Saturday' && $this->merchant->openOnSaturday)) &&
+						in_array($scheduledDelivery->format('G'), $this->merchant->deliveryHours) &&
+						($scheduledDelivery->format('Y-m-d') === $this->getDI()->getCurrentDatetime()->format('Y-m-d')
+						? ($scheduledDelivery->format('G') >= $this->getDI()->getCurrentDatetime()->format('G') + ($this->getDI()->getCurrentDatetime()->format('i') > 29 ? 2 : 1))
 						: true);
 				},
 				'message' => 'tanggal jam pengantaran tidak valid',
 			]));
 		} else if (OrderStatus::Cancelled->value === $this->status) {
-			$validator->add('cancellation_reason', new PresenceOf([
+			$validator->add('cancellationReason', new PresenceOf([
 				'message' => 'alasan pembatalan harus diisi',
 			]));
 		}
-		if ($this->id && $this->actual_delivery) {
-			$validator->add('actual_delivery', new Date([
+		if ($this->id && $this->actualDelivery) {
+			$validator->add('actualDelivery', new Date([
 				'format'  => 'Y-m-d H:i:s',
 				'message' => 'jam pengantaran aktual tidak valid',
 			]));
@@ -158,8 +158,8 @@ class Order extends ModelBase {
 	}
 
 	function beforeSave() {
-		$this->actual_delivery = $this->actual_delivery ?: null;
-		$this->note            = $this->note            ?: null;
+		$this->actualDelivery = $this->actualDelivery ?: null;
+		$this->note           = $this->note            ?: null;
 	}
 
 	function beforeDelete() {
@@ -171,26 +171,26 @@ class Order extends ModelBase {
 	function afterCreate() {
 		$session = $this->getDI()->getSession();
 		$this->buyer->assign([
-			'name'       => $this->name,
-			'address'    => $this->address,
-			'updated_by' => $session && $session->has('user_id') ? $session->get('user_id') : $this->created_by,
+			'name'      => $this->name,
+			'address'   => $this->address,
+			'updatedBy' => $session && $session->has('user_id') ? $session->get('user_id') : $this->createdBy,
 		])->update();
 		$this->_push_notification('new order', [$this->merchant]);
 	}
 
-	function cancel($cancellation_reason) {
+	function cancel($cancellationReason) {
 		$session = $this->getDI()->getSession();
 		$this->assign([
-			'status'              => OrderStatus::Cancelled->value,
-			'cancellation_reason' => $cancellation_reason ?: null,
-			'updated_by'          => $session && $session->has('user_id') ? $session->get('user_id') : $this->created_by,
+			'status'             => OrderStatus::Cancelled->value,
+			'cancellationReason' => $cancellationReason ?: null,
+			'updatedBy'          => $session && $session->has('user_id') ? $session->get('user_id') : $this->createdBy,
 		])->update();
 		$this->_push_notification('cancelled order', [$this->buyer]);
 	}
 
 	function complete() {
 		$session = $this->getDI()->getSession();
-		foreach ($this->getRelated('orderProducts', ['parent_id IS NULL']) as $item) {
+		foreach ($this->getRelated('orderProducts', ['parentId IS NULL']) as $item) {
 			if ($item->salePackage) {
 				$item->salePackage->assign(['stock' => max(0, $item->salePackage->stock - $item->quantity)])->update();
 				continue;
@@ -198,33 +198,33 @@ class Order extends ModelBase {
 			$item->product->assign(['stock' => max(0, $item->product->stock - $item->quantity)])->update();
 		}
 		$this->assign([
-			'status'          => OrderStatus::Completed->value,
-			'actual_delivery' => $this->getDI()->getCurrentDatetime()->format('Y-m-d H:i:s'),
-			'updated_by'      => $session && $session->has('user_id') ? $session->get('user_id') : $this->created_by,
+			'status'         => OrderStatus::Completed->value,
+			'actualDelivery' => $this->getDI()->getCurrentDatetime()->format('Y-m-d H:i:s'),
+			'updatedBy'      => $session && $session->has('user_id') ? $session->get('user_id') : $this->createdBy,
 		])->update();
 		$this->merchant->assign([
-			'deposit'    => $this->merchant->deposit - $this->admin_fee,
-			'updated_by' => $session && $session->has('user_id') ? $session->get('user_id') : $this->created_by,
+			'deposit'   => $this->merchant->deposit - $this->adminFee,
+			'updatedBy' => $session && $session->has('user_id') ? $session->get('user_id') : $this->createdBy,
 		])->update();
 		$this->_push_notification('delivered order', [$this->buyer]);
 	}
 
-	private function _push_notification($template_name, $recipients) {
-		$template     = NotificationTemplate::findFirstByName($template_name);
+	private function _push_notification($templateName, $recipients) {
+		$template     = NotificationTemplate::findFirstByName($templateName);
 		$notification = new Notification;
 		$admins       = User::find([
-			'role_id IN ({role_ids:array}) AND status = 1',
+			'roleId IN ({role_ids:array}) AND status = 1',
 			'bind' => ['role_ids' => [Role::SUPER_ADMIN, Role::ADMIN]],
 		]);
 		foreach ($admins as $admin) {
 			$recipients[] = $admin;
 		}
-		foreach (['title', 'admin_target_url', 'merchant_target_url', 'old_mobile_target_url', 'new_mobile_target_url'] as $attribute) {
+		foreach (['title', 'adminTargetUrl', 'merchantTargetUrl', 'oldMobileTargetUrl', 'newMobileTargetUrl'] as $attribute) {
 			$notification->$attribute = strtr($template->$attribute, ['{order_id}' => $this->code]);
 		}
-		$notification->message                      = $notification->title;
-		$notification->new_mobile_target_parameters = json_encode(['orderId' => $this->id]);
-		$notification->created_by                   = $this->created_by;
+		$notification->message                   = $notification->title;
+		$notification->newMobileTargetParameters = json_encode(['orderId' => $this->id]);
+		$notification->createdBy                 = $this->createdBy;
 		$notification->push($recipients);
 	}
 }

@@ -10,22 +10,22 @@ use Phalcon\Filter\Validation\Validator\Uniqueness;
 #[Source('villages')]
 class Village extends ModelBase {
 	public $id;
-	public $subdistrict_id;
+	public $subdistrictId;
 	public $name;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
 	#[\Override]
 	function initialize() {
 		parent::initialize();
-		$this->belongsTo('subdistrict_id', Subdistrict::class, 'id', [
+		$this->belongsTo('subdistrictId', Subdistrict::class, 'id', [
 			'alias'    => 'subdistrict',
 			'reusable' => true,
 		]);
-		$this->hasMany('id', User::class, 'village_id', ['alias' => 'users']);
-		$this->hasManyToMany('id', CoverageArea::class, 'village_id', 'user_id', User::class, 'id', ['alias' => 'merchants']);
+		$this->hasMany('id', User::class, 'villageId', ['alias' => 'users']);
+		$this->hasManyToMany('id', CoverageArea::class, 'villageId', 'userId', User::class, 'id', ['alias' => 'merchants']);
 	}
 
 	function setName($name) {
@@ -37,7 +37,7 @@ class Village extends ModelBase {
 		$validator->add('name', new PresenceOf([
 			'message' => 'nama harus diisi',
 		]));
-		$validator->add(['subdistrict_id', 'name'], new Uniqueness([
+		$validator->add(['subdistrictId', 'name'], new Uniqueness([
 			'convert' => function(array $values) : array {
 				$values['name'] = strtolower($values['name']);
 				return $values;

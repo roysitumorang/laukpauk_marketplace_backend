@@ -28,7 +28,7 @@
 		<tr>
 			<td>
 				Nomor HP (*) :<br>
-				<input type="text" name="mobile_phone" value="{{ user.mobile_phone }}" size="15" placeholder="Nomor HP">
+				<input type="text" name="mobile_phone" value="{{ user.mobilePhone }}" size="15" placeholder="Nomor HP">
 			</td>
 		</tr>
 		<tr>
@@ -42,7 +42,7 @@
 		<tr>
 			<td>
 				Tanggal Lahir :<br>
-				<input type="text" name="date_of_birth" value="{{ user.date_of_birth }}" data-plugin-datepicker data-date-format="yyyy-mm-dd" size="10" placeholder="Tanggal lahir">
+				<input type="text" name="date_of_birth" value="{{ user.dateOfBirth }}" data-plugin-datepicker data-date-format="yyyy-mm-dd" size="10" placeholder="Tanggal lahir">
 			</td>
 		</tr>
 		<tr>
@@ -56,7 +56,7 @@
 				Propinsi (*) :<br>
 				<select name="province_id" id="province_id">
 				{% for id, name in provinces %}
-					<option value="{{ id }}"{% if user.village.subdistrict.city.province_id == id %} selected{% endif %}>{{ name }}</option>
+					<option value="{{ id }}"{% if user.village.subdistrict.city.provinceId == id %} selected{% endif %}>{{ name }}</option>
 				{% endfor %}
 				</select>
 			</td>
@@ -65,8 +65,8 @@
 			<td>
 				Kabupaten / Kota (*) :<br>
 				<select name="city_id" id="city_id">
-				{% for id, name in current_cities %}
-					<option value="{{ id }}"{% if user.village.subdistrict.city_id == id %} selected{% endif %}>{{ name }}</option>
+				{% for id, name in currentCities %}
+					<option value="{{ id }}"{% if user.village.subdistrict.cityId == id %} selected{% endif %}>{{ name }}</option>
 				{% endfor %}
 				</select>
 			</td>
@@ -75,8 +75,8 @@
 			<td>
 				Kecamatan (*) :<br>
 				<select name="subdistrict_id" id="subdistrict_id">
-				{% for id, name in current_subdistricts %}
-					<option value="{{ id }}"{% if user.village.subdistrict_id == id %} selected{% endif %}>{{ name }}</option>
+				{% for id, name in currentSubdistricts %}
+					<option value="{{ id }}"{% if user.village.subdistrictId == id %} selected{% endif %}>{{ name }}</option>
 				{% endfor %}
 				</select>
 			</td>
@@ -85,8 +85,8 @@
 			<td>
 				Kelurahan (*) :<br>
 				<select name="village_id" id="village_id">
-				{% for id, name in current_villages %}
-					<option value="{{ id }}"{% if user.village_id == id %} selected{% endif %}>{{ name }}</option>
+				{% for id, name in currentVillages %}
+					<option value="{{ id }}"{% if user.villageId == id %} selected{% endif %}>{{ name }}</option>
 				{% endfor %}
 				</select>
 			</td>
@@ -95,13 +95,13 @@
 		<tr>
 			<td>
 				Registration Date:<br>
-				{{ user.created_at }}
+				{{ user.createdAt }}
 			</td>
 		</tr>
 		<tr>
 			<td>
 				Kode Aktivasi:<br>
-				{{ user.activation_token }}
+				{{ user.activationToken }}
 			</td>
 		</tr>
 		{% endif %}
@@ -115,11 +115,11 @@
 				{% endif %}
 			</td>
 		</tr>
-		{% if user.activated_at %}
+		{% if user.activatedAt %}
 		<tr>
 			<td>
 				Tanggal Aktif:<br>
-				{{ user.activated_at }}
+				{{ user.activatedAt }}
 			</td>
 		</tr>
 		{% endif %}
@@ -127,7 +127,7 @@
 		<tr>
 			<td>
 				Registration IP:<br>
-				{{ user.registration_ip }}
+				{{ user.registrationIp }}
 			</td>
 		</tr>
 		{% endif %}

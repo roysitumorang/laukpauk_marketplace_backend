@@ -6,19 +6,19 @@ use Application\Models\{City, CoverageArea, Province, Subdistrict, User, Village
 use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class CoverageAreasController extends ControllerBase {
-	private $_user, $_page, $_index_route;
+	private $_user, $_page, $_indexRoute;
 
 	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
-		if (!$this->_user = User::findFirst(['id = ?0 AND role_id = 3', 'bind' => [$this->dispatcher->getParam('user_id', 'int')]])) {
+		if (!$this->_user = User::findFirst(['id = ?0 AND roleId = 3', 'bind' => [$this->dispatcher->getParam('user_id', 'int')]])) {
 			$this->flashSession->error('Merchant tidak ditemukan');
 			$this->response->redirect('/admin/users');
 			$this->response->send();
 			return false;
 		}
-		$this->_page        = $this->dispatcher->getParam('page', 'int', 1);
-		$this->_index_route = "/admin/users/{$this->_user->id}/coverage_areas" . ($this->_page > 1 ? '/index/page:' . $this->_page : '');
+		$this->_page       = $this->dispatcher->getParam('page', 'int', 1);
+		$this->_indexRoute = "/admin/users/{$this->_user->id}/coverage_areas" . ($this->_page > 1 ? '/index/page:' . $this->_page : '');
 
 	}
 
@@ -27,49 +27,49 @@ class CoverageAreasController extends ControllerBase {
 	}
 
 	function createAction() {
-		$coverage_area = new CoverageArea;
+		$coverageArea = new CoverageArea;
 		if ($this->request->isPost()) {
-			$coverage_area->user_id    = $this->_user->id;
-			$coverage_area->village_id = Village::findFirstById($this->request->getPost('village_id', 'int'))->id;
-			$coverage_area->setShippingCost($this->request->getPost('shipping_cost', 'int', 0));
-			if ($coverage_area->validation() && $coverage_area->create()) {
-				$coverage_area = new CoverageArea;
+			$coverageArea->userId    = $this->_user->id;
+			$coverageArea->villageId = Village::findFirstById($this->request->getPost('village_id', 'int'))->id;
+			$coverageArea->setShippingCost($this->request->getPost('shipping_cost', 'int', 0));
+			if ($coverageArea->validation() && $coverageArea->create()) {
+				$coverageArea = new CoverageArea;
 				$this->flashSession->success('Penambahan area operasional berhasil!');
 			} else {
-				foreach ($coverage_area->getMessages() as $error) {
+				foreach ($coverageArea->getMessages() as $error) {
 					$this->flashSession->error($error);
 				}
 			}
 		}
-		$this->_render($coverage_area);
+		$this->_render($coverageArea);
 	}
 
 	function updateAction() {
-		if ($this->request->isPost() && ($shipping_costs = $this->request->getPost('shipping_cost'))) {
-			$coverage_areas = CoverageArea::find(['user_id = ?0 AND id IN({ids:array})', 'bind' => [$this->_user->id, 'ids' => array_keys($shipping_costs)]]);
-			foreach ($coverage_areas as $coverage_area) {
-				$coverage_area->setShippingCost($shipping_costs[$coverage_area->id]);
-				$coverage_area->update();
+		if ($this->request->isPost() && ($shippingCosts = $this->request->getPost('shipping_cost'))) {
+			$coverageAreas = CoverageArea::find(['userId = ?0 AND id IN({ids:array})', 'bind' => [$this->_user->id, 'ids' => array_keys($shippingCosts)]]);
+			foreach ($coverageAreas as $coverageArea) {
+				$coverageArea->setShippingCost($shippingCosts[$coverageArea->id]);
+				$coverageArea->update();
 			}
 			$this->flashSession->success('Update area operasional berhasil!');
-			return $this->response->redirect($this->_index_route);
+			return $this->response->redirect($this->_indexRoute);
 		}
 		$this->_render(new CoverageArea);
 	}
 
 	function deleteAction($id) {
-		if (!$coverage_area = CoverageArea::findFirst(['user_id = ?0 AND village_id = ?1', 'bind' => [$this->_user->id, $id]])) {
+		if (!$coverageArea = CoverageArea::findFirst(['userId = ?0 AND villageId = ?1', 'bind' => [$this->_user->id, $id]])) {
 			$this->flashSession->error('Area operasional tidak ditemukan');
 		} else {
-			$coverage_area->delete();
+			$coverageArea->delete();
 			$this->flashSession->success('Area operasional berhasil dihapus');
 		}
-		return $this->response->redirect($this->_index_route);
+		return $this->response->redirect($this->_indexRoute);
 	}
 
-	function citiesAction($province_id) {
+	function citiesAction($provinceId) {
 		$cities = [];
-		$result = City::find(['province_id = ?0 AND EXISTS(SELECT 1 FROM [Application\Models\Subdistrict] JOIN [Application\Models\Village] ON [Application\Models\Subdistrict].id = [Application\Models\Village].subdistrict_id WHERE [Application\Models\Subdistrict].city_id = [Application\Models\City].id AND NOT EXISTS(SELECT 1 FROM [Application\Models\CoverageArea] WHERE [Application\Models\CoverageArea].village_id = [Application\Models\Village].id AND [Application\Models\CoverageArea].user_id = ?1))', 'bind' => [$province_id, $this->_user->id], 'columns' => 'id, type, name', 'order' => 'type, name']);
+		$result = City::find(['provinceId = ?0 AND EXISTS(SELECT 1 FROM [Application\Models\Subdistrict] JOIN [Application\Models\Village] ON [Application\Models\Subdistrict].id = [Application\Models\Village].subdistrictId WHERE [Application\Models\Subdistrict].cityId = [Application\Models\City].id AND NOT EXISTS(SELECT 1 FROM [Application\Models\CoverageArea] WHERE [Application\Models\CoverageArea].villageId = [Application\Models\Village].id AND [Application\Models\CoverageArea].userId = ?1))', 'bind' => [$provinceId, $this->_user->id], 'columns' => 'id, type, name', 'order' => 'type, name']);
 		foreach ($result as $city) {
 			$cities[] = [
 				'id'   => $city->id,
@@ -80,9 +80,9 @@ class CoverageAreasController extends ControllerBase {
 		return $this->response;
 	}
 
-	function subdistrictsAction($city_id) {
+	function subdistrictsAction($cityId) {
 		$subdistricts = [];
-		$result       = Subdistrict::find(['city_id = ?0 AND EXISTS(SELECT 1 FROM [Application\Models\Village] WHERE [Application\Models\Village].subdistrict_id = [Application\Models\Subdistrict].id AND NOT EXISTS(SELECT 1 FROM [Application\Models\CoverageArea] WHERE [Application\Models\CoverageArea].village_id = [Application\Models\Village].id AND [Application\Models\CoverageArea].user_id = ?1))', 'bind' => [$city_id, $this->_user->id], 'columns' => 'id, name', 'order' => 'name']);
+		$result       = Subdistrict::find(['cityId = ?0 AND EXISTS(SELECT 1 FROM [Application\Models\Village] WHERE [Application\Models\Village].subdistrictId = [Application\Models\Subdistrict].id AND NOT EXISTS(SELECT 1 FROM [Application\Models\CoverageArea] WHERE [Application\Models\CoverageArea].villageId = [Application\Models\Village].id AND [Application\Models\CoverageArea].userId = ?1))', 'bind' => [$cityId, $this->_user->id], 'columns' => 'id, name', 'order' => 'name']);
 		foreach ($result as $subdistrict) {
 			$subdistricts[] = $subdistrict;
 		}
@@ -90,9 +90,9 @@ class CoverageAreasController extends ControllerBase {
 		return $this->response;
 	}
 
-	function villagesAction($subdistrict_id) {
+	function villagesAction($subdistrictId) {
 		$villages = [];
-		$result   = Village::find(['subdistrict_id = ?0 AND NOT EXISTS(SELECT 1 FROM [Application\Models\CoverageArea] WHERE [Application\Models\CoverageArea].village_id = [Application\Models\Village].id AND [Application\Models\CoverageArea].user_id = ?1)', 'bind' => [$subdistrict_id, $this->_user->id], 'columns' => 'id, name', 'order' => 'name']);
+		$result   = Village::find(['subdistrictId = ?0 AND NOT EXISTS(SELECT 1 FROM [Application\Models\CoverageArea] WHERE [Application\Models\CoverageArea].villageId = [Application\Models\Village].id AND [Application\Models\CoverageArea].userId = ?1)', 'bind' => [$subdistrictId, $this->_user->id], 'columns' => 'id, name', 'order' => 'name']);
 		foreach ($result as $village) {
 			$villages[] = $village;
 		}
@@ -100,37 +100,37 @@ class CoverageAreasController extends ControllerBase {
 		return $this->response;
 	}
 
-	private function _render(CoverageArea $coverage_area) {
-		$coverage_areas = [];
-		$province_id    = $this->request->getPost('province_id', 'int');
-		$city_id        = $this->request->getPost('city_id', 'int');
-		$subdistrict_id = $this->request->getPost('subdistrict_id', 'int');
-		$provinces      = Province::find(['EXISTS(SELECT 1 FROM [Application\Models\City] JOIN [Application\Models\Subdistrict] ON [Application\Models\City].id = [Application\Models\Subdistrict].city_id JOIN [Application\Models\Village] ON [Application\Models\Subdistrict].id = [Application\Models\Village].subdistrict_id WHERE [Application\Models\City].province_id = [Application\Models\Province].id AND NOT EXISTS(SELECT 1 FROM [Application\Models\CoverageArea] WHERE [Application\Models\CoverageArea].village_id = [Application\Models\Village].id AND [Application\Models\CoverageArea].user_id = ?0))', 'bind' => [$this->_user->id], 'columns' => 'id, name', 'order' => 'name']);
-		$cities         = [];
-		$subdistricts   = [];
-		$villages       = [];
-		$limit          = $this->config->per_page;
-		$offset         = ($this->_page - 1) * $limit;
-		$builder        = $this->modelsManager->createBuilder()
+	private function _render(CoverageArea $coverageArea) {
+		$coverageAreas = [];
+		$provinceId    = $this->request->getPost('province_id', 'int');
+		$cityId        = $this->request->getPost('city_id', 'int');
+		$subdistrictId = $this->request->getPost('subdistrict_id', 'int');
+		$provinces     = Province::find(['EXISTS(SELECT 1 FROM [Application\Models\City] JOIN [Application\Models\Subdistrict] ON [Application\Models\City].id = [Application\Models\Subdistrict].cityId JOIN [Application\Models\Village] ON [Application\Models\Subdistrict].id = [Application\Models\Village].subdistrictId WHERE [Application\Models\City].provinceId = [Application\Models\Province].id AND NOT EXISTS(SELECT 1 FROM [Application\Models\CoverageArea] WHERE [Application\Models\CoverageArea].villageId = [Application\Models\Village].id AND [Application\Models\CoverageArea].userId = ?0))', 'bind' => [$this->_user->id], 'columns' => 'id, name', 'order' => 'name']);
+		$cities        = [];
+		$subdistricts  = [];
+		$villages      = [];
+		$limit         = $this->config->perPage;
+		$offset        = ($this->_page - 1) * $limit;
+		$builder       = $this->modelsManager->createBuilder()
 			->columns([
 				'e.id',
-				'province_id'      => 'a.id',
-				'province_name'    => 'a.name',
-				'city_id'          => 'b.id',
-				'city_name'        => "CONCAT_WS(' ', b.type, b.name)",
-				'subdistrict_id'   => 'c.id',
-				'subdistrict_name' => 'c.name',
-				'village_id'       => 'd.id',
-				'village_name'     => 'd.name',
-				'e.shipping_cost',
+				'provinceId'      => 'a.id',
+				'provinceName'    => 'a.name',
+				'cityId'          => 'b.id',
+				'cityName'        => "CONCAT_WS(' ', b.type, b.name)",
+				'subdistrictId'   => 'c.id',
+				'subdistrictName' => 'c.name',
+				'villageId'       => 'd.id',
+				'villageName'     => 'd.name',
+				'e.shippingCost',
 			])
 			->from(['a' => Province::class])
-			->join(City::class, 'a.id = b.province_id', 'b')
-			->join(Subdistrict::class, 'b.id = c.city_id', 'c')
-			->join(Village::class, 'c.id = d.subdistrict_id', 'd')
-			->join(CoverageArea::class, 'd.id = e.village_id', 'e')
-			->where('e.user_id = ' . $this->_user->id)
-			->orderBy('province_name, city_name, subdistrict_name, village_name');
+			->join(City::class, 'a.id = b.provinceId', 'b')
+			->join(Subdistrict::class, 'b.id = c.cityId', 'c')
+			->join(Village::class, 'c.id = d.subdistrictId', 'd')
+			->join(CoverageArea::class, 'd.id = e.villageId', 'e')
+			->where('e.userId = ' . $this->_user->id)
+			->orderBy('provinceName, cityName, subdistrictName, villageName');
 		$pagination = new QueryBuilder([
 			'builder' => $builder,
 			'limit'   => $limit,
@@ -138,40 +138,40 @@ class CoverageAreasController extends ControllerBase {
 		])->paginate();
 		foreach ($pagination->items as $item) {
 			$item->writeAttribute('rank', ++$offset);
-			$coverage_areas[] = $item;
+			$coverageAreas[] = $item;
 		}
-		if ($province_id) {
-			$result = City::find(['province_id = ?0 AND EXISTS(SELECT 1 FROM [Application\Models\Subdistrict] JOIN [Application\Models\Village] ON [Application\Models\Subdistrict].id = [Application\Models\Village].subdistrict_id WHERE [Application\Models\Subdistrict].city_id = [Application\Models\City].id AND NOT EXISTS(SELECT 1 FROM [Application\Models\CoverageArea] WHERE [Application\Models\CoverageArea].village_id = [Application\Models\Village].id AND [Application\Models\CoverageArea].user_id = ?1))', 'bind' => [$province_id, $this->_user->id], 'columns' => 'id, type, name', 'order' => 'type, name']);
+		if ($provinceId) {
+			$result = City::find(['provinceId = ?0 AND EXISTS(SELECT 1 FROM [Application\Models\Subdistrict] JOIN [Application\Models\Village] ON [Application\Models\Subdistrict].id = [Application\Models\Village].subdistrictId WHERE [Application\Models\Subdistrict].cityId = [Application\Models\City].id AND NOT EXISTS(SELECT 1 FROM [Application\Models\CoverageArea] WHERE [Application\Models\CoverageArea].villageId = [Application\Models\Village].id AND [Application\Models\CoverageArea].userId = ?1))', 'bind' => [$provinceId, $this->_user->id], 'columns' => 'id, type, name', 'order' => 'type, name']);
 			foreach ($result as $city) {
 				$cities[$city->id] = $city->type . ' ' . $city->name;
 			}
 		}
-		if ($city_id) {
-			$result = Subdistrict::find(['city_id = ?0 AND EXISTS(SELECT 1 FROM [Application\Models\Village] WHERE [Application\Models\Village].subdistrict_id = [Application\Models\Subdistrict].id AND NOT EXISTS(SELECT 1 FROM [Application\Models\CoverageArea] WHERE [Application\Models\CoverageArea].village_id = [Application\Models\Village].id AND [Application\Models\CoverageArea].user_id = ?1))', 'bind' => [$city_id, $this->_user->id], 'columns' => 'id, name', 'order' => 'name']);
+		if ($cityId) {
+			$result = Subdistrict::find(['cityId = ?0 AND EXISTS(SELECT 1 FROM [Application\Models\Village] WHERE [Application\Models\Village].subdistrictId = [Application\Models\Subdistrict].id AND NOT EXISTS(SELECT 1 FROM [Application\Models\CoverageArea] WHERE [Application\Models\CoverageArea].villageId = [Application\Models\Village].id AND [Application\Models\CoverageArea].userId = ?1))', 'bind' => [$cityId, $this->_user->id], 'columns' => 'id, name', 'order' => 'name']);
 			foreach ($result as $subdistrict) {
 				$subdistricts[$subdistrict->id] = $subdistrict->name;
 			}
 		}
-		if ($subdistrict_id) {
-			$result = Village::find(['subdistrict_id = ?0 AND NOT EXISTS(SELECT 1 FROM [Application\Models\CoverageArea] WHERE [Application\Models\CoverageArea].village_id = [Application\Models\Village].id AND [Application\Models\CoverageArea].user_id = ?1)', 'bind' => [$subdistrict_id, $this->_user->id], 'columns' => 'id, name', 'order' => 'name']);
+		if ($subdistrictId) {
+			$result = Village::find(['subdistrictId = ?0 AND NOT EXISTS(SELECT 1 FROM [Application\Models\CoverageArea] WHERE [Application\Models\CoverageArea].villageId = [Application\Models\Village].id AND [Application\Models\CoverageArea].userId = ?1)', 'bind' => [$subdistrictId, $this->_user->id], 'columns' => 'id, name', 'order' => 'name']);
 			foreach ($result as $village) {
 				$villages[$village->id] = $village->name;
 			}
 		}
 		$this->view->setVars([
-			'menu'           => $this->_menu('Members'),
-			'pages'          => $this->_setPaginationRange($pagination),
-			'pagination'     => $pagination,
-			'user'           => $this->_user,
-			'coverage_areas' => $coverage_areas,
-			'provinces'      => $provinces,
-			'cities'         => $cities,
-			'subdistricts'   => $subdistricts,
-			'villages'       => $villages,
-			'coverage_area'  => $coverage_area,
-			'province_id'    => $province_id,
-			'city_id'        => $city_id,
-			'subdistrict_id' => $subdistrict_id,
+			'menu'          => $this->_menu('Members'),
+			'pages'         => $this->_setPaginationRange($pagination),
+			'pagination'    => $pagination,
+			'user'          => $this->_user,
+			'coverageAreas' => $coverageAreas,
+			'provinces'     => $provinces,
+			'cities'        => $cities,
+			'subdistricts'  => $subdistricts,
+			'villages'      => $villages,
+			'coverageArea'  => $coverageArea,
+			'provinceId'    => $provinceId,
+			'cityId'        => $cityId,
+			'subdistrictId' => $subdistrictId,
 		]);
 	}
 }

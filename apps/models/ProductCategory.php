@@ -17,42 +17,42 @@ class ProductCategory extends ModelBase {
 	public $id;
 	public $name;
 	public $permalink;
-	public $new_permalink;
+	public $newPermalink;
 	public $picture;
-	public $new_picture;
+	public $newPicture;
 	public $thumbnails;
 	public $published;
 	public $description;
-	public $meta_title;
-	public $meta_keyword;
-	public $meta_desc;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $metaTitle;
+	public $metaKeyword;
+	public $metaDesc;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
 	function onConstruct() {
-		$this->_upload_config = $this->getDI()->getConfig()->upload;
+		$this->_uploadConfig = $this->getDI()->getConfig()->upload;
 	}
 
 	#[\Override]
 	function initialize() {
 		parent::initialize();
 		$this->keepSnapshots(true);
-		$this->hasMany('id', Product::class, 'product_category_id', ['alias' => 'products']);
+		$this->hasMany('id', Product::class, 'productCategoryId', ['alias' => 'products']);
 	}
 
 	function setName(string $name) {
 		$this->name = $this->sanitize($name, ['string', 'trim']);
 	}
 
-	function setNewPermalink(string $new_permalink) {
-		$this->new_permalink = $new_permalink;
+	function setNewPermalink(string $newPermalink) {
+		$this->newPermalink = $newPermalink;
 	}
 
-	function setNewPicture(array $new_picture) {
-		if ($new_picture['tmp_name'] && $new_picture['size'] && !$new_picture['error']) {
-			$this->new_picture = $new_picture;
+	function setNewPicture(array $newPicture) {
+		if ($newPicture['tmp_name'] && $newPicture['size'] && !$newPicture['error']) {
+			$this->newPicture = $newPicture;
 		}
 	}
 
@@ -68,16 +68,16 @@ class ProductCategory extends ModelBase {
 		$this->description = $this->sanitize($description, 'string');
 	}
 
-	function setMetaTitle(string $meta_title) {
-		$this->meta_title = $this->sanitize($meta_title ?: $this->name, ['string', 'trim']);
+	function setMetaTitle(string $metaTitle) {
+		$this->metaTitle = $this->sanitize($metaTitle ?: $this->name, ['string', 'trim']);
 	}
 
-	function setMetaKeyword(string $meta_keyword) {
-		$this->meta_keyword = $this->sanitize($meta_keyword ?: $this->name, ['string', 'trim']);
+	function setMetaKeyword(string $metaKeyword) {
+		$this->metaKeyword = $this->sanitize($metaKeyword ?: $this->name, ['string', 'trim']);
 	}
 
-	function setMetaDesc(string $meta_desc) {
-		$this->meta_desc = substr(str_replace(["\r", "\n"], ['', ' '], $this->sanitize($meta_desc, ['string', 'trim'])), 0, 160);
+	function setMetaDesc(string $metaDesc) {
+		$this->metaDesc = substr(str_replace(["\r", "\n"], ['', ' '], $this->sanitize($metaDesc, ['string', 'trim'])), 0, 160);
 	}
 
 	function thumbnail(int $width) {
@@ -96,17 +96,17 @@ class ProductCategory extends ModelBase {
 			},
 			'message' => 'nama sudah ada',
 		]));
-		if (!$this->id || $this->new_permalink) {
-			$validator->add('new_permalink', new Uniqueness([
+		if (!$this->id || $this->newPermalink) {
+			$validator->add('newPermalink', new Uniqueness([
 				'attribute' => 'permalink',
 				'message'   => 'permalink sudah ada',
 			]));
 		}
-		if ($this->new_picture) {
-			$max_size = $this->_upload_config->max_size;
-			$validator->add('new_picture', new File([
-				'maxSize'      => $max_size,
-				'messageSize'  => 'ukuran file maksimal ' . $max_size,
+		if ($this->newPicture) {
+			$maxSize = $this->_uploadConfig->maxSize;
+			$validator->add('newPicture', new File([
+				'maxSize'      => $maxSize,
+				'messageSize'  => 'ukuran file maksimal ' . $maxSize,
 				'allowedTypes' => ['image/jpeg', 'image/png'],
 				'messageType'  => 'format gambar harus JPG atau PNG',
 			]));
@@ -115,11 +115,11 @@ class ProductCategory extends ModelBase {
 	}
 
 	function beforeValidation() {
-		$this->permalink = preg_replace(['/[^\w]/', '/_/', '/[-]+/'], '-', $this->new_permalink ? $this->sanitize($this->new_permalink, ['striptags', 'trim', 'lower']) : strtolower($this->name));
+		$this->permalink = preg_replace(['/[^\w]/', '/_/', '/[-]+/'], '-', $this->newPermalink ? $this->sanitize($this->newPermalink, ['striptags', 'trim', 'lower']) : strtolower($this->name));
 	}
 
 	function beforeSave() {
-		if ($this->new_picture) {
+		if ($this->newPicture) {
 			if (!$this->picture) {
 				$random = new Random;
 				do {
@@ -129,20 +129,20 @@ class ProductCategory extends ModelBase {
 					}
 				} while (1);
 			}
-			$image = new Imagick($this->new_picture['tmp_name']);
+			$image = new Imagick($this->newPicture['tmp_name']);
 			$image->setInterlaceScheme(Imagick::INTERLACE_PLANE);
 			$this->thumbnails = (array) $this->thumbnails;
 			foreach (static::THUMBNAIL_WIDTHS as $width) {
 				$file = strtr($this->picture, ['.jpg' => $width . '.jpg']);
-				$path = $this->_upload_config->path . $file;
+				$path = $this->_uploadConfig->path . $file;
 				in_array($file, $this->thumbnails) || $this->thumbnails[] = $file;
 				$thumbnail = clone $image;
 				$thumbnail->thumbnailImage($width, 0);
 				$thumbnail->setInterlaceScheme(Imagick::INTERLACE_PLANE);
 				$thumbnail->writeImage($path);
 			}
-			$image->writeImage($this->_upload_config->path . $this->picture);
-			unlink($this->new_picture['tmp_name']);
+			$image->writeImage($this->_uploadConfig->path . $this->picture);
+			unlink($this->newPicture['tmp_name']);
 		}
 		$this->thumbnails = is_array($this->thumbnails) ? (implode(',', array_filter($this->thumbnails)) ?: null) : null;
 	}
@@ -154,7 +154,7 @@ class ProductCategory extends ModelBase {
 		$this->thumbnails   = (array) $this->thumbnails;
 		$this->thumbnails[] = $this->picture;
 		foreach ($this->thumbnails as $thumbnail) {
-			unlink($this->_upload_config->path . $thumbnail);
+			unlink($this->_uploadConfig->path . $thumbnail);
 		}
 	}
 
@@ -169,7 +169,7 @@ class ProductCategory extends ModelBase {
 		$this->thumbnails   = (array) $this->thumbnails;
 		$this->thumbnails[] = $this->picture;
 		foreach ($this->thumbnails as $thumbnail) {
-			unlink($this->_upload_config->path . $thumbnail);
+			unlink($this->_uploadConfig->path . $thumbnail);
 		}
 		$this->picture = null;
 		$this->thumbnails = null;

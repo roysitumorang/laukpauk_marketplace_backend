@@ -73,9 +73,9 @@ final class Database implements SessionHandlerInterface, SessionIdInterface, Ses
 
 	#[Override]
 	function write(string $id, string $data): bool {
-		$user_id    = $_SESSION['user_id'] ?? null;
-		$ip_address = $this->server('REMOTE_ADDR');
-		$user_agent = $this->server('HTTP_USER_AGENT');
+		$userId    = $_SESSION['user_id'] ?? null;
+		$ipAddress = $this->server('REMOTE_ADDR');
+		$userAgent = $this->server('HTTP_USER_AGENT');
 		if ($this->exists($id)) {
 			return $this->connection->execute(
 				sprintf(
@@ -88,7 +88,7 @@ final class Database implements SessionHandlerInterface, SessionIdInterface, Ses
 					$this->column('last_activity'),
 					$this->column('id'),
 				),
-				[$user_id, $ip_address, $user_agent, $data, time(), $id],
+				[$userId, $ipAddress, $userAgent, $data, time(), $id],
 			);
 		}
 		return $this->connection->execute(
@@ -97,7 +97,7 @@ final class Database implements SessionHandlerInterface, SessionIdInterface, Ses
 				$this->table(),
 				...array_map($this->column(...), self::COLUMNS),
 			),
-			[$id, $user_id, $ip_address, $user_agent, $data, time()],
+			[$id, $userId, $ipAddress, $userAgent, $data, time()],
 		);
 	}
 
@@ -110,9 +110,9 @@ final class Database implements SessionHandlerInterface, SessionIdInterface, Ses
 	}
 
 	#[Override]
-	function gc(int $max_lifetime): int|false {
+	function gc(int $maxLifetime): int|false {
 		$result = $this->connection->execute(
-			sprintf('DELETE FROM %s WHERE %s + %d < ?', $this->table(), $this->column('last_activity'), $max_lifetime),
+			sprintf('DELETE FROM %s WHERE %s + %d < ?', $this->table(), $this->column('last_activity'), $maxLifetime),
 			[time()],
 			[Column::BIND_PARAM_INT],
 		);

@@ -6,17 +6,17 @@ use Phalcon\Annotations\Models\MetaData\Source;
 #[Source('message_recipients')]
 class MessageRecipient extends ModelBase {
 	public $id;
-	public $message_id;
-	public $user_id;
-	public $read_at;
+	public $messageId;
+	public $userId;
+	public $readAt;
 
 	#[\Override]
 	function initialize() {
 		parent::initialize();
-		$this->belongsTo('message_id', Message::class, 'id', [
+		$this->belongsTo('messageId', Message::class, 'id', [
 			'foreignKey' => ['allowNulls' => false],
 		]);
-		$this->belongsTo('user_id', User::class, 'id', [
+		$this->belongsTo('userId', User::class, 'id', [
 			'foreignKey' => ['allowNulls' => false],
 		]);
 	}

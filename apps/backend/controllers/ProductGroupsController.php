@@ -14,20 +14,20 @@ class ProductGroupsController extends ControllerBase {
 	}
 
 	function indexAction() {
-		$limit        = $this->config->per_page;
-		$current_page = $this->dispatcher->getParam('page', 'int') ?: 1;
-		$offset       = ($current_page - 1) * $limit;
-		$keyword      = $this->dispatcher->getParam('keyword');
-		$builder      = $this->modelsManager->createBuilder()
+		$limit       = $this->config->perPage;
+		$currentPage = $this->dispatcher->getParam('page', 'int') ?: 1;
+		$offset      = ($currentPage - 1) * $limit;
+		$keyword     = $this->dispatcher->getParam('keyword');
+		$builder     = $this->modelsManager->createBuilder()
 			->columns([
 				'a.id',
 				'a.name',
 				'a.url',
 				'a.published',
-				'total_products' => 'COUNT(b.product_id)',
+				'totalProducts' => 'COUNT(b.productId)',
 			])
 			->from(['a' => ProductGroup::class])
-			->leftJoin(ProductGroupMember::class, 'a.id = b.product_group_id', 'b')
+			->leftJoin(ProductGroupMember::class, 'a.id = b.productGroupId', 'b')
 			->groupBy('a.id')
 			->orderBy('a.name ASC');
 		if ($keyword) {
@@ -36,45 +36,45 @@ class ProductGroupsController extends ControllerBase {
 		$paginator = new QueryBuilder([
 			'builder' => $builder,
 			'limit'   => $limit,
-			'page'    => $current_page,
+			'page'    => $currentPage,
 		]);
-		$page           = $paginator->paginate();
-		$pages          = $this->_setPaginationRange($page);
-		$product_groups = new Set;
+		$page          = $paginator->paginate();
+		$pages         = $this->_setPaginationRange($page);
+		$productGroups = new Set;
 		foreach ($page->items as $item) {
 			$item->writeAttribute('rank', ++$offset);
-			$product_groups->add($item);
+			$productGroups->add($item);
 		}
 		$this->view->setVars([
-			'keyword'        => $keyword,
-			'product_groups' => $product_groups,
-			'page'           => $page,
-			'pages'          => $pages,
-			'next'           => $this->request->get('_url'),
+			'keyword'       => $keyword,
+			'productGroups' => $productGroups,
+			'page'          => $page,
+			'pages'         => $pages,
+			'next'          => $this->request->get('_url'),
 		]);
 	}
 
 	function createAction() {
-		$product_group = new ProductGroup;
+		$productGroup = new ProductGroup;
 		if ($this->request->isPost()) {
-			$product_group->assign($this->request->getPost(), ['name', 'url', 'published']);
-			if ($product_group->validation() && $product_group->create()) {
+			$productGroup->assignColumns($this->request->getPost(), ['name', 'url', 'published']);
+			if ($productGroup->validation() && $productGroup->create()) {
 				$this->flashSession->success('Penambahan group produk berhasil.');
 				return $this->response->redirect('/admin/product_groups');
 			}
 			$this->flashSession->error('Penambahan group produk tidak berhasil, silahkan cek form dan coba lagi.');
-			foreach ($product_group->getMessages() as $error) {
+			foreach ($productGroup->getMessages() as $error) {
 				$this->flashSession->error($error);
 			}
 		}
 		$this->view->setVars([
-			'product_group' => $product_group,
-			'next'          => $this->request->get('next'),
+			'productGroup' => $productGroup,
+			'next'         => $this->request->get('next'),
 		]);
 	}
 
 	function updateAction($id) {
-		if (!$product_group = ProductGroup::findFirst($id)) {
+		if (!$productGroup = ProductGroup::findFirst($id)) {
 			$this->flashSession->error('Grup produk tidak ditemukan.');
 			return $this->response->redirect('/admin/product_groups');
 		}
@@ -83,26 +83,26 @@ class ProductGroupsController extends ControllerBase {
 			$next = '/admin/product_groups';
 		}
 		if ($this->request->isPost()) {
-			$product_group->assign($this->request->getPost(), ['name', 'url', 'published']);
-			if ($product_group->validation() && $product_group->update()) {
+			$productGroup->assignColumns($this->request->getPost(), ['name', 'url', 'published']);
+			if ($productGroup->validation() && $productGroup->update()) {
 				$this->flashSession->success('Update group produk berhasil.');
 				return $this->response->redirect($next);
 			}
 			$this->flashSession->error('Update group produk tidak berhasil, silahkan cek form dan coba lagi.');
-			foreach ($product_group->getMessages() as $error) {
+			foreach ($productGroup->getMessages() as $error) {
 				$this->flashSession->error($error);
 			}
 		}
 		$this->view->setVars([
-			'product_group' => $product_group,
-			'next'          => $next,
+			'productGroup' => $productGroup,
+			'next'         => $next,
 		]);
 	}
 
 	function toggleStatusAction($id) {
 		if ($this->request->isPost()) {
-			if ($product_group = ProductGroup::findFirst($id)) {
-				$product_group->assign(['published' => $product_group->published ? 0 : 1])->update();
+			if ($productGroup = ProductGroup::findFirst($id)) {
+				$productGroup->assign(['published' => $productGroup->published ? 0 : 1])->update();
 			} else {
 				$this->flashSession->error('Grup produk tidak ditemukan!');
 			}
@@ -116,13 +116,13 @@ class ProductGroupsController extends ControllerBase {
 			$next = '/admin/product_groups';
 		}
 		try {
-			if (!$product_group = ProductGroup::findFirst($id)) {
+			if (!$productGroup = ProductGroup::findFirst($id)) {
 				throw new \Exception('Grup produk tidak ditemukan.');
 			}
-			if (ProductGroupMember::findFirstByProductGroupId($product_group->id)) {
+			if (ProductGroupMember::findFirstByProductGroupId($productGroup->id)) {
 				throw new \Exception('Grup produk tidak dapat dihapus.');
 			}
-			$product_group->delete();
+			$productGroup->delete();
 			$this->flashSession->success('Grup produk berhasil dihapus');
 		} catch (\Exception $e) {
 			$this->flashSession->error($e->getMessage());

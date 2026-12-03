@@ -40,7 +40,7 @@
 									</tr>
 								</table>
 							</form>
-							{% if user_products %}
+							{% if userProducts %}
 							<form method="POST" action="/admin/users/{{ user.id }}/products/update{% if page.current > 1 %}/page:{{ page.current }}{% endif %}">
 							{% endif %}
 								<table class="table table-striped">
@@ -54,23 +54,23 @@
 										</tr>
 									</thead>
 									<tbody>
-									{% for user_product in user_products %}
+									{% for userProduct in userProducts %}
 										<tr>
 											<td class="text-right">
-												{{ user_product.rank }}
-												<input type="hidden" name="id[]" value="{{ user_product.id }}">
+												{{ userProduct.rank }}
+												<input type="hidden" name="id[]" value="{{ userProduct.id }}">
 											</td>
-											<td>{{ user_product.category }}</td>
-											<td>{{ user_product.name }} ({{ user_product.stock_unit }})</td>
-											<td class="text-center"><input type="text" name="price[]" value="{{ user_product.price }}"></td>
-											<td class="text-center"><input type="text" name="stock[]" value="{{ user_product.stock }}"></td>
+											<td>{{ userProduct.category }}</td>
+											<td>{{ userProduct.name }} ({{ userProduct.stockUnit }})</td>
+											<td class="text-center"><input type="text" name="price[]" value="{{ userProduct.price }}"></td>
+											<td class="text-center"><input type="text" name="stock[]" value="{{ userProduct.stock }}"></td>
 										</tr>
 									{% elsefor %}
 										<tr>
 											<td colspan="5"><i>Belum ada produk</i></td>
 										</tr>
 									{% endfor %}
-									{% if user_products %}
+									{% if userProducts %}
 										<tr>
 											<td colspan="5" class="text-right">
 												<button type="submit" class="btn btn-info">SIMPAN</button>
@@ -79,7 +79,7 @@
 									{% endif %}
 									</tbody>
 								</table>
-							{% if user_products %}
+							{% if userProducts %}
 							</form>
 							{% endif %}
 							{% if page.last > 1 %}

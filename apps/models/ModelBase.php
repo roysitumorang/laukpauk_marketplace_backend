@@ -10,7 +10,9 @@ use Phalcon\Mvc\Model;
  */
 #[\AllowDynamicProperties]
 class ModelBase extends Model {
-	protected $_upload_config;
+	use CamelCaseColumns;
+
+	protected $_uploadConfig;
 
 	/**
 	 * Applies Phalcon 5 sanitizers to setter input. A missing value (null) is
@@ -21,33 +23,33 @@ class ModelBase extends Model {
 	}
 
 	function initialize() {
-		if (property_exists($this, 'updated_by') && property_exists($this, 'updated_at')) {
+		if (property_exists($this, 'updatedBy') && property_exists($this, 'updatedAt')) {
 			$this->skipAttributesOnCreate([
-				'updated_by',
-				'updated_at',
+				'updatedBy',
+				'updatedAt',
 			]);
 		}
-		if (property_exists($this, 'created_by') && property_exists($this, 'created_at')) {
+		if (property_exists($this, 'createdBy') && property_exists($this, 'createdAt')) {
 			$this->skipAttributesOnUpdate([
-				'created_by',
-				'created_at',
+				'createdBy',
+				'createdAt',
 			]);
 		}
 	}
 
 	function beforeValidationOnCreate() {
-		if (property_exists($this, 'created_by') && property_exists($this, 'created_at')) {
-			$session          = $this->getDI()->getSession();
-			$this->created_by = $this->created_by ?: ($session && $session->has('user_id') ? $session->get('user_id') : null);
-			$this->created_at = $this->getDI()->getCurrentDatetime()->format('Y-m-d H:i:s.u');
+		if (property_exists($this, 'createdBy') && property_exists($this, 'createdAt')) {
+			$session         = $this->getDI()->getSession();
+			$this->createdBy = $this->createdBy ?: ($session && $session->has('user_id') ? $session->get('user_id') : null);
+			$this->createdAt = $this->getDI()->getCurrentDatetime()->format('Y-m-d H:i:s.u');
 		}
 	}
 
 	function beforeValidationOnUpdate() {
-		if (property_exists($this, 'updated_by') && property_exists($this, 'updated_at')) {
-			$session          = $this->getDI()->getSession();
-			$this->updated_by = $this->updated_by ?: ($session && $session->has('user_id') ? $session->get('user_id') : null);
-			$this->updated_at = $this->getDI()->getCurrentDatetime()->format('Y-m-d H:i:s.u');
+		if (property_exists($this, 'updatedBy') && property_exists($this, 'updatedAt')) {
+			$session         = $this->getDI()->getSession();
+			$this->updatedBy = $this->updatedBy ?: ($session && $session->has('user_id') ? $session->get('user_id') : null);
+			$this->updatedAt = $this->getDI()->getCurrentDatetime()->format('Y-m-d H:i:s.u');
 		}
 	}
 }

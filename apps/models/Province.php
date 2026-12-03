@@ -11,15 +11,15 @@ use Phalcon\Filter\Validation\Validator\Uniqueness;
 class Province extends ModelBase {
 	public $id;
 	public $name;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
 	#[\Override]
 	function initialize() {
 		parent::initialize();
-		$this->hasMany('id', City::class, 'province_id', [
+		$this->hasMany('id', City::class, 'provinceId', [
 			'alias'      => 'cities',
 			'foreignKey' => [
 				'message' => 'propinsi tidak dapat dihapus karena memiliki kota / kabupaten',

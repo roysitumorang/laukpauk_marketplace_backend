@@ -19,8 +19,8 @@
 						</a>
 						{% if item['sub_items'] is not empty %}
 						<ul class="nav nav-children">
-							{% for sub_item in item['sub_items'] %}
-							<li><a href="/{{ sub_item['link'] }}">{{ sub_item['label'] }}</a></li>
+							{% for subItem in item['sub_items'] %}
+							<li><a href="/{{ subItem['link'] }}">{{ subItem['label'] }}</a></li>
 							{% endfor %}
 						</ul>
 						{% endif %}

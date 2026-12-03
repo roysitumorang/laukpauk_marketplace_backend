@@ -30,7 +30,7 @@
 							<td>
 								<b>Kategori :</b>
 								<br>
-								{{ tag.selectField('category_id', categories, category_id, [], null, '- semua kategori -') }}
+								{{ tag.selectField('category_id', categories, categoryId, [], null, '- semua kategori -') }}
 							</td>
 							<td>
 								<b>Status :</b>
@@ -50,8 +50,8 @@
 						</tr>
 					</table>
 				{{ tag.close('form') }}
-				{% if pagination.total_items %}
-				<span style="float:right"><strong>Total : {{ pagination.total_items }} produk</strong></span>
+				{% if pagination.totalItems %}
+				<span style="float:right"><strong>Total : {{ pagination.totalItems }} produk</strong></span>
 				{% endif %}
 				<table class="table table-striped">
 					<thead>
@@ -76,7 +76,7 @@
 							<td{{ background }}>
 								<font size="4">{{ product.name }}</font><br>
 								<strong>ID :</strong>&nbsp;#{{ product.id }}<br>
-								<strong>Satuan :</strong>&nbsp;{{ product.stock_unit }}<br>
+								<strong>Satuan :</strong>&nbsp;{{ product.stockUnit }}<br>
 								{% if product.lifetime %}
 								<strong>Masa Pakai :</strong>&nbsp;{{ product.lifetime }} hari<br>
 								{% endif %}
@@ -105,7 +105,7 @@
 							{% if i == pagination.current %}
 								<b>{{ i }}</b>
 							{% else %}
-								<a href="/admin/products/index{% if category_id %}/category_id:{{ category_id }}{% endif %}{% if ctype_digit(published) %}/published:{{ published }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}{% if i > 1 %}/page:{{ i }}{% endif %}">{{ i }}</a>
+								<a href="/admin/products/index{% if categoryId %}/category_id:{{ categoryId }}{% endif %}{% if ctype_digit(published) %}/published:{{ published }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}{% if i > 1 %}/page:{{ i }}{% endif %}">{{ i }}</a>
 							{% endif %}
 						{% endfor %}
 					</p>

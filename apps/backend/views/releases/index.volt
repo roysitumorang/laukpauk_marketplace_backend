@@ -41,9 +41,9 @@
 						<tr id="{{ release.id }}">
 							<td class="text-right">{{ release.rank }}</td>
 							<td>{{ release.version }}</td>
-							<td>{{ release.user_type }}</td>
+							<td>{{ release.userType }}</td>
 							<td>{{ release.features }}</td>
-							<td>{{ release.created_at }}</td>
+							<td>{{ release.createdAt }}</td>
 							<td class="text-center">
 								<a href="/admin/releases/{{ release.id }}/update" title="Update"><i class="fa fa-pencil fa-2x"></i></a>
 							</td>

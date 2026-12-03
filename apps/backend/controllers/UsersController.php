@@ -9,100 +9,100 @@ use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class UsersController extends ControllerBase {
 	function indexAction() {
-		$limit          = $this->config->per_page;
-		$current_page   = $this->dispatcher->getParam('page', 'int', 1);
-		$offset         = ($current_page - 1) * $limit;
-		$users          = [];
-		$user_status    = User::STATUS;
-		$keyword        = strtr((string) $this->dispatcher->getParam('keyword', 'string'), [':' => '', '/' => '']);
-		$current_role   = $this->dispatcher->getParam('role_id', 'int', null);
-		$current_status = $this->dispatcher->getParam('status', 'int', UserStatus::Active->value);
-		$builder        = $this->modelsManager->createBuilder()
+		$limit         = $this->config->perPage;
+		$currentPage   = $this->dispatcher->getParam('page', 'int', 1);
+		$offset        = ($currentPage - 1) * $limit;
+		$users         = [];
+		$userStatus    = User::STATUS;
+		$keyword       = strtr((string) $this->dispatcher->getParam('keyword', 'string'), [':' => '', '/' => '']);
+		$currentRole   = $this->dispatcher->getParam('role_id', 'int', null);
+		$currentStatus = $this->dispatcher->getParam('status', 'int', UserStatus::Active->value);
+		$builder       = $this->modelsManager->createBuilder()
 			->columns([
 				'a.id',
-				'a.api_key',
+				'a.apiKey',
 				'a.name',
 				'a.email',
 				'a.password',
 				'a.address',
-				'a.village_id',
-				'a.mobile_phone',
+				'a.villageId',
+				'a.mobilePhone',
 				'a.status',
-				'a.activated_at',
-				'a.activation_token',
-				'a.password_reset_token',
+				'a.activatedAt',
+				'a.activationToken',
+				'a.passwordResetToken',
 				'a.deposit',
 				'a.company',
-				'a.registration_ip',
+				'a.registrationIp',
 				'a.gender',
-				'a.date_of_birth',
+				'a.dateOfBirth',
 				'a.avatar',
 				'a.thumbnails',
-				'a.open_on_sunday',
-				'a.open_on_monday',
-				'a.open_on_tuesday',
-				'a.open_on_wednesday',
-				'a.open_on_thursday',
-				'a.open_on_friday',
-				'a.open_on_saturday',
-				'a.business_opening_hour',
-				'a.business_closing_hour',
+				'a.openOnSunday',
+				'a.openOnMonday',
+				'a.openOnTuesday',
+				'a.openOnWednesday',
+				'a.openOnThursday',
+				'a.openOnFriday',
+				'a.openOnSaturday',
+				'a.businessOpeningHour',
+				'a.businessClosingHour',
 				'a.latitude',
 				'a.longitude',
-				'a.created_by',
-				'a.created_at',
-				'a.updated_by',
-				'a.updated_at',
-				'role'                     => 'b.name',
-				'village'                  => 'c.name',
-				'subdistrict'              => 'd.name',
-				'city'                     => 'e.name',
-				'province'                 => 'f.name',
-				'last_login'               => 'g.sign_in_at',
+				'a.createdBy',
+				'a.createdAt',
+				'a.updatedBy',
+				'a.updatedAt',
+				'role'        => 'b.name',
+				'village'     => 'c.name',
+				'subdistrict' => 'd.name',
+				'city'        => 'e.name',
+				'province'    => 'f.name',
+				'lastLogin'   => 'g.signInAt',
 			])
 			->from(['a' => User::class])
-			->join(Role::class, 'a.role_id = b.id', 'b')
-			->leftJoin(Village::class, 'a.village_id = c.id', 'c')
-			->leftJoin(Subdistrict::class, 'c.subdistrict_id = d.id', 'd')
-			->leftJoin(City::class, 'd.city_id = e.id', 'e')
-			->leftJoin(Province::class, 'e.province_id = f.id', 'f')
-			->leftJoin(LoginHistory::class, 'a.id = g.user_id', 'g')
+			->join(Role::class, 'a.roleId = b.id', 'b')
+			->leftJoin(Village::class, 'a.villageId = c.id', 'c')
+			->leftJoin(Subdistrict::class, 'c.subdistrictId = d.id', 'd')
+			->leftJoin(City::class, 'd.cityId = e.id', 'e')
+			->leftJoin(Province::class, 'e.provinceId = f.id', 'f')
+			->leftJoin(LoginHistory::class, 'a.id = g.userId', 'g')
 			->orderBy('a.id DESC')
-			->where('a.status = :status:', ['status' => $current_status])
-			->andWhere('NOT EXISTS(SELECT 1 FROM Application\Models\LoginHistory h WHERE g.user_id = h.user_id AND h.id > g.id)');
-		if ($current_role) {
-			$builder->andWhere('a.role_id = :role_id:', ['role_id' => $current_role]);
+			->where('a.status = :status:', ['status' => $currentStatus])
+			->andWhere('NOT EXISTS(SELECT 1 FROM Application\Models\LoginHistory h WHERE g.userId = h.userId AND h.id > g.id)');
+		if ($currentRole) {
+			$builder->andWhere('a.roleId = :role_id:', ['role_id' => $currentRole]);
 		}
 		if ($keyword) {
-			$builder->andWhere('a.name ILIKE :keyword: OR a.company ILIKE :keyword: OR a.mobile_phone ILIKE :keyword:', [
+			$builder->andWhere('a.name ILIKE :keyword: OR a.company ILIKE :keyword: OR a.mobilePhone ILIKE :keyword:', [
 				'keyword' => "%{$keyword}%",
 			]);
 		}
 		$pagination = new QueryBuilder([
 			'builder' => $builder,
 			'limit'   => $limit,
-			'page'    => $current_page,
+			'page'    => $currentPage,
 		])->paginate();
 		foreach ($pagination->items as $item) {
 			$item->writeAttribute('rank', ++$offset);
-			$item->writeAttribute('status', $user_status[$item->status]);
+			$item->writeAttribute('status', $userStatus[$item->status]);
 			$users[] = $item;
 		}
-		asort($user_status);
+		asort($userStatus);
 		$this->view->setVars([
-			'menu'                  => $this->_menu('Members'),
-			'users'                 => $users,
-			'pages'                 => $this->_setPaginationRange($pagination),
-			'pagination'            => $pagination,
-			'user_status'           => $user_status,
-			'current_status'        => $current_status,
-			'roles'                 => Role::find(['id > 1', 'order' => 'name']),
-			'current_role'          => $current_role,
-			'keyword'               => $keyword,
-			'total_users'           => User::count(),
-			'total_pending_users'   => User::count('status = 0'),
-			'total_active_users'    => User::count('status = 1'),
-			'total_suspended_users' => User::count('status = -1'),
+			'menu'                => $this->_menu('Members'),
+			'users'               => $users,
+			'pages'               => $this->_setPaginationRange($pagination),
+			'pagination'          => $pagination,
+			'userStatus'          => $userStatus,
+			'currentStatus'       => $currentStatus,
+			'roles'               => Role::find(['id > 1', 'order' => 'name']),
+			'currentRole'         => $currentRole,
+			'keyword'             => $keyword,
+			'totalUsers'          => User::count(),
+			'totalPendingUsers'   => User::count('status = 0'),
+			'totalActiveUsers'    => User::count('status = 1'),
+			'totalSuspendedUsers' => User::count('status = -1'),
 		]);
 	}
 
@@ -130,14 +130,14 @@ class UsersController extends ControllerBase {
 			return $this->response->redirect('/admin/users');
 		}
 		$total = [];
-		if ($user->role_id == Role::BUYER) {
+		if ($user->roleId == Role::BUYER) {
 			$total = [
 				'orders'           => $user->countBuyerOrders(),
 				'pending_orders'   => $user->countBuyerOrders('status = 0'),
 				'completed_orders' => $user->countBuyerOrders('status = 1'),
 				'cancelled_orders' => $user->countBuyerOrders('status = -1'),
 			];
-		} else if ($user->role_id == Role::MERCHANT) {
+		} else if ($user->roleId == Role::MERCHANT) {
 			$total = [
 				'orders'           => $user->countMerchantOrders(),
 				'pending_orders'   => $user->countMerchantOrders('status = 0'),
@@ -145,19 +145,19 @@ class UsersController extends ControllerBase {
 				'cancelled_orders' => $user->countMerchantOrders('status = -1'),
 			];
 			$this->view->setVars([
-				'total_products'       => $user->countProducts(),
-				'total_coverage_areas' => $user->countCoverageAreas(),
+				'totalProducts'      => $user->countProducts(),
+				'totalCoverageAreas' => $user->countCoverageAreas(),
 			]);
 		}
 		if ($user->avatar) {
 			$user->thumbnail = $user->getThumbnail(300, 300);
 		}
 		$this->view->setVars([
-			'menu'       => $this->_menu('Members'),
-			'user'       => $user,
-			'status'     => User::STATUS,
-			'last_login' => LoginHistory::maximum(['user_id = ?0', 'bind' => [$user->id], 'column' => 'sign_in_at']),
-			'total'      => $total,
+			'menu'      => $this->_menu('Members'),
+			'user'      => $user,
+			'status'    => User::STATUS,
+			'lastLogin' => LoginHistory::maximum(['userId = ?0', 'bind' => [$user->id], 'column' => 'signInAt']),
+			'total'     => $total,
 		]);
 	}
 
@@ -177,8 +177,8 @@ class UsersController extends ControllerBase {
 			foreach ($user->getMessages() as $error) {
 				$this->flashSession->error($error);
 			}
-			$user->province_id = $this->request->getPost('province_id', 'int');
-			$user->city_id     = $this->request->getPost('city_id', 'int');
+			$user->provinceId = $this->request->getPost('province_id', 'int');
+			$user->cityId     = $this->request->getPost('city_id', 'int');
 		}
 		$this->_prepareFormDatas($user);
 	}
@@ -249,15 +249,15 @@ class UsersController extends ControllerBase {
 		$this->response->setHeader('Content-Type', 'application/octet-stream');
 		$this->response->setHeader('Content-Disposition', 'attachment; filename=users.csv');
 		$output = fopen('php://output', 'w');
-		foreach (User::find(['status = 1', 'columns' => 'name, mobile_phone', 'order' => 'name']) as $user) {
-			fputs($output, sprintf('"%s","","%s"' . "\r\n", strtr($user->name, '"', '\"'), preg_replace('/[^\d]+/', '', $user->mobile_phone)));
+		foreach (User::find(['status = 1', 'columns' => 'name, mobilePhone', 'order' => 'name']) as $user) {
+			fputs($output, sprintf('"%s","","%s"' . "\r\n", strtr($user->name, '"', '\"'), preg_replace('/[^\d]+/', '', $user->mobilePhone)));
 		}
 		fclose($output);
 		$this->response->send();
 		exit;
 	}
 
-	function citiesAction($province_id) {
+	function citiesAction($provinceId) {
 		$cities = [];
 		$result = $this->db->query(<<<QUERY
 			SELECT
@@ -268,7 +268,7 @@ class UsersController extends ControllerBase {
 				JOIN subdistricts b ON a.id = b.city_id
 				JOIN villages c ON b.id = c.subdistrict_id
 			WHERE
-				a.province_id = {$province_id}
+				a.province_id = {$provinceId}
 			GROUP BY a.id
 			ORDER BY name
 QUERY
@@ -281,7 +281,7 @@ QUERY
 		return $this->response;
 	}
 
-	function subdistrictsAction($city_id) {
+	function subdistrictsAction($cityId) {
 		$subdistricts = [];
 		$result       = $this->db->query(<<<QUERY
 			SELECT
@@ -291,7 +291,7 @@ QUERY
 				subdistricts a
 				JOIN villages b ON a.id = b.subdistrict_id
 			WHERE
-				a.city_id = {$city_id}
+				a.city_id = {$cityId}
 			GROUP BY a.id
 			ORDER BY a.name
 QUERY
@@ -304,7 +304,7 @@ QUERY
 		return $this->response;
 	}
 
-	function villagesAction($subdistrict_id) {
+	function villagesAction($subdistrictId) {
 		$villages = [];
 		$result   = $this->db->query(<<<QUERY
 			SELECT
@@ -313,7 +313,7 @@ QUERY
 			FROM
 				villages
 			WHERE
-				subdistrict_id = {$subdistrict_id}
+				subdistrict_id = {$subdistrictId}
 			ORDER BY name
 QUERY
 		);
@@ -326,12 +326,12 @@ QUERY
 	}
 
 	private function _prepareFormDatas(User $user) {
-		$provinces      = [];
-		$cities         = [];
-		$subdistricts   = [];
-		$villages       = [];
-		$business_hours = [];
-		$result         = $this->db->query(<<<QUERY
+		$provinces     = [];
+		$cities        = [];
+		$subdistricts  = [];
+		$villages      = [];
+		$businessHours = [];
+		$result        = $this->db->query(<<<QUERY
 			SELECT
 				a.id,
 				a.name
@@ -348,7 +348,7 @@ QUERY
 		while ($row = $result->fetch()) {
 			$provinces[$row->id] = $row->name;
 		}
-		if ($province_id = $this->request->getPost('province_id', 'int', $user->village?->subdistrict?->city?->province_id)) {
+		if ($provinceId = $this->request->getPost('province_id', 'int', $user->village?->subdistrict?->city?->provinceId)) {
 			$result = $this->db->query(<<<QUERY
 				SELECT
 					a.id,
@@ -357,7 +357,7 @@ QUERY
 					cities a
 					JOIN subdistricts b ON a.id = b.city_id
 					JOIN villages c ON b.id = c.subdistrict_id
-				WHERE a.province_id = {$province_id}
+				WHERE a.province_id = {$provinceId}
 				GROUP BY a.id
 				ORDER BY name
 QUERY
@@ -367,7 +367,7 @@ QUERY
 				$cities[$row->id] = $row->name;
 			}
 		}
-		if ($city_id = $this->request->getPost('city_id', 'int', $user->village?->subdistrict?->city_id)) {
+		if ($cityId = $this->request->getPost('city_id', 'int', $user->village?->subdistrict?->cityId)) {
 			$result  = $this->db->query(<<<QUERY
 				SELECT
 					a.id,
@@ -375,7 +375,7 @@ QUERY
 				FROM
 					subdistricts a
 					JOIN villages b ON a.id = b.subdistrict_id
-				WHERE a.city_id = {$city_id}
+				WHERE a.city_id = {$cityId}
 				GROUP BY a.id
 				ORDER BY a.name
 QUERY
@@ -385,14 +385,14 @@ QUERY
 				$subdistricts[$row->id] = $row->name;
 			}
 		}
-		if ($subdistrict_id = $this->request->getPost('subdistrict_id', 'int', $user->village?->subdistrict_id)) {
+		if ($subdistrictId = $this->request->getPost('subdistrict_id', 'int', $user->village?->subdistrictId)) {
 			$result = $this->db->query(<<<QUERY
 				SELECT
 					id,
 					name
 				FROM
 					villages
-				WHERE subdistrict_id = {$subdistrict_id}
+				WHERE subdistrict_id = {$subdistrictId}
 				ORDER BY name
 QUERY
 			);
@@ -402,22 +402,22 @@ QUERY
 			}
 		}
 		foreach (range(User::BUSINESS_HOURS['opening'], User::BUSINESS_HOURS['closing']) as $hour) {
-			$business_hours[$hour] = ($hour < 10 ? '0' . $hour : $hour) . ':00';
+			$businessHours[$hour] = ($hour < 10 ? '0' . $hour : $hour) . ':00';
 		}
 		$this->view->setVars([
-			'menu'           => $this->_menu('Members'),
-			'user'           => $user,
-			'status'         => User::STATUS,
-			'genders'        => User::GENDERS,
-			'business_hours' => $business_hours,
-			'provinces'      => $provinces,
-			'cities'         => $cities,
-			'subdistricts'   => $subdistricts,
-			'villages'       => $villages,
-			'province_id'    => $province_id,
-			'city_id'        => $city_id,
-			'subdistrict_id' => $subdistrict_id,
-			'roles'          => Role::find([
+			'menu'          => $this->_menu('Members'),
+			'user'          => $user,
+			'status'        => User::STATUS,
+			'genders'       => User::GENDERS,
+			'businessHours' => $businessHours,
+			'provinces'     => $provinces,
+			'cities'        => $cities,
+			'subdistricts'  => $subdistricts,
+			'villages'      => $villages,
+			'provinceId'    => $provinceId,
+			'cityId'        => $cityId,
+			'subdistrictId' => $subdistrictId,
+			'roles'         => Role::find([
 				'id IN ({ids:array})',
 				'bind'  => ['ids' => [Role::ADMIN, Role::MERCHANT, Role::BUYER]],
 				'order' => 'name',
@@ -426,42 +426,42 @@ QUERY
 	}
 
 	private function _assignModelAttributes(User &$user) {
-		if (($village_id = $this->request->getPost('village_id', 'int')) && ($village = Village::findFirst($village_id))) {
-			$user->village_id     = $village->id;
-			$user->subdistrict_id = $village->subdistrict_id;
+		if (($villageId = $this->request->getPost('village_id', 'int')) && ($village = Village::findFirst($villageId))) {
+			$user->villageId     = $village->id;
+			$user->subdistrictId = $village->subdistrictId;
 		}
-		if (($role_id = $this->request->getPost('role_id', 'int')) && Role::count(['id = ?0', 'bind' => [$role_id]])) {
-			$user->role_id = $role_id;
+		if (($roleId = $this->request->getPost('role_id', 'int')) && Role::count(['id = ?0', 'bind' => [$roleId]])) {
+			$user->roleId = $roleId;
 		}
-		$user->assign($this->request->getPost(), [
-			'minimum_purchase',
-			'admin_fee',
-			'accumulation_divisor',
+		$user->assignColumns($this->request->getPost(), [
+			'minimumPurchase',
+			'adminFee',
+			'accumulationDivisor',
 			'name',
 			'email',
 			'address',
-			'mobile_phone',
+			'mobilePhone',
 			'company',
 			'gender',
-			'date_of_birth',
-			'open_on_sunday',
-			'open_on_monday',
-			'open_on_tuesday',
-			'open_on_wednesday',
-			'open_on_thursday',
-			'open_on_friday',
-			'open_on_saturday',
-			'business_opening_hour',
-			'business_closing_hour',
-			'merchant_note',
+			'dateOfBirth',
+			'openOnSunday',
+			'openOnMonday',
+			'openOnTuesday',
+			'openOnWednesday',
+			'openOnThursday',
+			'openOnFriday',
+			'openOnSaturday',
+			'businessOpeningHour',
+			'businessClosingHour',
+			'merchantNote',
 		]);
-		if ($user->role_id == Role::MERCHANT) {
-			$user->assign($this->request->getPost(), [
+		if ($user->roleId == Role::MERCHANT) {
+			$user->assignColumns($this->request->getPost(), [
 				'deposit',
-				'delivery_hours',
-				'delivery_max_distance',
-				'delivery_free_distance',
-				'delivery_rate',
+				'deliveryHours',
+				'deliveryMaxDistance',
+				'deliveryFreeDistance',
+				'deliveryRate',
 			]);
 		}
 		$user->setNewPassword($this->request->getPost('new_password'));

@@ -12,7 +12,7 @@ class VillagesController extends ControllerBase {
 	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
-		if (!($subdistrict_id = $this->dispatcher->getParam('subdistrict_id', 'int')) || !($this->_subdistrict = Subdistrict::findFirstById($subdistrict_id))) {
+		if (!($subdistrictId = $this->dispatcher->getParam('subdistrict_id', 'int')) || !($this->_subdistrict = Subdistrict::findFirstById($subdistrictId))) {
 			$this->flashSession->error('Kecamatan tidak ditemukan!');
 			$this->response->redirect('/admin/provinces');
 			$this->response->sendHeaders();
@@ -61,13 +61,13 @@ class VillagesController extends ControllerBase {
 	}
 
 	private function _render(?Village $village = null) {
-		$limit        = $this->config->per_page;
-		$current_page = $this->dispatcher->getParam('page', 'int') ?: 1;
-		$offset       = ($current_page - 1) * $limit;
-		$paginator    = new QueryBuilder([
-			'builder' => $this->modelsManager->createBuilder(['subdistrict_id = ?0', 'bind' => [$this->_subdistrict->id], 'order' => 'name'])->from(Village::class),
+		$limit       = $this->config->perPage;
+		$currentPage = $this->dispatcher->getParam('page', 'int') ?: 1;
+		$offset      = ($currentPage - 1) * $limit;
+		$paginator   = new QueryBuilder([
+			'builder' => $this->modelsManager->createBuilder(['subdistrictId = ?0', 'bind' => [$this->_subdistrict->id], 'order' => 'name'])->from(Village::class),
 			'limit'   => $limit,
-			'page'    => $current_page,
+			'page'    => $currentPage,
 		]);
 		$page     = $paginator->paginate();
 		$pages    = $this->_setPaginationRange($page);
@@ -78,7 +78,7 @@ class VillagesController extends ControllerBase {
 		}
 		$city                    = $this->_subdistrict->city;
 		$this->view->menu        = $this->_menu('Options');
-		$this->view->active_tab  = 'villages';
+		$this->view->activeTab   = 'villages';
 		$this->view->subdistrict = $this->_subdistrict;
 		$this->view->city        = $city;
 		$this->view->province    = $city->province;

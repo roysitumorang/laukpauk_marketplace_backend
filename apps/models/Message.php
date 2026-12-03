@@ -11,16 +11,16 @@ class Message extends ModelBase {
 	public $id;
 	public $subject;
 	public $body;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
 
 	#[\Override]
 	function initialize() {
 		parent::initialize();
-		$this->belongsTo('created_by', User::class, 'id', [
+		$this->belongsTo('createdBy', User::class, 'id', [
 			'alias'      => 'sender',
 			'reusable'   => true,
 			'foreignKey' => [
@@ -28,7 +28,7 @@ class Message extends ModelBase {
 				'message'    => 'kategori harus diisi',
 			],
 		]);
-		$this->hasManyToMany('id', MessageRecipient::class, 'message_id', 'user_id', User::class, 'id', ['alias' => 'users']);
+		$this->hasManyToMany('id', MessageRecipient::class, 'messageId', 'userId', User::class, 'id', ['alias' => 'users']);
 	}
 
 	function setSubject($subject) {

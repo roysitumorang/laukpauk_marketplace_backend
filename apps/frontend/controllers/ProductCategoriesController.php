@@ -15,11 +15,11 @@ class ProductCategoriesController extends ControllerBase {
 	}
 
 	function indexAction() {
-		$limit        = $this->config->per_page;
-		$current_page = $this->dispatcher->getParam('page', 'int') ?: 1;
-		$offset       = ($current_page - 1) * $limit;
-		$keyword      = $this->dispatcher->getParam('keyword');
-		$builder      = $this->modelsManager->createBuilder()
+		$limit       = $this->config->perPage;
+		$currentPage = $this->dispatcher->getParam('page', 'int') ?: 1;
+		$offset      = ($currentPage - 1) * $limit;
+		$keyword     = $this->dispatcher->getParam('keyword');
+		$builder     = $this->modelsManager->createBuilder()
 			->columns([
 				'a.id',
 				'a.name',
@@ -27,27 +27,27 @@ class ProductCategoriesController extends ControllerBase {
 				'a.picture',
 				'a.published',
 				'a.description',
-				'a.meta_title',
-				'a.meta_desc',
-				'a.meta_keyword',
-				'a.created_by',
-				'a.created_at',
-				'a.updated_by',
-				'a.updated_at',
-				'total_products' => 'COUNT(DISTINCT b.id)',
+				'a.metaTitle',
+				'a.metaDesc',
+				'a.metaKeyword',
+				'a.createdBy',
+				'a.createdAt',
+				'a.updatedBy',
+				'a.updatedAt',
+				'totalProducts' => 'COUNT(DISTINCT b.id)',
 			])
 			->from(['a' => ProductCategory::class])
-			->leftJoin(Product::class, 'a.id = b.product_category_id', 'b')
+			->leftJoin(Product::class, 'a.id = b.productCategoryId', 'b')
 			->groupBy('a.id')
 			->orderBy('a.name ASC');
-		$builder->where("a.user_id = {$this->currentUser->id}");
+		$builder->where("a.userId = {$this->currentUser->id}");
 		if ($keyword) {
 			$builder->andWhere('a.name ILIKE ?0', ["%{$keyword}%"]);
 		}
 		$paginator  = new QueryBuilder([
 			'builder' => $builder,
 			'limit'   => $limit,
-			'page'    => $current_page,
+			'page'    => $currentPage,
 		]);
 		$page       = $paginator->paginate();
 		$pages      = $this->_setPaginationRange($page);
@@ -68,7 +68,7 @@ class ProductCategoriesController extends ControllerBase {
 	function createAction() {
 		$category = new ProductCategory;
 		if ($this->request->isPost()) {
-			$category->user_id = $this->currentUser->id;
+			$category->userId = $this->currentUser->id;
 			$this->_set_model_attributes($category);
 			if ($category->validation() && $category->create()) {
 				$this->flashSession->success('Penambahan kategori berhasil.');
@@ -83,17 +83,17 @@ class ProductCategoriesController extends ControllerBase {
 	}
 
 	function updateAction($id) {
-		$category = ProductCategory::findFirst(['user_id = ?0 AND id = ?1', 'bind' => [$this->currentUser->id, $id]]);
+		$category = ProductCategory::findFirst(['userId = ?0 AND id = ?1', 'bind' => [$this->currentUser->id, $id]]);
 		if (!$category) {
 			$this->flashSession->error('Kategori tidak ditemukan.');
 			return $this->dispatcher->forward(['controller' => 'product_categories', 'action' => 'index']);
 		}
-		$old_name = $category->name;
+		$oldName = $category->name;
 		$category->thumbnail = $category->thumbnail(120);
 		if ($this->request->isPost()) {
 			$this->_set_model_attributes($category);
 			if ($category->validation() && $category->update()) {
-				$old_name != $category->name && $this->db->execute("UPDATE products a SET keywords = TO_TSVECTOR('simple', b.name || ' ' || a.name) FROM product_categories b WHERE a.product_category_id = b.id AND b.id = ?", [$category->id]);
+				$oldName != $category->name && $this->db->execute("UPDATE products a SET keywords = TO_TSVECTOR('simple', b.name || ' ' || a.name) FROM product_categories b WHERE a.product_category_id = b.id AND b.id = ?", [$category->id]);
 				$this->flashSession->success('Update kategori berhasil.');
 				return $this->response->redirect("/product_categories/{$category->id}/update");
 			}
@@ -107,7 +107,7 @@ class ProductCategoriesController extends ControllerBase {
 
 	function publishAction($id) {
 		if ($this->request->isPost()) {
-			$category = ProductCategory::findFirst(['user_id = ?0 AND id = ?1 AND published = 0', 'bind' => [$this->currentUser->id, $id]]);
+			$category = ProductCategory::findFirst(['userId = ?0 AND id = ?1 AND published = 0', 'bind' => [$this->currentUser->id, $id]]);
 			if ($category) {
 				$category->assign(['published' => 1])->update();
 			} else {
@@ -119,7 +119,7 @@ class ProductCategoriesController extends ControllerBase {
 
 	function unpublishAction($id) {
 		if ($this->request->isPost()) {
-			$category = ProductCategory::findFirst(['user_id = ?0 AND id = ?1 AND published = 1', 'bind' => [$this->currentUser->id, $id]]);
+			$category = ProductCategory::findFirst(['userId = ?0 AND id = ?1 AND published = 1', 'bind' => [$this->currentUser->id, $id]]);
 			if ($category) {
 				$category->assign(['published' => 0])->update();
 			} else {
@@ -131,7 +131,7 @@ class ProductCategoriesController extends ControllerBase {
 
 	function deletePictureAction($id) {
 		if ($this->request->isPost()) {
-			$category = ProductCategory::findFirst(['user_id = ?0 AND id = ?1 AND picture IS NOT NULL', 'bind' => [$this->currentUser->id, $id]]);
+			$category = ProductCategory::findFirst(['userId = ?0 AND id = ?1 AND picture IS NOT NULL', 'bind' => [$this->currentUser->id, $id]]);
 			if ($category) {
 				$category->deletePicture();
 				return $this->response->redirect("/product_categories/{$category->id}/update");
@@ -143,7 +143,7 @@ class ProductCategoriesController extends ControllerBase {
 
 	function deleteAction($id) {
 		try {
-			if (!$category = ProductCategory::findFirst(['user_id = ?0 AND id = ?1', 'bind' => [$this->currentUser->id, $id]])) {
+			if (!$category = ProductCategory::findFirst(['userId = ?0 AND id = ?1', 'bind' => [$this->currentUser->id, $id]])) {
 				throw new Exception('Kategori tidak ditemukan.');
 			}
 			$category->delete();

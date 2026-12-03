@@ -13,68 +13,68 @@ class NotificationTemplatesController extends ControllerBase {
 	}
 
 	function indexAction() {
-		$limit        = $this->config->per_page;
-		$current_page = $this->dispatcher->getParam('page', 'int') ?: 1;
-		$offset       = ($current_page - 1) * $limit;
-		$paginator    = new QueryBuilder([
+		$limit       = $this->config->perPage;
+		$currentPage = $this->dispatcher->getParam('page', 'int') ?: 1;
+		$offset      = ($currentPage - 1) * $limit;
+		$paginator   = new QueryBuilder([
 			'builder' => $this->modelsManager->createBuilder([])->from(NotificationTemplate::class),
 			'limit'   => $limit,
-			'page'    => $current_page,
+			'page'    => $currentPage,
 		]);
-		$page                   = $paginator->paginate();
-		$pages                  = $this->_setPaginationRange($page);
-		$notification_templates = [];
+		$page                  = $paginator->paginate();
+		$pages                 = $this->_setPaginationRange($page);
+		$notificationTemplates = [];
 		foreach ($page->items as $item) {
 			$item->writeAttribute('rank', ++$offset);
-			$notification_templates[] = $item;
+			$notificationTemplates[] = $item;
 		}
-		$this->view->notification_templates = $notification_templates;
-		$this->view->page     = $page;
-		$this->view->pages    = $pages;
+		$this->view->notificationTemplates = $notificationTemplates;
+		$this->view->page                  = $page;
+		$this->view->pages                 = $pages;
 	}
 
 	function createAction() {
-		$notification_template = new NotificationTemplate;
+		$notificationTemplate = new NotificationTemplate;
 		if ($this->request->isPost()) {
-			$this->_set_model_attributes($notification_template);
-			if ($notification_template->validation() && $notification_template->create()) {
+			$this->_set_model_attributes($notificationTemplate);
+			if ($notificationTemplate->validation() && $notificationTemplate->create()) {
 				$this->flashSession->success('Penambahan data berhasil.');
 				return $this->response->redirect('/admin/notification_templates');
 			}
 			$this->flashSession->error('Penambahan data tidak berhasil, silahkan cek form dan coba lagi.');
-			foreach ($notification_template->getMessages() as $error) {
+			foreach ($notificationTemplate->getMessages() as $error) {
 				$this->flashSession->error($error);
 			}
 		}
-		$this->view->notification_template = $notification_template;
+		$this->view->notificationTemplate = $notificationTemplate;
 	}
 
 	function updateAction($id) {
-		$notification_template = NotificationTemplate::findFirst($id);
-		if (!$notification_template) {
+		$notificationTemplate = NotificationTemplate::findFirst($id);
+		if (!$notificationTemplate) {
 			$this->flashSession->error('Data tidak ditemukan.');
 			return $this->dispatcher->forward(['controller' => 'notification_templates', 'action' => 'index']);
 		}
 		if ($this->request->isPost()) {
-			$this->_set_model_attributes($notification_template);
-			if ($notification_template->validation() && $notification_template->update()) {
+			$this->_set_model_attributes($notificationTemplate);
+			if ($notificationTemplate->validation() && $notificationTemplate->update()) {
 				$this->flashSession->success('Update data berhasil.');
 				return $this->response->redirect('/admin/notification_templates');
 			}
 			$this->flashSession->error('Penambahan data tidak berhasil, silahkan cek form dan coba lagi.');
-			foreach ($notification_template->getMessages() as $error) {
+			foreach ($notificationTemplate->getMessages() as $error) {
 				$this->flashSession->error($error);
 			}
 		}
-		$this->view->notification_template = $notification_template;
+		$this->view->notificationTemplate = $notificationTemplate;
 	}
 
-	private function _set_model_attributes(NotificationTemplate &$notification_template) {
-		$notification_template->setName($this->request->getPost('name'));
-		$notification_template->setTitle($this->request->getPost('title'));
-		$notification_template->setAdminTargetUrl($this->request->getPost('admin_target_url'));
-		$notification_template->setMerchantTargetUrl($this->request->getPost('merchant_target_url'));
-		$notification_template->setOldMobileTargetUrl($this->request->getPost('old_mobile_target_url'));
-		$notification_template->setNewMobileTargetUrl($this->request->getPost('new_mobile_target_url'));
+	private function _set_model_attributes(NotificationTemplate &$notificationTemplate) {
+		$notificationTemplate->setName($this->request->getPost('name'));
+		$notificationTemplate->setTitle($this->request->getPost('title'));
+		$notificationTemplate->setAdminTargetUrl($this->request->getPost('admin_target_url'));
+		$notificationTemplate->setMerchantTargetUrl($this->request->getPost('merchant_target_url'));
+		$notificationTemplate->setOldMobileTargetUrl($this->request->getPost('old_mobile_target_url'));
+		$notificationTemplate->setNewMobileTargetUrl($this->request->getPost('new_mobile_target_url'));
 	}
 }

@@ -9,44 +9,44 @@ use Phalcon\Filter\Validation\Validator\{Callback, PresenceOf, Uniqueness};
 #[Source('coverage_area')]
 class CoverageArea extends ModelBase {
 	public $id;
-	public $user_id;
-	public $village_id;
-	public $shipping_cost;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $userId;
+	public $villageId;
+	public $shippingCost;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
 	#[\Override]
 	function initialize() {
 		parent::initialize();
-		$this->belongsTo('user_id', User::class, 'id', [
+		$this->belongsTo('userId', User::class, 'id', [
 			'alias'      => 'user',
 			'foreignKey' => ['allowNulls' => false],
 		]);
-		$this->belongsTo('village_id', Village::class, 'id', [
+		$this->belongsTo('villageId', Village::class, 'id', [
 			'alias'      => 'village',
 			'foreignKey' => ['allowNulls' => false],
 		]);
 	}
 
-	function setShippingCost($shipping_cost) {
-		$this->shipping_cost = $this->sanitize($shipping_cost, 'int');
+	function setShippingCost($shippingCost) {
+		$this->shippingCost = $this->sanitize($shippingCost, 'int');
 	}
 
 	function validation() {
 		$validator = new Validation;
-		$validator->add(['user_id', 'village_id'], new PresenceOf([
+		$validator->add(['userId', 'villageId'], new PresenceOf([
 			'message' => [
-				'user_id'    => 'penjual harus diisi',
-				'village_id' => 'kelurahan harus diisi',
+				'userId'    => 'penjual harus diisi',
+				'villageId' => 'kelurahan harus diisi',
 			]
 		]));
-		$validator->add(['user_id', 'village_id'], new Uniqueness([
+		$validator->add(['userId', 'villageId'], new Uniqueness([
 			'message' => 'kelurahan sudah ada',
 		]));
-		$validator->add('shipping_cost', new Callback([
-			'callback' => fn($data) => filter_var($data->shipping_cost, FILTER_VALIDATE_INT) !== false && $data->shipping_cost >= 0,
+		$validator->add('shippingCost', new Callback([
+			'callback' => fn($data) => filter_var($data->shippingCost, FILTER_VALIDATE_INT) !== false && $data->shippingCost >= 0,
 			'message'  => 'ongkos kirim harus diisi angka, minimal 0',
 		]));
 		return $this->validate($validator);

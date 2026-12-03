@@ -9,8 +9,8 @@ class SessionsController extends ControllerBase {
 		if ($this->session->get('user_id')) {
 			return $this->response->redirect('/admin/home');
 		}
-		$next_url = $this->request->getQuery('next');
-		$email    = null;
+		$nextUrl = $this->request->getQuery('next');
+		$email   = null;
 		if ($this->request->isPost()) {
 			$email    = $this->request->getPost('email', 'string');
 			$password = $this->request->getPost('password');
@@ -25,16 +25,16 @@ class SessionsController extends ControllerBase {
 				$errors[] = 'Password harus diisi';
 			}
 			if (!$errors) {
-				$user = User::findFirst(['status = 1 AND email = :email: AND role_id IN ({role_ids:array})', 'bind' => [
+				$user = User::findFirst(['status = 1 AND email = :email: AND roleId IN ({role_ids:array})', 'bind' => [
 					'email'    => $email,
 					'role_ids' => [Role::SUPER_ADMIN, Role::ADMIN],
 				]]);
 				if ($user && $user->verifyPassword($password)) {
-					$login_history          = new LoginHistory;
-					$login_history->user_id = $user->id;
-					$login_history->create();
+					$loginHistory         = new LoginHistory;
+					$loginHistory->userId = $user->id;
+					$loginHistory->create();
 					$this->session->set('user_id', $user->id);
-					return $this->response->redirect($next_url ?: '/admin/home');
+					return $this->response->redirect($nextUrl ?: '/admin/home');
 				}
 				$errors[] = 'Email dan/atau password salah';
 			}
@@ -43,10 +43,10 @@ class SessionsController extends ControllerBase {
 			}
 		}
 		$this->view->setVars([
-			'email'     => $email,
-			'token_key' => $this->security->getTokenKey(),
-			'token'     => $this->security->getToken(),
-			'next_url'  => $next_url,
+			'email'    => $email,
+			'tokenKey' => $this->security->getTokenKey(),
+			'token'    => $this->security->getToken(),
+			'nextUrl'  => $nextUrl,
 		]);
 	}
 

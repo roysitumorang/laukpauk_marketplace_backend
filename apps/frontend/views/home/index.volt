@@ -21,7 +21,7 @@
 			<div class="panel panel-default">
 				<div class="panel-body">
 					{{ flashSession.output() }}
-					<h2>Welcome {{ current_user.name }}</h2>
+					<h2>Welcome {{ currentUser.name }}</h2>
 				</div>
 			</div>
 			<div class="row">
@@ -46,7 +46,7 @@
 											<div class="chart chart-sm chart-active" data-sales-rel="Transaksi Harian" id="flotDashSales1"></div>
 											<script>
 												var flotDashSales1Data = [{
-												    data: {{ daily_sales }},
+												    data: {{ dailySales }},
 												    color: "#0088cc"
 												}];
 												// See: assets/javascripts/dashboard/examples.dashboard.js for more settings.
@@ -55,7 +55,7 @@
 											<div class="chart chart-sm chart-hidden" data-sales-rel="Transaksi Bulanan" id="flotDashSales2"></div>
 											<script>
 												var flotDashSales2Data = [{
-												    data: {{ monthly_sales }},
+												    data: {{ monthlySales }},
 												    color: "#2baab1"
 												}];
 												// See: assets/javascripts/dashboard/examples.dashboard.js for more settings.
@@ -64,7 +64,7 @@
 											<div class="chart chart-sm chart-hidden" data-sales-rel="Transaksi Tahunan" id="flotDashSales3"></div>
 											<script>
 												var flotDashSales3Data = [{
-												    data: {{ annual_sales }},
+												    data: {{ annualSales }},
 												    color: "#734ba9"
 												}];
 												// See: assets/javascripts/dashboard/examples.dashboard.js for more settings.
@@ -91,7 +91,7 @@
 											<div class="summary">
 												<h4 class="title">Total Profit</h4>
 												<div class="info">
-													<strong class="amount">Rp. {{ number_format(total_profit) }}</strong>
+													<strong class="amount">Rp. {{ number_format(totalProfit) }}</strong>
 												</div>
 											</div>
 											<div class="summary-footer">
@@ -115,7 +115,7 @@
 											<div class="summary">
 												<h4 class="title">Today's Orders</h4>
 												<div class="info">
-													<strong class="amount">{{ today_orders }}</strong>
+													<strong class="amount">{{ todayOrders }}</strong>
 												</div>
 											</div>
 											<div class="summary-footer">
@@ -144,7 +144,7 @@
 							<!-- Flot: Basic -->
 							<div class="chart chart-md" id="flotDashBasic"></div>
 							<script>
-								var flotDashBasicData = {{ best_sales }};
+								var flotDashBasicData = {{ bestSales }};
 								// See: assets/javascripts/dashboard/examples.dashboard.js for more settings.
 							</script>
 						</div>

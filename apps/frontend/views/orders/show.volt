@@ -65,10 +65,10 @@
 							<font size="6">
 								<strong>
 								{% if order.coupon %}
-									<span style="text-decoration:line-through">Rp. {{ number_format(order.original_bill) }}</span>&nbsp;&nbsp;
-									Rp. {{ number_format(order.final_bill) }}
+									<span style="text-decoration:line-through">Rp. {{ number_format(order.originalBill) }}</span>&nbsp;&nbsp;
+									Rp. {{ number_format(order.finalBill) }}
 								{% else %}
-									Rp. {{ number_format(order.original_bill) }}
+									Rp. {{ number_format(order.originalBill) }}
 								{% endif %}
 								</strong>
 							</font>
@@ -76,7 +76,7 @@
 						<td bgcolor="#E0EBEB" colspan="2">
 							<b><font color="#000099">Biaya Admin</font></b>
 							<br>
-							Rp. {{ number_format(order.admin_fee) }}
+							Rp. {{ number_format(order.adminFee) }}
 						</td>
 					</tr>
 					<tr>
@@ -91,7 +91,7 @@
 						<td colspan="2">
 							<b><font color="#000099">Nomor HP</font></b>
 							<br>
-							{{ order.mobile_phone }}
+							{{ order.mobilePhone }}
 						</td>
 					</tr>
 					<tr>
@@ -119,18 +119,18 @@
 						<td>
 							<b><font color="#000099">Tgl. Order</font></b>
 							<br>
-							{{ date('Y-m-d H:i', strtotime(order.created_at)) }}
+							{{ date('Y-m-d H:i', strtotime(order.createdAt)) }}
 						</td>
 						<td>
 							<b><font color="#000099">Jadwal Pengantaran</font></b>
 							<br>
-							{{ date('Y-m-d H:i', strtotime(order.scheduled_delivery)) }}
+							{{ date('Y-m-d H:i', strtotime(order.scheduledDelivery)) }}
 						</td>
 						<td colspan="2">
 							<b><font color="#000099">Aktual Pengantaran</font></b>
 							<br>
 							{% if order.status == 'COMPLETED' %}
-							{{ date('Y-m-d H:i', strtotime(order.actual_delivery)) }}
+							{{ date('Y-m-d H:i', strtotime(order.actualDelivery)) }}
 							{% else %}
 							-
 							{% endif %}
@@ -140,7 +140,7 @@
 						<td colspan="4">
 							<b><font color="#000099">Ongkos Kirim</font></b>
 							<br>
-							{% if order.shipping_cost %}Rp. {{ number_format(order.shipping_cost) }}{% else %}-{% endif %}
+							{% if order.shippingCost %}Rp. {{ number_format(order.shippingCost) }}{% else %}-{% endif %}
 						</td>
 					</tr>
 					<tr>
@@ -152,7 +152,7 @@
 					<tr>
 						<td colspan="2">
 							<b>{{ item.name }}</b><br>
-							{{ item.quantity }} x Rp. {{ number_format(item.price) }} @ {{ item.stock_unit }}
+							{{ item.quantity }} x Rp. {{ number_format(item.price) }} @ {{ item.stockUnit }}
 						</td>
 						<td colspan="2"><b>Rp. {{ number_format(item.quantity * item.price) }}</b></td>
 					</tr>

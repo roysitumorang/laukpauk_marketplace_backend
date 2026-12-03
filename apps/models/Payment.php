@@ -19,37 +19,37 @@ class Payment extends ModelBase {
 	];
 
 	public $id;
-	public $user_id;
-	public $bank_account_id;
-	public $payer_bank;
-	public $payer_account_number;
+	public $userId;
+	public $bankAccountId;
+	public $payerBank;
+	public $payerAccountNumber;
 	public $amount;
 	public $status;
 	public $code;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
 	#[\Override]
 	function initialize() {
 		parent::initialize();
-		$this->belongsTo('user_id', User::class, 'id', [
+		$this->belongsTo('userId', User::class, 'id', [
 			'alias'    => 'user',
 			'reusable' => true,
 		]);
-		$this->belongsTo('bank_account_id', BankAccount::class, 'id', [
+		$this->belongsTo('bankAccountId', BankAccount::class, 'id', [
 			'alias'    => 'bankAccount',
 			'reusable' => true,
 		]);
 	}
 
-	function setPayerBank($payer_bank) {
-		$this->payer_bank = $payer_bank;
+	function setPayerBank($payerBank) {
+		$this->payerBank = $payerBank;
 	}
 
-	function setPayerAccountNumber($payer_account_number) {
-		$this->payer_account_number = $payer_account_number;
+	function setPayerAccountNumber($payerAccountNumber) {
+		$this->payerAccountNumber = $payerAccountNumber;
 	}
 
 	function setAmount($amount) {
@@ -73,18 +73,18 @@ class Payment extends ModelBase {
 
 	function validation() {
 		$validator = new Validation;
-		$validator->add(['payer_bank', 'payer_account_number', 'amount', 'status'], new PresenceOf([
+		$validator->add(['payerBank', 'payerAccountNumber', 'amount', 'status'], new PresenceOf([
 			'message' => [
-				'payer_bank'           => 'bank asal pembayaran harus diisi',
-				'payer_account_number' => 'nomor rekening asal pembayaran harus diisi',
-				'amount'               => 'jumlah pembayaran harus diisi',
-				'status'               => 'status pembayaran harus diisi',
+				'payerBank'          => 'bank asal pembayaran harus diisi',
+				'payerAccountNumber' => 'nomor rekening asal pembayaran harus diisi',
+				'amount'             => 'jumlah pembayaran harus diisi',
+				'status'             => 'status pembayaran harus diisi',
 			],
 		]));
-		$validator->add(['payer_account_number', 'amount'], new Digit([
+		$validator->add(['payerAccountNumber', 'amount'], new Digit([
 			'message' => [
-				'payer_account_number' => 'nomor rekening asal pembayaran harus dalam bentuk angka',
-				'amount'               => 'jumlah pembayaran harus dalam bentuk angka',
+				'payerAccountNumber' => 'nomor rekening asal pembayaran harus dalam bentuk angka',
+				'amount'             => 'jumlah pembayaran harus dalam bentuk angka',
 			],
 		]));
 		$validator->add('status', new InclusionIn([
@@ -94,7 +94,7 @@ class Payment extends ModelBase {
 		$validator->add('code', new Uniqueness([
 			'message' => 'kode pembayaran sudah ada',
 		]));
-		$validator->add('payer_bank', new InclusionIn([
+		$validator->add('payerBank', new InclusionIn([
 			'domain'  => BankAccount::BANKS,
 			'message' => 'bank asal transfer tidak valid',
 		]));

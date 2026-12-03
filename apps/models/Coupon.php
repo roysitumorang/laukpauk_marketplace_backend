@@ -17,26 +17,26 @@ class Coupon extends ModelBase {
 
 	public $id;
 	public $code;
-	public $effective_date;
-	public $expiry_date;
-	public $price_discount;
-	public $discount_type;
+	public $effectiveDate;
+	public $expiryDate;
+	public $priceDiscount;
+	public $discountType;
 	public $status;
-	public $multiple_use;
-	public $minimum_purchase;
-	public $release_id;
-	public $maximum_usage;
+	public $multipleUse;
+	public $minimumPurchase;
+	public $releaseId;
+	public $maximumUsage;
 	public $description;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
 	#[\Override]
 	function initialize() {
 		parent::initialize();
-		$this->hasMany('id', Order::class, 'coupon_id', ['alias' => 'orders']);
-		$this->belongsTo('release_id', Release::class, 'id', [
+		$this->hasMany('id', Order::class, 'couponId', ['alias' => 'orders']);
+		$this->belongsTo('releaseId', Release::class, 'id', [
 			'alias'    => 'release',
 			'reusable' => true,
 		]);
@@ -54,52 +54,52 @@ class Coupon extends ModelBase {
 
 	function validation() {
 		$validator = new Validation;
-		$validator->add(['code', 'effective_date', 'expiry_date', 'price_discount', 'discount_type', 'status', 'multiple_use', 'minimum_purchase', 'maximum_usage'], new PresenceOf([
+		$validator->add(['code', 'effectiveDate', 'expiryDate', 'priceDiscount', 'discountType', 'status', 'multipleUse', 'minimumPurchase', 'maximumUsage'], new PresenceOf([
 			'message' => [
-				'code'             => 'kode kupon harus diisi',
-				'effective_date'   => 'tanggal berlaku harus diisi',
-				'expiry_date'      => 'tanggal expired harus diisi',
-				'price_discount'   => 'diskon harus diisi',
-				'discount_type'    => 'tipe diskon harus diisi',
-				'status'           => 'status harus diisi',
-				'multiple_use'     => 'penggunaan harus diisi',
-				'minimum_purchase' => 'belanja minimal harus diisi',
-				'maximum_usage'    => 'pemakaian maksimal harus diisi',
+				'code'            => 'kode kupon harus diisi',
+				'effectiveDate'   => 'tanggal berlaku harus diisi',
+				'expiryDate'      => 'tanggal expired harus diisi',
+				'priceDiscount'   => 'diskon harus diisi',
+				'discountType'    => 'tipe diskon harus diisi',
+				'status'          => 'status harus diisi',
+				'multipleUse'     => 'penggunaan harus diisi',
+				'minimumPurchase' => 'belanja minimal harus diisi',
+				'maximumUsage'    => 'pemakaian maksimal harus diisi',
 			],
 		]));
-		$validator->add(['effective_date', 'expiry_date'], new Date([
+		$validator->add(['effectiveDate', 'expiryDate'], new Date([
 			'format'  => [
-				'effective_date' => 'Y-m-d',
-				'expiry_date'    => 'Y-m-d',
+				'effectiveDate' => 'Y-m-d',
+				'expiryDate'    => 'Y-m-d',
 			],
 			'message' => [
-				'effective_date' => 'tanggal berlaku tidak valid',
-				'expiry_date'    => 'tanggal expired tidak valid',
+				'effectiveDate' => 'tanggal berlaku tidak valid',
+				'expiryDate'    => 'tanggal expired tidak valid',
 			],
 		]));
-		$validator->add(['price_discount', 'minimum_purchase', 'maximum_usage'], new Digit([
+		$validator->add(['priceDiscount', 'minimumPurchase', 'maximumUsage'], new Digit([
 			'message' => [
-				'price_discount'   => 'diskon tidak valid',
-				'minimum_purchase' => 'belanja minimal tidak valid',
-				'maximum_usage'    => 'pemakaian maksimal tidak valid',
+				'priceDiscount'   => 'diskon tidak valid',
+				'minimumPurchase' => 'belanja minimal tidak valid',
+				'maximumUsage'    => 'pemakaian maksimal tidak valid',
 			],
 		]));
-		$validator->add(['discount_type', 'multiple_use', 'status'], new InclusionIn([
+		$validator->add(['discountType', 'multipleUse', 'status'], new InclusionIn([
 			'domain'  => [
-				'discount_type' => array_keys(static::DISCOUNT_TYPES),
-				'multiple_use'  => array_keys(static::USAGE_TYPES),
-				'status'        => array_keys(static::STATUS),
+				'discountType' => array_keys(static::DISCOUNT_TYPES),
+				'multipleUse'  => array_keys(static::USAGE_TYPES),
+				'status'       => array_keys(static::STATUS),
 			],
 			'message' => [
-				'discount_type' => 'tipe diskon tidak valid',
-				'multiple_use'  => 'penggunaan tidak valid',
-				'status'        => 'status tidak valid',
+				'discountType' => 'tipe diskon tidak valid',
+				'multipleUse'  => 'penggunaan tidak valid',
+				'status'       => 'status tidak valid',
 			],
 		]));
 		return $this->validate($validator);
 	}
 
 	function beforeSave() {
-		$this->release_id = $this->release_id ?: null;
+		$this->releaseId = $this->releaseId ?: null;
 	}
 }

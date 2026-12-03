@@ -9,10 +9,10 @@ use Exception;
 class FeedbackController extends ControllerBase {
 	function createAction() {
 		try {
-			$feedback             = new Feedback;
-			$feedback->content    = $this->post->content;
-			$feedback->created_by = $this->currentUser->id;
-			$feedback->created_at = $this->currentDatetime->format('Y-m-d H:i:s');
+			$feedback            = new Feedback;
+			$feedback->content   = $this->post->content;
+			$feedback->createdBy = $this->currentUser->id;
+			$feedback->createdAt = $this->currentDatetime->format('Y-m-d H:i:s');
 			if ($feedback->validation() && $feedback->create()) {
 				$this->_response['status']  = 1;
 				throw new Exception('Terima kasih!<br>Feedback telah disimpan.');

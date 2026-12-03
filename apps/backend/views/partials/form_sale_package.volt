@@ -6,7 +6,7 @@
 				<b>Nama :</b>
 			</td>
 			<td>
-				<input type="text" name="name" value="{{ sale_package.name }}" placeholder="Nama">
+				<input type="text" name="name" value="{{ salePackage.name }}" placeholder="Nama">
 			</td>
 		</tr>
 		<tr>
@@ -14,7 +14,7 @@
 				<b>Harga :</b>
 			</td>
 			<td>
-				<input type="text" name="price" value="{{ sale_package.price }}" placeholder="Harga">
+				<input type="text" name="price" value="{{ salePackage.price }}" placeholder="Harga">
 			</td>
 		</tr>
 		<tr>
@@ -22,7 +22,7 @@
 				<b>Stok :</b>
 			</td>
 			<td>
-				<input type="text" name="stock" value="{{ sale_package.stock }}" placeholder="Stok">
+				<input type="text" name="stock" value="{{ salePackage.stock }}" placeholder="Stok">
 			</td>
 		</tr>
 		<tr>
@@ -31,10 +31,10 @@
 			</td>
 			<td>
 				<input type="file" name="new_picture">
-				{% if sale_package.picture %}
-					<img src="/assets/image/{{ sale_package.picture | strtr(['.jpg': '300.jpg']) }}">
+				{% if salePackage.picture %}
+					<img src="/assets/image/{{ salePackage.picture | strtr(['.jpg': '300.jpg']) }}">
 					<br>
-					<a type="button" data-user-id="{{ sale_package.user_id }}" data-id="{{ sale_package.id }}" class="btn btn-danger delete-picture"><i class="fa fa-trash"></i> Hapus Gambar</a>
+					<a type="button" data-user-id="{{ salePackage.userId }}" data-id="{{ salePackage.id }}" class="btn btn-danger delete-picture"><i class="fa fa-trash"></i> Hapus Gambar</a>
 				{% endif %}
 			</td>
 		</tr>
@@ -44,17 +44,17 @@
 		</tr>
 	</table>
 </form>
-{% if sale_package.id %}
-	{% if !new_products.isEmpty() %}
-		<form method="POST" action="/admin/users/{{ user.id }}/sale_packages/{{ sale_package.id }}/products/create">
+{% if salePackage.id %}
+	{% if !newProducts.isEmpty() %}
+		<form method="POST" action="/admin/users/{{ user.id }}/sale_packages/{{ salePackage.id }}/products/create">
 			<table class="table table-striped">
 				<tr>
 					<td>
 						<b>Produk :</b>
 						<br>
 						<select name="new_product[user_product_id]">
-						{% for product in new_products %}
-							<option value="{{ product.user_product_id }}"{% if product.user_product_id == new_product.user_product_id %} selected{% endif %}>{{ product.name }} ({{ product.stock_unit }})</option>
+						{% for product in newProducts %}
+							<option value="{{ product.userProductId }}"{% if product.userProductId == newProduct.userProductId %} selected{% endif %}>{{ product.name }} ({{ product.stockUnit }})</option>
 						{% endfor %}
 						</select>
 					</td>
@@ -63,7 +63,7 @@
 						<br>
 						<select name="new_product[quantity]">
 						{% for quantity in quantities %}
-							<option value="{{ quantity }}"{% if quantity == new_product.quantity %} selected{% endif %}>{{ quantity }}</option>
+							<option value="{{ quantity }}"{% if quantity == newProduct.quantity %} selected{% endif %}>{{ quantity }}</option>
 						{% endfor %}
 						</select>
 					</td>
@@ -75,7 +75,7 @@
 			</table>
 		</form>
 	{% endif %}
-	<form method="POST" action="/admin/users/{{ user.id }}/sale_packages/{{ sale_package.id }}/products/update">
+	<form method="POST" action="/admin/users/{{ user.id }}/sale_packages/{{ salePackage.id }}/products/update">
 		<table class="table table-striped">
 			<tr>
 				<th>No</th>
@@ -84,10 +84,10 @@
 				<th>Quantity</th>
 				<th>#</th>
 			</tr>
-			{% for product in existing_products %}
+			{% for product in existingProducts %}
 			<tr>
 				<td>{{ product.rank }}</td>
-				<td>{{ product.name }} ({{ product.stock_unit }})</td>
+				<td>{{ product.name }} ({{ product.stockUnit }})</td>
 				<td>Rp. {{ product.price | number_format }}</td>
 				<td>
 					<select name="product[{{ product.id }}][quantity]">
@@ -96,7 +96,7 @@
 					{% endfor %}
 					</select>
 				</td>
-				<td><a data-user-id="{{ user.id }}" data-sale-package-id="{{ sale_package.id }}" data-id="{{ product.id }}" class="delete"><i class="fa fa-trash fa-2x"></i></a></td>
+				<td><a data-user-id="{{ user.id }}" data-sale-package-id="{{ salePackage.id }}" data-id="{{ product.id }}" class="delete"><i class="fa fa-trash fa-2x"></i></a></td>
 			</tr>
 			{% endfor %}
 			<tr>
@@ -109,7 +109,7 @@
 		</table>
 	</form>
 	<script>
-		{% if sale_package.picture %}
+		{% if salePackage.picture %}
 		document.querySelector('.delete-picture').addEventListener('click', event => {
 			if (event.preventDefault(), confirm('Anda yakin mau menghapus gambar ini ?')) {
 				let form = document.createElement('form');

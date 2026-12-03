@@ -14,14 +14,14 @@ class Role extends ModelBase {
 	public $id;
 	public $name;
 	public $description;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
 	#[\Override]
 	function initialize() {
 		parent::initialize();
-		$this->hasMany('id', User::class, 'role_id', ['alias' => 'users']);
+		$this->hasMany('id', User::class, 'roleId', ['alias' => 'users']);
 	}
 }

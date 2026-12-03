@@ -30,7 +30,7 @@
 						<tr>
 							<td>
 								<b>Dari :</b><br>
-								{{ current_user.name }}
+								{{ currentUser.name }}
 							</td>
 						</tr>
 						<tr>
@@ -40,14 +40,14 @@
 								<select name="role_id" id="role_id">
 									<option value="">Merchant + Buyer</option>
 									{% for role in roles %}
-										<option value="{{ role.id }}"{% if role.id == role_id %} selected{% endif %}>{{ role.name }} aja</option>
+										<option value="{{ role.id }}"{% if role.id == roleId %} selected{% endif %}>{{ role.name }} aja</option>
 									{% endfor %}
 								</select>
 								Member
 								<select name="user_id" id="user_id">
 									<option value="">Semua Member</option>
 									{% for user in users %}
-										<option value="{{ user.id }}"{% if user.id == user_id %} selected{% endif %}>{{ user.mobile_phone }} / {{ user.name }}</option>
+										<option value="{{ user.id }}"{% if user.id == userId %} selected{% endif %}>{{ user.mobilePhone }} / {{ user.name }}</option>
 									{% endfor %}
 								</select>
 							</td>
@@ -81,7 +81,7 @@
 		}).then(payload => {
 			let result = JSON.parse(payload), new_options = '<option value="">Semua Member</option>'
 			result.forEach(item => {
-				new_options += '<option value="' + item.id + '">' + item.mobile_phone + ' / ' + item.name + '</option>'
+				new_options += '<option value="' + item.id + '">' + item.mobilePhone + ' / ' + item.name + '</option>'
 			})
 			document.getElementById('user_id').innerHTML = new_options
 		})

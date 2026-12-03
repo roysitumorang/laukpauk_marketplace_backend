@@ -35,8 +35,8 @@
 										<td>
 											<strong>Group Produk</strong>
 											<select name="product_group_id">
-												{% for item in product_groups %}
-													<option value="{{ item.id }}"{% if item.id == product_group.id %} selected{% endif %}>{{ item.name }} ({{ item.total_products }})</option>
+												{% for item in productGroups %}
+													<option value="{{ item.id }}"{% if item.id == productGroup.id %} selected{% endif %}>{{ item.name }} ({{ item.total_products }})</option>
 												{% endfor %}
 											</select>
 											<br>
@@ -44,8 +44,8 @@
 											<strong>Kategori Produk</strong>
 											<select name="product_category_id">
 												<option value="">Semua Kategori</option>
-												{% for item in product_categories %}
-													<option value="{{ item.id }}"{% if item.id == product_category_id %} selected{% endif %}>{{ item.name }} ({{ item.total_products }})</option>
+												{% for item in productCategories %}
+													<option value="{{ item.id }}"{% if item.id == productCategoryId %} selected{% endif %}>{{ item.name }} ({{ item.total_products }})</option>
 												{% endfor %}
 											</select>
 											<strong>Nama Produk</strong>
@@ -58,20 +58,20 @@
 							{% if products %}
 								<div><i class="fa fa-plus"></i> Checklist produk yang ingin ditambahkan pada slot <strong>{{ group.name }}</strong></div>
 								<div><input type="checkbox" onclick="var checked=this.checked;document.querySelectorAll('input[type=checkbox]').forEach(function(item){item.checked=checked})"> <i>Check / Uncheck All</i> | <strong>Total Produk :</strong> {{ count(products) }}</div>
-								<form method="POST" action="/product_group_members/create/product_group_id:{{ product_group.id }}{% if product_category_id %}/product_category_id:{{ product_category_id }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}{% if page.current > 1 %}/page:{{ page.current }}{% endif %}">
+								<form method="POST" action="/product_group_members/create/product_group_id:{{ productGroup.id }}{% if productCategoryId %}/product_category_id:{{ productCategoryId }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}{% if page.current > 1 %}/page:{{ page.current }}{% endif %}">
 									<div class="row">
 									{% for product in products %}
 										<div class="col-md-3 panel">
 											<div class="panel-body panel-featured text-center">
-												<input type="checkbox" name="product_ids[]" value="{{ product.id }}"{% if in_array(product.id, product_ids) %} checked{% endif %}><br>
+												<input type="checkbox" name="product_ids[]" value="{{ product.id }}"{% if in_array(product.id, productIds) %} checked{% endif %}><br>
 												<img src="/assets/image/{% if product.picture %}{{ product.thumbnails[0] }}{% else %}no_picture_120.png{% endif %}" border="0" width="150" height="150"><br>
-												<strong>{{ product.name }}<br>({{ product.stock_unit }})</strong><br>
+												<strong>{{ product.name }}<br>({{ product.stockUnit }})</strong><br>
 												{% if !product.published %} <font color="#FF0000"><i class="fa fa-eye-slash"></i></font>{% endif %}
 											</div>
 										</div>
 									{% endfor %}
 									</div>
-									<a type="button" href="/product_group_members/index/product_group_id:{{ product_group.id }}" class="btn btn-default"><i class="fa fa-chevron-left"></i> Kembali</a>
+									<a type="button" href="/product_group_members/index/product_group_id:{{ productGroup.id }}" class="btn btn-default"><i class="fa fa-chevron-left"></i> Kembali</a>
 									<button type="submit" class="btn btn-primary"><i class="fa fa-checked"></i> Tambahkan</button>
 								</form>
 							{% else %}
@@ -87,7 +87,7 @@
 										{% if i == page.current %}
 										<b>{{ i }}</b>
 										{% else %}
-										<a href="/product_group_members/create/product_group_id:{{ product_group.id }}{% if product_category_id %}/product_category_id:{{ product_category_id }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}/page:{{ i }}">{{ i }}</a>
+										<a href="/product_group_members/create/product_group_id:{{ productGroup.id }}{% if productCategoryId %}/product_category_id:{{ productCategoryId }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}/page:{{ i }}">{{ i }}</a>
 										{% endif %}
 									{% endfor %}
 								</p>
