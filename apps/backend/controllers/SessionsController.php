@@ -10,9 +10,10 @@ class SessionsController extends ControllerBase {
 			return $this->response->redirect('/admin/home');
 		}
 		$next_url = $this->request->getQuery('next');
+		$email    = null;
 		if ($this->request->isPost()) {
 			$email    = $this->request->getPost('email', 'string');
-			$password = $this->request->getPost('password', 'string');
+			$password = $this->request->getPost('password');
 			$errors   = [];
 			if (!$this->security->checkToken()) {
 				$errors[] = 'Token form tidak valid';
@@ -28,7 +29,7 @@ class SessionsController extends ControllerBase {
 					'email'    => $email,
 					'role_ids' => [Role::SUPER_ADMIN, Role::ADMIN],
 				]]);
-				if ($user && $this->security->checkHash($password, $user->password)) {
+				if ($user && $user->verifyPassword($password)) {
 					$login_history          = new LoginHistory;
 					$login_history->user_id = $user->id;
 					$login_history->create();
@@ -40,9 +41,9 @@ class SessionsController extends ControllerBase {
 			foreach ($errors as $error) {
 				$this->flashSession->error($error);
 			}
-			$this->view->email = $email;
 		}
 		$this->view->setVars([
+			'email'     => $email,
 			'token_key' => $this->security->getTokenKey(),
 			'token'     => $this->security->getToken(),
 			'next_url'  => $next_url,

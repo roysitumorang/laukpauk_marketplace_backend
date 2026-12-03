@@ -39,13 +39,13 @@
 					<table class="table table-striped">
 						<tr>
 							<td>
-								<input type="checkbox" name="open_on_sunday" value="1"{% if merchant.open_on_sunday %} checked{% endif %}> Minggu
-								<input type="checkbox" name="open_on_monday" value="1"{% if merchant.open_on_monday %} checked{% endif %}> Senin
-								<input type="checkbox" name="open_on_tuesday" value="1"{% if merchant.open_on_tuesday %} checked{% endif %}> Selasa
-								<input type="checkbox" name="open_on_wednesday" value="1"{% if merchant.open_on_wednesday %} checked{% endif %}> Rabu
-								<input type="checkbox" name="open_on_thursday" value="1"{% if merchant.open_on_thursday %} checked{% endif %}> Kamis
-								<input type="checkbox" name="open_on_friday" value="1"{% if merchant.open_on_friday %} checked{% endif %}> Jumat
-								<input type="checkbox" name="open_on_saturday" value="1"{% if merchant.open_on_saturday %} checked{% endif %}> Sabtu
+								<input type="checkbox" name="open_on_sunday" value="1"> Minggu
+								<input type="checkbox" name="open_on_monday" value="1"> Senin
+								<input type="checkbox" name="open_on_tuesday" value="1"> Selasa
+								<input type="checkbox" name="open_on_wednesday" value="1"> Rabu
+								<input type="checkbox" name="open_on_thursday" value="1"> Kamis
+								<input type="checkbox" name="open_on_friday" value="1"> Jumat
+								<input type="checkbox" name="open_on_saturday" value="1"> Sabtu
 								<button type="submit" class="btn btn-danger"><i class="fa fa-exclamation-triangle"></i> SIMPAN UNTUK SEMUA MERCHANT</button>
 							</td>
 						</tr>
@@ -68,13 +68,13 @@
 								<td>
 									Hari :
 									<br>
-									<input type="checkbox" name="merchants[{{ merchant.id }}][open_on_sunday]" value="1"{% if merchant.open_on_sunday %} checked{% endif %}> Minggu
-									<input type="checkbox" name="merchants[{{ merchant.id }}][open_on_monday]" value="1"{% if merchant.open_on_monday %} checked{% endif %}> Senin
-									<input type="checkbox" name="merchants[{{ merchant.id }}][open_on_tuesday]" value="1"{% if merchant.open_on_tuesday %} checked{% endif %}> Selasa
-									<input type="checkbox" name="merchants[{{ merchant.id }}][open_on_wednesday]" value="1"{% if merchant.open_on_wednesday %} checked{% endif %}> Rabu
-									<input type="checkbox" name="merchants[{{ merchant.id }}][open_on_thursday]" value="1"{% if merchant.open_on_thursday %} checked{% endif %}> Kamis
-									<input type="checkbox" name="merchants[{{ merchant.id }}][open_on_friday]" value="1"{% if merchant.open_on_friday %} checked{% endif %}> Jumat
-									<input type="checkbox" name="merchants[{{ merchant.id }}][open_on_saturday]" value="1"{% if merchant.open_on_saturday %} checked{% endif %}> Sabtu
+									<input type="checkbox" name="merchants[{{ merchant.id }}][open_on_sunday]" value="1"> Minggu
+									<input type="checkbox" name="merchants[{{ merchant.id }}][open_on_monday]" value="1"> Senin
+									<input type="checkbox" name="merchants[{{ merchant.id }}][open_on_tuesday]" value="1"> Selasa
+									<input type="checkbox" name="merchants[{{ merchant.id }}][open_on_wednesday]" value="1"> Rabu
+									<input type="checkbox" name="merchants[{{ merchant.id }}][open_on_thursday]" value="1"> Kamis
+									<input type="checkbox" name="merchants[{{ merchant.id }}][open_on_friday]" value="1"> Jumat
+									<input type="checkbox" name="merchants[{{ merchant.id }}][open_on_saturday]" value="1"> Sabtu
 									<br>
 									Jam :
 									<br>

@@ -3,7 +3,7 @@
 namespace Application\Backend\Controllers;
 
 use Application\Models\BankAccount;
-use Application\Library\Paginator\Adapter\Resultset as Model;
+use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class BankAccountsController extends ControllerBase {
 	#[\Override]
@@ -17,10 +17,10 @@ class BankAccountsController extends ControllerBase {
 		$limit         = $this->config->per_page;
 		$current_page  = $this->dispatcher->getParam('page', 'int', 1);
 		$offset        = ($current_page - 1) * $limit;
-		$pagination    = new Model([
-			'data'  => BankAccount::find(['order' => 'bank']),
-			'limit' => $limit,
-			'page'  => $current_page,
+		$pagination    = new QueryBuilder([
+			'builder' => $this->modelsManager->createBuilder(['order' => 'bank'])->from(BankAccount::class),
+			'limit'   => $limit,
+			'page'    => $current_page,
 		])->paginate();
 		foreach ($pagination->items as $item) {
 			$item->writeAttribute('rank', ++$offset);

@@ -127,13 +127,13 @@ class UsersController extends ControllerBase {
 				COUNT(DISTINCT d.id) AS cancelled_orders
 			FROM
 				orders a
-				LEFT JOIN orders b ON a.buyer_id = b.buyer_id AND b.status = 0
-				LEFT JOIN orders c ON a.buyer_id = c.buyer_id AND c.status = 1
-				LEFT JOIN orders d ON a.buyer_id = d.buyer_id AND d.status = -1
+				LEFT JOIN orders b ON a.buyer_id = b.buyer_id AND a.merchant_id = b.merchant_id AND b.status = 0
+				LEFT JOIN orders c ON a.buyer_id = c.buyer_id AND a.merchant_id = c.merchant_id AND c.status = 1
+				LEFT JOIN orders d ON a.buyer_id = d.buyer_id AND a.merchant_id = d.merchant_id AND d.status = -1
 			WHERE
-				a.buyer_id = ?
+				a.buyer_id = ? AND a.merchant_id = ?
 QUERY
-			, Db::FETCH_OBJ, [$user->id]
+			, Db::FETCH_OBJ, [$user->id, $this->currentUser->id]
 		);
 		if ($user->avatar) {
 			$user->thumbnail = $user->getThumbnail(300, 300);

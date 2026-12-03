@@ -34,16 +34,13 @@ class City extends ModelBase {
 		]);
 	}
 
-	function onConstruct() {
-		$this->_filter = $this->getDI()->getFilter();
-	}
 
 	function setType($type) {
-		$this->type = $this->_filter->sanitize($type, ['string', 'trim']);
+		$this->type = $this->sanitize($type, ['string', 'trim']);
 	}
 
 	function setName($name) {
-		$this->name = $this->_filter->sanitize($name, ['string', 'trim']);
+		$this->name = $this->sanitize($name, ['string', 'trim']);
 	}
 
 	function validation() {

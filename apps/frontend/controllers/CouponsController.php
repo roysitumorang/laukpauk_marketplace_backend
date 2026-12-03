@@ -5,7 +5,7 @@ namespace Application\Frontend\Controllers;
 use Application\Models\Coupon;
 use DateTime;
 use IntlDateFormatter;
-use Application\Library\Paginator\Adapter\Resultset as Model;
+use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class CouponsController extends ControllerBase {
 	private $_date_formatter;
@@ -39,10 +39,10 @@ class CouponsController extends ControllerBase {
 			$conditions[0]               .= ' AND status = :status:';
 			$conditions['bind']['status'] = $current_status;
 		}
-		$paginator = new Model([
-			'data'  => Coupon::find($conditions),
-			'limit' => $limit,
-			'page'  => $current_page,
+		$paginator = new QueryBuilder([
+			'builder' => $this->modelsManager->createBuilder($conditions)->from(Coupon::class),
+			'limit'   => $limit,
+			'page'    => $current_page,
 		]);
 		$page    = $paginator->paginate();
 		$pages   = $this->_setPaginationRange($page);

@@ -7,9 +7,9 @@ use Phalcon\Db\Enum as Db;
 
 class ProductsController extends ControllerBase {
 	function indexAction() {
-		$merchant_id  = $this->dispatcher->getParam('merchant_id', 'int!');
-		$category_id  = $this->dispatcher->getParam('category_id', 'int!');
-		$current_page = $this->dispatcher->getParam('page', 'int!', 1);
+		$merchant_id  = $this->dispatcher->getParam('merchant_id', 'int');
+		$category_id  = $this->dispatcher->getParam('category_id', 'int');
+		$current_page = $this->dispatcher->getParam('page', 'int', 1);
 		$search_query = $this->dispatcher->getParam('keyword', 'string') ?: null;
 		$limit        = 10;
 		$params       = [];

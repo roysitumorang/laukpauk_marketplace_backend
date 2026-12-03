@@ -3,12 +3,12 @@
 namespace Application\Backend\Controllers;
 
 use Application\Models\{Role, User};
-use Application\Library\Paginator\Adapter\Resultset as Model;
+use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class OperationsController extends ControllerBase {
 	function indexAction() {
 		$limit          = $this->config->per_page;
-		$current_page   = $this->dispatcher->getParam('page', 'int!', 1);
+		$current_page   = $this->dispatcher->getParam('page', 'int', 1);
 		$offset         = ($current_page - 1) * $limit;
 		$search_query   = $this->dispatcher->getParam('keyword', 'string');
 		$business_hours = [];
@@ -25,10 +25,10 @@ class OperationsController extends ControllerBase {
 				$conditions['bind'][] = "%{$keyword}%";
 			}
 		}
-		$paginator = new Model([
-			'data'  => User::find($conditions),
-			'limit' => $limit,
-			'page'  => $current_page,
+		$paginator = new QueryBuilder([
+			'builder' => $this->modelsManager->createBuilder($conditions)->from(User::class),
+			'limit'   => $limit,
+			'page'    => $current_page,
 		]);
 		$page  = $paginator->paginate();
 		$pages = $this->_setPaginationRange($page);
@@ -79,13 +79,13 @@ class OperationsController extends ControllerBase {
 		if ($this->request->isPost()) {
 			$this->db->begin();
 			if ($this->db->execute('UPDATE users SET open_on_sunday = ?, open_on_monday = ?, open_on_tuesday = ?, open_on_wednesday = ?, open_on_thursday = ?, open_on_friday = ?, open_on_saturday = ? WHERE status = 1 AND role_id = ?', [
-				$this->request->getPost('open_on_sunday', 'int!') ? 1 : 0,
-				$this->request->getPost('open_on_monday', 'int!') ? 1 : 0,
-				$this->request->getPost('open_on_tuesday', 'int!') ? 1 : 0,
-				$this->request->getPost('open_on_wednesday', 'int!') ? 1 : 0,
-				$this->request->getPost('open_on_thursday', 'int!') ? 1 : 0,
-				$this->request->getPost('open_on_friday', 'int!') ? 1 : 0,
-				$this->request->getPost('open_on_saturday', 'int!') ? 1 : 0,
+				$this->request->getPost('open_on_sunday', 'int') ? 1 : 0,
+				$this->request->getPost('open_on_monday', 'int') ? 1 : 0,
+				$this->request->getPost('open_on_tuesday', 'int') ? 1 : 0,
+				$this->request->getPost('open_on_wednesday', 'int') ? 1 : 0,
+				$this->request->getPost('open_on_thursday', 'int') ? 1 : 0,
+				$this->request->getPost('open_on_friday', 'int') ? 1 : 0,
+				$this->request->getPost('open_on_saturday', 'int') ? 1 : 0,
 				Role::MERCHANT,
 			])) {
 				$this->flashSession->success('Update hari operasional untuk semua Merchant berhasil.');

@@ -42,7 +42,7 @@
 											{% else %}
 											<select id="category_id">
 												{% for category in categories %}
-												<option value="{{ category.id }}"{% if category.id == user_product.product.category.id %} selected{% endif %}>{{ category.name }}</option>
+												<option value="{{ category.id }}"{% if user_product.product and category.id == user_product.product.category.id %} selected{% endif %}>{{ category.name }}</option>
 												{% endfor %}
 											</select>
 											{% endif %}
@@ -56,7 +56,7 @@
 											{% else %}
 											<select name="product_id" id="product_id">
 												{% for product in current_products %}
-												<option value="{{ product.id }}"{% if product.id == user_product.product.id %} selected{% endif %}>{{ product.name }} ({{ product.stock_unit }})</option>
+												<option value="{{ product.id }}"{% if product.id == user_product.product_id %} selected{% endif %}>{{ product.name }} ({{ product.stock_unit }})</option>
 												{% endfor %}
 											</select>
 											{% endif %}

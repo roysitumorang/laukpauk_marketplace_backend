@@ -115,6 +115,7 @@ QUERY
 	}
 
 	function createAction() {
+		$device_token = $this->_post->device_token ?? null;
 		try {
 			if (!$this->request->isPost()) {
 				throw new \Exception('Request tidak valid!');
@@ -136,12 +137,12 @@ QUERY
 			if (!filter_var($this->_post->delivery->hour, FILTER_VALIDATE_INT)) {
 				throw new \Exception('Order Anda tidak valid!');
 			}
-			if ($this->_post->device_token) {
-				if (strlen($this->_post->device_token) === 36 && !$this->_current_user->device_token) {
-					$device = Device::findFirstByToken($this->_post->device_token);
+			if ($device_token) {
+				if (strlen($device_token) === 36 && !$this->_current_user->device_token) {
+					$device = Device::findFirstByToken($device_token);
 					if (!$device) {
 						$device             = new Device;
-						$device->token      = $this->_post->device_token;
+						$device->token      = $device_token;
 						$device->user_id    = $this->_current_user->id;
 						$device->created_by = $this->_current_user->id;
 						$device->create();
@@ -150,12 +151,12 @@ QUERY
 						$device->updated_by = $this->_current_user->id;
 						$device->update();
 					}
-				} else if ($this->_post->device_token != $this->_current_user->device_token) {
-					$old_owner = User::findFirst(['id != ?0 AND device_token = ?1', 'bind' => [$this->_current_user->id, $this->_post->device_token]]);
+				} else if ($device_token != $this->_current_user->device_token) {
+					$old_owner = User::findFirst(['id != ?0 AND device_token = ?1', 'bind' => [$this->_current_user->id, $device_token]]);
 					if ($old_owner) {
 						$old_owner->assign(['device_token' => null])->update();
 					}
-					$this->_current_user->assign(['device_token' => $this->_post->device_token])->update();
+					$this->_current_user->assign(['device_token' => $device_token])->update();
 					$this->_current_user->getDevices()->delete();
 				}
 			}

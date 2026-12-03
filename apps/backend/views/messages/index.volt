@@ -51,9 +51,9 @@
 						<tr style="font-weight:{% if message.read_at %}normal{% else %}bold{% endif %}">
 							<td>{{ message.rank }}</td>
 							<td>{{ message.sender.name }}</td>
-							<td>{{ date_format(message.created_at, '%A, %d %B %Y - %H:%M:%S') }}</td>
+							<td>{{ message.created_at | datetime }}</td>
 							<td><a href="/admin/messages/show/{{ message.id }}">{{ message.subject }}</a></td>
-							<td><a href="/admin/messages/show/{{ message.id }}">{{ truncate(message.body, 80, '....') }}</a></td>
+							<td><a href="/admin/messages/show/{{ message.id }}">{{ message.body | slice(0, 80) }}{% if message.body | length > 80 %}....{% endif %}</a></td>
 							<td><a href="javascript:void(0)" data-id="{{ message.id }}" class="delete" title="Hapus"><i class="fa fa-trash-o fa-2x"></i></a></td>
 						</tr>
 					{% elsefor %}

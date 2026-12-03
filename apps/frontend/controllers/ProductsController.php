@@ -7,7 +7,7 @@ use Application\Models\ProductCategory;
 use Application\Models\UserProduct;
 use Phalcon\Db\Enum as Db;
 use Exception;
-use Application\Library\Paginator\Adapter\Resultset as Model;
+use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class ProductsController extends ControllerBase {
 	function indexAction() {
@@ -39,10 +39,10 @@ class ProductsController extends ControllerBase {
 			$conditions['bind']['name'] = '%' . $keyword . '%';
 			$next                      .= "/keyword:{$keyword}";
 		}
-		$paginator = new Model([
-			'data'  => Product::find($conditions),
-			'limit' => $limit,
-			'page'  => $current_page,
+		$paginator = new QueryBuilder([
+			'builder' => $this->modelsManager->createBuilder($conditions)->from(Product::class),
+			'limit'   => $limit,
+			'page'    => $current_page,
 		]);
 		$page     = $paginator->paginate();
 		$pages    = $this->_setPaginationRange($page);

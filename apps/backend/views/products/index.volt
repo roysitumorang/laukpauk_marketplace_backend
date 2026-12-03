@@ -24,23 +24,23 @@
 			<div class="panel-body">
 				<!-- Content //-->
 				{{ flashSession.output() }}
-				{{ form_legacy('/admin/products/index', 'method': 'GET', 'id': 'search') }}
+				{{ tag.form(['action': '/admin/products/index', 'method': 'GET', 'id': 'search']) }}
 					<table class="table table-striped">
 						<tr>
 							<td>
 								<b>Kategori :</b>
 								<br>
-								{{ select(['category_id', categories, 'value': category_id, 'useEmpty': true, 'emptyText': '- semua kategori -', 'emptyValue': '']) }}
+								{{ tag.selectField('category_id', categories, category_id, [], null, '- semua kategori -') }}
 							</td>
 							<td>
 								<b>Status :</b>
 								<br>
-								{{ select(['published', ['Tersembunyi', 'Tampil'], 'value': published, 'useEmpty': true, 'emptyText': '- semua -', 'emptyValue': '']) }}
+								{{ tag.selectField('published', ['Tersembunyi', 'Tampil'], published, [], null, '- semua -') }}
 							</td>
 							<td>
 								<b>ID / Nama :</b>
 								<br>
-								{{ text_field('keyword', 'value': keyword, 'placeholder': 'ID / Nama') }}
+								{{ tag.inputText('keyword', keyword, ['placeholder': 'ID / Nama']) }}
 							</td>
 							<td>
 								<br>
@@ -49,7 +49,7 @@
 							</td>
 						</tr>
 					</table>
-				{{ endForm() }}
+				{{ tag.close('form') }}
 				{% if pagination.total_items %}
 				<span style="float:right"><strong>Total : {{ pagination.total_items }} produk</strong></span>
 				{% endif %}

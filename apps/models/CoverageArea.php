@@ -31,7 +31,7 @@ class CoverageArea extends ModelBase {
 	}
 
 	function setShippingCost($shipping_cost) {
-		$this->shipping_cost = $this->getDI()->getFilter()->sanitize($shipping_cost, 'int', 0);
+		$this->shipping_cost = $this->sanitize($shipping_cost, 'int');
 	}
 
 	function validation() {

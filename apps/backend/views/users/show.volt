@@ -104,10 +104,12 @@
 									<td><i class="fa fa-check-circle-o"></i> Tanggal / IP Pendaftaran / Aktivasi </td>
 									<td>{{ user.created_at }} /{{ user.registration_ip }} / {{ user.activated_at | orElse('Belum aktif') }}
 								</tr>
+								{% if total is not empty %}
 								<tr>
 									<td><i class="fa fa-shopping-bag"></i> Total Order / Pending / Completed / Cancelled</td>
 									<td>{{ total['orders'] }} / {{ total['pending_orders'] }} / {{ total['completed_orders'] }} / {{ total['cancelled_orders'] }}</td>
 								</tr>
+								{% endif %}
 								{% if user.role.name == 'Merchant' %}
 								<tr>
 									<td><i class="fa fa-gift"></i> Total Produk</td>

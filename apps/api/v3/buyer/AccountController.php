@@ -2,10 +2,10 @@
 
 namespace Application\Api\V3\Buyer;
 
+use Application\Library\Auth\BuyerAccessToken;
 use Application\Models\{Device, LoginHistory, Role, User, Village};
 use Ds\Set;
 use Phalcon\Db\Enum as Db;
-use Phalcon\Encryption\Crypt;
 
 class AccountController extends ControllerBase {
 	#[\Override]
@@ -16,6 +16,7 @@ class AccountController extends ControllerBase {
 	}
 
 	function createAction() {
+		$device_token = $this->_post->device_token ?? null;
 		try {
 			if (!$this->request->isPost()) {
 				throw new \Exception('Request tidak valid!');
@@ -31,12 +32,12 @@ class AccountController extends ControllerBase {
 			$user->setMobilePhone($this->_post->mobile_phone);
 			$user->setDeposit(0);
 			$user->role_id = Role::BUYER;
-			if ($this->_post->device_token && strlen($this->_post->device_token) > 36) {
-				$old_owner = User::findFirstByDeviceToken($this->_post->device_token);
+			if ($device_token && strlen($device_token) > 36) {
+				$old_owner = User::findFirstByDeviceToken($device_token);
 				if ($old_owner) {
 					$old_owner->assign(['device_token' => null])->update();
 				}
-				$user->setDeviceToken($this->_post->device_token);
+				$user->setDeviceToken($device_token);
 			}
 			if (!$user->validation() || !$user->create()) {
 				$errors = new Set;
@@ -47,12 +48,12 @@ class AccountController extends ControllerBase {
 				}
 				throw new \Exception($errors->join('<br>'));
 			}
-			if ($this->_post->device_token && strlen($this->_post->device_token) === 36 && !$user->device_token) {
-				$device = Device::findFirstByToken($this->_post->device_token);
+			if ($device_token && strlen($device_token) === 36 && !$user->device_token) {
+				$device = Device::findFirstByToken($device_token);
 				if (!$device) {
 					$device             = new Device;
 					$device->user       = $user;
-					$device->token      = $this->_post->device_token;
+					$device->token      = $device_token;
 					$device->created_by = $user->id;
 					$device->create();
 				} else {
@@ -79,7 +80,6 @@ class AccountController extends ControllerBase {
 				throw new \Exception('Token aktivasi tidak valid!');
 			}
 			$user->activate();
-			$crypt        = new Crypt(cipher: 'aes-256-cfb', useSigning: false);
 			$current_user = [
 				'id'           => $user->id,
 				'name'         => $user->name,
@@ -106,11 +106,7 @@ class AccountController extends ControllerBase {
 			$payload                                 = ['api_key' => $user->api_key];
 			$this->_response['status']               = 1;
 			$this->_response['message']              = 'Aktivasi account berhasil!';
-			$this->_response['data']['access_token'] = strtr($crypt->encryptBase64(json_encode($payload), $this->config->encryption_key), [
-				'+' => '-',
-				'/' => '_',
-				'=' => ',',
-			]);
+			$this->_response['data']['access_token'] = new BuyerAccessToken($this->config->encryption_key)->issue($payload);
 			$this->_response['data']['current_user'] = $current_user;
 		} catch (\Exception $e) {
 			$this->_response['message'] = $e->getMessage();
@@ -120,6 +116,7 @@ class AccountController extends ControllerBase {
 	}
 
 	function updateAction() {
+		$device_token = $this->_post->device_token ?? null;
 		try {
 			if ($this->request->isOptions()) {
 				$provinces    = [];
@@ -220,13 +217,13 @@ QUERY
 				}
 				throw new \Exception($errors->join('<br>'));
 			}
-			if ($this->_post->device_token) {
-				if (strlen($this->_post->device_token) === 36 && !$this->_current_user->device_token) {
-					$device = Device::findFirstByToken($this->_post->device_token);
+			if ($device_token) {
+				if (strlen($device_token) === 36 && !$this->_current_user->device_token) {
+					$device = Device::findFirstByToken($device_token);
 					if (!$device) {
 						$device             = new Device;
 						$device->user       = $this->_current_user;
-						$device->token      = $this->_post->device_token;
+						$device->token      = $device_token;
 						$device->created_by = $this->_current_user->id;
 						$device->create();
 					} else {
@@ -234,12 +231,12 @@ QUERY
 						$device->updated_by = $this->_current_user->id;
 						$device->update();
 					}
-				} else if ($this->_post->device_token != $this->_current_user->device_token) {
-					$old_owner = User::findFirst(['id != ?0 AND device_token = ?1', 'bind' => [$this->_current_user->id, $this->_post->device_token]]);
+				} else if ($device_token != $this->_current_user->device_token) {
+					$old_owner = User::findFirst(['id != ?0 AND device_token = ?1', 'bind' => [$this->_current_user->id, $device_token]]);
 					if ($old_owner) {
 						$old_owner->assign(['device_token' => null])->update();
 					}
-					$this->_current_user->assign(['device_token' => $this->_post->device_token])->update();
+					$this->_current_user->assign(['device_token' => $device_token])->update();
 					$this->_current_user->getDevices()->delete();
 				}
 			}
@@ -277,6 +274,7 @@ QUERY
 	}
 
 	function authorizeAction() {
+		$device_token = $this->_post->device_token ?? null;
 		try {
 			$errors = new Set;
 			if (!$this->_post->mobile_phone) {
@@ -289,16 +287,16 @@ QUERY
 				throw new \Exception($errors->join('<br>'));
 			}
 			$user = User::findFirst(['status = 1 AND role_id = ?0 AND mobile_phone = ?1', 'bind' => [Role::BUYER, $this->_post->mobile_phone]]);
-			if (!$user || !$this->security->checkHash($this->_post->password, $user->password)) {
+			if (!$user || !$user->verifyPassword($this->_post->password ?? null)) {
 				throw new \Exception('Nomor HP dan/atau password salah!');
 			}
-			if ($this->_post->device_token) {
-				if (strlen($this->_post->device_token) === 36 && !$user->device_token) {
-					$device = Device::findFirstByToken($this->_post->device_token);
+			if ($device_token) {
+				if (strlen($device_token) === 36 && !$user->device_token) {
+					$device = Device::findFirstByToken($device_token);
 					if (!$device) {
 						$device             = new Device;
 						$device->user       = $user;
-						$device->token      = $this->_post->device_token;
+						$device->token      = $device_token;
 						$device->created_by = $user->id;
 						$device->create();
 					} else if ($device->user_id != $user->id) {
@@ -306,16 +304,15 @@ QUERY
 						$device->updated_by = $user->id;
 						$device->update();
 					}
-				} else if ($this->_post->device_token != $user->device_token) {
-					$old_owner = User::findFirst(['id != ?0 AND device_token = ?1', 'bind' => [$user->id, $this->_post->device_token]]);
+				} else if ($device_token != $user->device_token) {
+					$old_owner = User::findFirst(['id != ?0 AND device_token = ?1', 'bind' => [$user->id, $device_token]]);
 					if ($old_owner) {
 						$old_owner->assign(['device_token' => null])->update();
 					}
-					$user->assign(['device_token' => $this->_post->device_token])->update();
+					$user->assign(['device_token' => $device_token])->update();
 					$user->getDevices()->delete();
 				}
 			}
-			$crypt                  = new Crypt(cipher: 'aes-256-cfb', useSigning: false);
 			$login_history          = new LoginHistory;
 			$login_history->user_id = $user->id;
 			$login_history->create();
@@ -344,11 +341,7 @@ QUERY
 			];
 			$payload                                 = ['api_key' => $user->api_key];
 			$this->_response['status']               = 1;
-			$this->_response['data']['access_token'] = strtr($crypt->encryptBase64(json_encode($payload), $this->config->encryption_key), [
-				'+' => '-',
-				'/' => '_',
-				'=' => ',',
-			]);
+			$this->_response['data']['access_token'] = new BuyerAccessToken($this->config->encryption_key)->issue($payload);
 			$this->_response['data']['current_user'] = $current_user;
 		} catch (\Exception $e) {
 			$this->_response['message'] = $e->getMessage();

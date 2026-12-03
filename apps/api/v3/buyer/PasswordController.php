@@ -2,8 +2,8 @@
 
 namespace Application\Api\V3\Buyer;
 
+use Application\Library\Auth\BuyerAccessToken;
 use Application\Models\{Device, Role, User};
-use Phalcon\Encryption\Crypt;
 
 class PasswordController extends ControllerBase {
 	#[\Override]
@@ -14,11 +14,12 @@ class PasswordController extends ControllerBase {
 	}
 
 	function saveAction() {
+		$device_token = $this->_post->device_token ?? null;
 		try {
 			if (!$this->_post->old_password) {
 				throw new \Exception('Password Lama harus diisi.');
 			}
-			if (!$this->security->checkHash($this->_post->old_password, $this->_current_user->password)) {
+			if (!$this->_current_user->verifyPassword($this->_post->old_password ?? null)) {
 				throw new \Exception('Password Lama salah.');
 			}
 			if (!$this->_post->new_password) {
@@ -27,13 +28,13 @@ class PasswordController extends ControllerBase {
 			$this->_current_user->setNewPassword($this->_post->new_password);
 			$this->_current_user->setNewPasswordConfirmation($this->_post->new_password);
 			if ($this->_current_user->validation() && $this->_current_user->update()) {
-				if ($this->_post->device_token) {
-					if (strlen($this->_post->device_token) === 36 && !$this->_current_user->device_token) {
-						$device = Device::findFirstByToken($this->_post->device_token);
+				if ($device_token) {
+					if (strlen($device_token) === 36 && !$this->_current_user->device_token) {
+						$device = Device::findFirstByToken($device_token);
 						if (!$device) {
 							$device             = new Device;
 							$device->user_id    = $this->_current_user->id;
-							$device->token      = $this->_post->device_token;
+							$device->token      = $device_token;
 							$device->created_by = $this->_current_user->id;
 							$device->create();
 						} else if ($device->user_id != $this->_current_user->id) {
@@ -41,12 +42,12 @@ class PasswordController extends ControllerBase {
 							$device->updated_by = $this->_current_user->id;
 							$device->update();
 						}
-					} else if ($this->_post->device_token != $this->_current_user->device_token) {
-						$old_owner = User::findFirst(['id != ?0 AND device_token = ?1', 'bind' => [$this->_current_user->id, $this->_post->device_token]]);
+					} else if ($device_token != $this->_current_user->device_token) {
+						$old_owner = User::findFirst(['id != ?0 AND device_token = ?1', 'bind' => [$this->_current_user->id, $device_token]]);
 						if ($old_owner) {
 							$old_owner->assign(['device_token' => null])->update();
 						}
-						$this->_current_user->assign(['device_token' => $this->_post->device_token])->update();
+						$this->_current_user->assign(['device_token' => $device_token])->update();
 						$this->_current_user->getDevices()->delete();
 					}
 				}
@@ -80,6 +81,7 @@ class PasswordController extends ControllerBase {
 	}
 
 	function resetAction() {
+		$device_token = $this->_post->device_token ?? null;
 		try {
 			if (!$this->_post->password_reset_token || !($user = User::findFirst(['status = 1 AND role_id = ?0 AND password_reset_token = ?1', 'bind' => [Role::BUYER, $this->_post->password_reset_token]]))) {
 				throw new \Exception('Token reset password tidak valid!.');
@@ -88,13 +90,13 @@ class PasswordController extends ControllerBase {
 				throw new \Exception('Password baru harus diisi.');
 			}
 			if ($user->resetPassword($this->_post->new_password)) {
-				if ($this->_post->device_token) {
-					if (strlen($this->_post->device_token) === 36 && !$user->device_token) {
-						$device = Device::findFirstByToken($this->_post->device_token);
+				if ($device_token) {
+					if (strlen($device_token) === 36 && !$user->device_token) {
+						$device = Device::findFirstByToken($device_token);
 						if (!$device) {
 							$device             = new Device;
 							$device->user_id    = $user->id;
-							$device->token      = $this->_post->device_token;
+							$device->token      = $device_token;
 							$device->created_by = $user->id;
 							$device->create();
 						} else if ($device->user_id != $user->id) {
@@ -102,16 +104,15 @@ class PasswordController extends ControllerBase {
 							$device->updated_by = $user->id;
 							$device->update();
 						}
-					} else if ($this->_post->device_token != $user->device_token) {
-						$old_owner = User::findFirst(['id != ?0 AND device_token = ?1', 'bind' => [$this->_current_user->id, $this->_post->device_token]]);
+					} else if ($device_token != $user->device_token) {
+						$old_owner = User::findFirst(['id != ?0 AND device_token = ?1', 'bind' => [$this->_current_user->id, $device_token]]);
 						if ($old_owner) {
 							$old_owner->assign(['device_token' => null])->update();
 						}
-						$user->assign(['device_token' => $this->_post->device_token])->update();
+						$user->assign(['device_token' => $device_token])->update();
 						$user->getDevices()->delete();
 					}
 				}
-				$crypt        = new Crypt(cipher: 'aes-256-cfb', useSigning: false);
 				$current_user = [
 					'id'           => $user->id,
 					'name'         => $user->name,
@@ -126,10 +127,6 @@ class PasswordController extends ControllerBase {
 						'id'   => $user->village->id,
 						'name' => $user->village->name,
 					],
-					'subdistrict'  => [
-						'id'   => $user->village->subdistrict->id,
-						'name' => $user->village->subdistrict->name,
-					],
 					'city'         => [
 						'id'   => $user->village->subdistrict->city->id,
 						'name' => $user->village->subdistrict->city->name,
@@ -141,11 +138,7 @@ class PasswordController extends ControllerBase {
 				];
 				$payload                                 = ['api_key' => $user->api_key];
 				$this->_response['status']               = 1;
-				$this->_response['data']['access_token'] = strtr($crypt->encryptBase64(json_encode($payload), $this->config->encryption_key), [
-					'+' => '-',
-					'/' => '_',
-					'=' => ',',
-				]);
+				$this->_response['data']['access_token'] = new BuyerAccessToken($this->config->encryption_key)->issue($payload);
 				$this->_response['data']['current_user'] = $current_user;
 				throw new \Exception('Reset password berhasil!');
 			}

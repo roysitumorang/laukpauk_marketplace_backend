@@ -129,6 +129,7 @@ class UsersController extends ControllerBase {
 			$this->flashSession->error('Data tidak ditemukan.');
 			return $this->response->redirect('/admin/users');
 		}
+		$total = [];
 		if ($user->role_id == Role::BUYER) {
 			$total = [
 				'orders'           => $user->countBuyerOrders(),

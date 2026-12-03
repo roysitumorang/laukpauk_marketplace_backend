@@ -156,11 +156,9 @@ class UserProductsController extends ControllerBase {
 		$this->view->user_products    = $user_products;
 		$this->view->categories       = $categories;
 		$this->view->products         = $products;
-		$this->view->current_products = $categories ? $products[$categories[0]->id] : null;
+		$this->view->current_products = $categories ? $products[$categories[0]->id] : [];
 		$this->view->keyword          = $search_query;
 		$this->view->next             = $this->request->getServer('REQUEST_URI');
-		if ($user_product) {
-			$this->view->user_product = $user_product;
-		}
+		$this->view->user_product     = $user_product ?? new UserProduct();
 	}
 }

@@ -100,8 +100,7 @@ class Module implements ModuleDefinitionInterface {
 						->addFunction('strtotime', 'strtotime')
 						->addFunction('in_array', 'in_array')
 						->addFunction('strip_tags', 'strip_tags')
-						->addFunction('substr', 'substr')
-						->addFunction('strftime', 'strftime');
+						->addFunction('substr', 'substr');
 					return $volt;
 				},
 			]);

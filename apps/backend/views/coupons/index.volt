@@ -24,20 +24,20 @@
 			<div class="panel-body">
 				<!-- Content //-->
 				{{ flashSession.output() }}
-				{{ form_legacy('/admin/coupons/index', 'method': 'GET', 'id': 'search') }}
+				{{ tag.form(['action': '/admin/coupons/index', 'method': 'GET', 'id': 'search']) }}
 					<table class="table table-striped">
 						<tr>
 							<td>
 								<b>Cari berdasarkan :</b>
-								{{ text_field('keyword', 'value': keyword, 'size': 30, 'placeholder': 'Kode Kupon') }}
+								{{ tag.inputText('keyword', keyword, ['size': 30, 'placeholder': 'Kode Kupon']) }}
 								<b>Status :</b>
-								{{ select(['status', coupon_status, 'value': current_status, 'useEmpty': true, 'emptyText': '- semua -', 'emptyValue': '']) }}
+								{{ tag.selectField('status', coupon_status, current_status, [], null, '- semua -') }}
 								<button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> CARI</button>
 								<a type="button" href="/admin/coupons/create" class="btn btn-primary"><i class="fa fa-plus-square"></i> Tambah Kupon</a>
 							</td>
 						</tr>
 					</table>
-				{{ endForm() }}
+				{{ tag.close('form') }}
 				<table class="table table-striped">
 					<thead>
 						<tr>

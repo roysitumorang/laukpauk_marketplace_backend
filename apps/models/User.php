@@ -3,6 +3,7 @@
 namespace Application\Models;
 
 use Phalcon\Annotations\Models\MetaData\Source;
+use Application\Library\Security\LegacyPassword;
 use Application\Models\Enum\UserStatus;
 use Imagick;
 use Phalcon\Http\Request\File;
@@ -74,9 +75,7 @@ class User extends ModelBase {
 	public $updated_at;
 
 	function onConstruct() {
-		$di                   = $this->getDI();
-		$this->_upload_config = $di->getConfig()->upload;
-		$this->_filter        = $di->getFilter();
+		$this->_upload_config = $this->getDI()->getConfig()->upload;
 	}
 
 	#[\Override]
@@ -123,7 +122,7 @@ class User extends ModelBase {
 	}
 
 	function setMerchantNote($merchant_note) {
-		$this->merchant_note = $this->_filter->sanitize($merchant_note, 'trim') ?: null;
+		$this->merchant_note = $this->sanitize($merchant_note, 'trim') ?: null;
 	}
 
 	function setMinimumPurchase($minimum_purchase) {
@@ -139,25 +138,53 @@ class User extends ModelBase {
 	}
 
 	function setName($name) {
-		$this->name = $this->_filter->sanitize($name, ['string', 'trim']);
+		$this->name = $this->sanitize($name, ['string', 'trim']);
 	}
 
 	function setEmail($email) {
 		if ($email) {
-			$this->email = $this->_filter->sanitize($email, ['string', 'trim']);
+			$this->email = $this->sanitize($email, ['string', 'trim']);
 		}
 	}
 
-	function setNewPassword($new_password) {
-		if ($new_password) {
-			$this->new_password = $this->_filter->sanitize($new_password, ['string', 'trim']);
+	/**
+	 * Passwords are hashed exactly as typed; they are never sanitized.
+	 */
+	function setNewPassword(#[\SensitiveParameter] $new_password) {
+		if (is_string($new_password) && $new_password !== '') {
+			$this->new_password = $new_password;
 		}
 	}
 
-	function setNewPasswordConfirmation($new_password_confirmation) {
-		if ($new_password_confirmation) {
-			$this->new_password_confirmation = $this->_filter->sanitize($new_password_confirmation, ['string', 'trim']);
+	function setNewPasswordConfirmation(#[\SensitiveParameter] $new_password_confirmation) {
+		if (is_string($new_password_confirmation) && $new_password_confirmation !== '') {
+			$this->new_password_confirmation = $new_password_confirmation;
 		}
+	}
+
+	/**
+	 * Checks a login password. A hash created before passwords stopped being
+	 * sanitized is matched against the old form once and then replaced by a
+	 * hash of the password as typed.
+	 */
+	function verifyPassword(#[\SensitiveParameter] mixed $password): bool {
+		if (!is_string($password) || $password === '' || !$this->password) {
+			return false;
+		}
+		$security = $this->getDI()->getShared('security');
+		if ($security->checkHash($password, $this->password)) {
+			return true;
+		}
+		$legacy = LegacyPassword::variant($password);
+		if ($legacy === $password || !$security->checkHash($legacy, $this->password)) {
+			return false;
+		}
+		$this->password = $security->hash($password);
+		$this->getWriteConnection()->updateAsDict($this->getSource(), ['password' => $this->password], [
+			'conditions' => 'id = ?',
+			'bind'       => [$this->id],
+		]);
+		return true;
 	}
 
 	function setChangePassword(bool $change_password = false) {
@@ -166,12 +193,13 @@ class User extends ModelBase {
 
 	function setAddress($address) {
 		if ($address) {
-			$this->address = $this->_filter->sanitize($address, ['string', 'trim']);
+			$this->address = $this->sanitize($address, ['string', 'trim']);
 		}
 	}
 
 	function setMobilePhone($mobile_phone) {
-		$this->mobile_phone = $this->_filter->sanitize($mobile_phone, 'int');
+		// digits, '+' and '-' only; a cast to int would drop the leading zero
+		$this->mobile_phone = $this->sanitize($mobile_phone, ['regex' => ['/[^0-9+-]/', '']]);
 	}
 
 	function setDeviceToken($device_token) {
@@ -179,12 +207,12 @@ class User extends ModelBase {
 	}
 
 	function setStatus($status) {
-		$this->status = $this->_filter->sanitize($status, 'int');
+		$this->status = $this->sanitize($status, 'int');
 	}
 
 	function setActivatedAt($activated_at) {
 		if ($activated_at) {
-			$this->activated_at = $this->_filter->sanitize($activated_at, ['string', 'trim']);
+			$this->activated_at = $this->sanitize($activated_at, ['string', 'trim']);
 		}
 	}
 
@@ -202,7 +230,7 @@ class User extends ModelBase {
 
 	function setCompany($company) {
 		if ($company) {
-			$this->company = $this->_filter->sanitize($company, ['string', 'trim']);
+			$this->company = $this->sanitize($company, ['string', 'trim']);
 		}
 	}
 
@@ -214,7 +242,7 @@ class User extends ModelBase {
 
 	function setDateOfBirth($date_of_birth) {
 		if ($date_of_birth) {
-			$this->date_of_birth = $this->_filter->sanitize($date_of_birth, ['string', 'trim']);
+			$this->date_of_birth = $this->sanitize($date_of_birth, ['string', 'trim']);
 		}
 	}
 
@@ -275,23 +303,23 @@ class User extends ModelBase {
 	}
 
 	function setLatitude($latitude) {
-		$this->latitude = $this->_filter->sanitize($latitude, 'float') ?: null;
+		$this->latitude = $this->sanitize($latitude, 'float') ?: null;
 	}
 
 	function setLongitude($longitude) {
-		$this->longitude = $this->_filter->sanitize($longitude, 'float') ?: null;
+		$this->longitude = $this->sanitize($longitude, 'float') ?: null;
 	}
 
 	function setDeliveryMaxDistance($delivery_max_distance) {
-		$this->delivery_max_distance = $this->_filter->sanitize($delivery_max_distance, 'int') ?: 0;
+		$this->delivery_max_distance = $this->sanitize($delivery_max_distance, 'int') ?: 0;
 	}
 
 	function setDeliveryFreeDistance($delivery_free_distance) {
-		$this->delivery_free_distance = $this->_filter->sanitize($delivery_free_distance, 'int') ?: 0;
+		$this->delivery_free_distance = $this->sanitize($delivery_free_distance, 'int') ?: 0;
 	}
 
 	function setDeliveryRate($delivery_rate) {
-		$this->delivery_rate = $this->_filter->sanitize($delivery_rate, 'int') ?: 0;
+		$this->delivery_rate = $this->sanitize($delivery_rate, 'int') ?: 0;
 	}
 
 	#[\Override]
@@ -324,7 +352,7 @@ class User extends ModelBase {
 	function beforeValidation() {
 		$this->role_id = $this->role->id;
 		if (!$this->id || $this->new_password) {
-			$this->password = password_hash((string) $this->new_password, PASSWORD_DEFAULT);
+			$this->password = $this->getDI()->getShared('security')->hash((string) $this->new_password);
 		}
 		if ($this->role_id != Role::MERCHANT) {
 			$this->minimum_purchase = 0;
@@ -381,7 +409,7 @@ class User extends ModelBase {
 				],
 				'message' => [
 					'business_opening_hour' => 'jam mulai operasional antara ' . static::BUSINESS_HOURS['opening'] . ' dan ' . static::BUSINESS_HOURS['closing'],
-					'business_closing_hour' => 'jam mulai operasional antara ' . static::BUSINESS_HOURS['opening'] . ' dan ' . static::BUSINESS_HOURS['closing'],
+					'business_closing_hour' => 'jam tutup operasional antara ' . static::BUSINESS_HOURS['opening'] . ' dan ' . static::BUSINESS_HOURS['closing'],
 				],
 			]));
 			$validator->add('minimum_purchase', new Callback([

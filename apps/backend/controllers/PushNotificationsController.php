@@ -7,7 +7,7 @@ use Application\Models\Role;
 use Application\Models\User;
 use DateTime;
 use IntlDateFormatter;
-use Application\Library\Paginator\Adapter\Resultset as Model;
+use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class PushNotificationsController extends ControllerBase {
 	#[\Override]
@@ -28,10 +28,10 @@ class PushNotificationsController extends ControllerBase {
 		$limit        = $this->config->per_page;
 		$current_page = $this->dispatcher->getParam('page', 'int') ?: 1;
 		$offset       = ($current_page - 1) * $limit;
-		$paginator    = new Model([
-			'data'  => $this->currentUser->getRelated('ownNotifications', ['order' => 'id DESC']),
-			'limit' => $limit,
-			'page'  => $current_page,
+		$paginator    = new QueryBuilder([
+			'builder' => $this->modelsManager->createBuilder(['user_id = ?0', 'bind' => [$this->currentUser->id], 'order' => 'id DESC'])->from(Notification::class),
+			'limit'   => $limit,
+			'page'    => $current_page,
 		]);
 		$page          = $paginator->paginate();
 		$pages         = $this->_setPaginationRange($page);

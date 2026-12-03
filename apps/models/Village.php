@@ -29,7 +29,7 @@ class Village extends ModelBase {
 	}
 
 	function setName($name) {
-		$this->name = $this->getDI()->getFilter()->sanitize($name, ['string', 'trim']);
+		$this->name = $this->sanitize($name, ['string', 'trim']);
 	}
 
 	function validation() {

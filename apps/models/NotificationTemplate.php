@@ -22,32 +22,29 @@ class NotificationTemplate extends ModelBase {
 	public $updated_at;
 
 
-	function onConstruct() {
-		$this->_filter = $this->getDI()->getFilter();
-	}
 
 	function setName($name) {
-		$this->name = $this->_filter->sanitize($name, ['string', 'trim']);
+		$this->name = $this->sanitize($name, ['string', 'trim']);
 	}
 
 	function setTitle($title) {
-		$this->title = $this->_filter->sanitize($title, ['string', 'trim']);
+		$this->title = $this->sanitize($title, ['string', 'trim']);
 	}
 
 	function setAdminTargetUrl($admin_target_url) {
-		$this->admin_target_url = $this->_filter->sanitize($admin_target_url, ['string', 'trim']);
+		$this->admin_target_url = $this->sanitize($admin_target_url, ['string', 'trim']);
 	}
 
 	function setMerchantTargetUrl($merchant_target_url) {
-		$this->merchant_target_url = $this->_filter->sanitize($merchant_target_url, ['string', 'trim']);
+		$this->merchant_target_url = $this->sanitize($merchant_target_url, ['string', 'trim']);
 	}
 
 	function setOldMobileTargetUrl($old_mobile_target_url) {
-		$this->old_mobile_target_url = $this->_filter->sanitize($old_mobile_target_url, ['string', 'trim']);
+		$this->old_mobile_target_url = $this->sanitize($old_mobile_target_url, ['string', 'trim']);
 	}
 
 	function setNewMobileTargetUrl($new_mobile_target_url) {
-		$this->new_mobile_target_url = $this->_filter->sanitize($new_mobile_target_url, ['string', 'trim']);
+		$this->new_mobile_target_url = $this->sanitize($new_mobile_target_url, ['string', 'trim']);
 	}
 
 	function validation() {

@@ -18,16 +18,13 @@ class Setting extends ModelBase {
 	public $updated_at;
 
 
-	function onConstruct() {
-		$this->_filter = $this->getDI()->getFilter();
-	}
 
 	function setName(string $name) {
-		$this->name = $this->_filter->sanitize($name, ['string', 'trim']);
+		$this->name = $this->sanitize($name, ['string', 'trim']);
 	}
 
 	function setValue(string $value) {
-		$this->value = $this->_filter->sanitize($value, ['string', 'trim']);
+		$this->value = $this->sanitize($value, ['string', 'trim']);
 	}
 
 	function validation() {

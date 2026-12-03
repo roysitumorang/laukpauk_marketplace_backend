@@ -10,8 +10,15 @@ use Phalcon\Mvc\Model;
  */
 #[\AllowDynamicProperties]
 class ModelBase extends Model {
-	protected $_filter;
 	protected $_upload_config;
+
+	/**
+	 * Applies Phalcon 5 sanitizers to setter input. A missing value (null) is
+	 * sanitized as an empty string, as the setters always stored it.
+	 */
+	protected function sanitize(mixed $value, string|array $sanitizers): mixed {
+		return $this->getDI()->getShared('filter')->sanitize($value ?? '', $sanitizers);
+	}
 
 	function initialize() {
 		if (property_exists($this, 'updated_by') && property_exists($this, 'updated_at')) {

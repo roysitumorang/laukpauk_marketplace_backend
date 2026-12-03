@@ -24,28 +24,28 @@
 			<div class="panel-body">
 				<!-- Content //-->
 				{{ flashSession.output() }}
-				{{ form_legacy('/admin/orders/index', 'method': 'GET', 'id': 'search') }}
+				{{ tag.form(['action': '/admin/orders/index', 'method': 'GET', 'id': 'search']) }}
 					<table class="table table-striped">
 						<tr>
 							<td>
 								<i class="fa fa-calendar"></i> Dari Tanggal :<br>
-								{{ text_field('from', 'value': from, 'data-plugin-datepicker': true, 'data-date-format': 'yyyy-mm-dd', 'class': 'form form-control text-center date', 'size': '10', 'placeholder': 'Dari Tanggal') }}
+								{{ tag.inputText('from', from, ['data-plugin-datepicker': true, 'data-date-format': 'yyyy-mm-dd', 'class': 'form form-control text-center date', 'size': '10', 'placeholder': 'Dari Tanggal']) }}
 							</td>
 							<td>
 								<i class="fa fa-calendar"></i> Sampai Tanggal :<br>
-								{{ text_field('to', 'value': to, 'data-plugin-datepicker': true, 'data-date-format': 'yyyy-mm-dd', 'class': 'form form-control text-center date', 'size': '10', 'placeholder': 'Sampai Tanggal') }}
+								{{ tag.inputText('to', to, ['data-plugin-datepicker': true, 'data-date-format': 'yyyy-mm-dd', 'class': 'form form-control text-center date', 'size': '10', 'placeholder': 'Sampai Tanggal']) }}
 							</td>
 							<td>
 								<i class="fa fa-id-badge"></i> Nomor Order :<br>
-								{{ text_field('code', 'value': code, 'class': 'form form-control text-center', 'size': 6, 'placeholder': 'Nomor Order') }}
+								{{ tag.inputText('code', code, ['class': 'form form-control text-center', 'size': 6, 'placeholder': 'Nomor Order']) }}
 							</td>
 							<td>
 								<i class="fa fa-tag"></i> Status :<br>
-								{{ select_static(['status', order_status, 'value': current_status, 'useEmpty': true, 'emptyText': '- Semua -', 'emptyValue': '']) }}
+								{{ tag.selectField('status', order_status, current_status, [], null, '- Semua -') }}
 							</td>
 							<td>
 								<i class="fa fa-mobile"></i> HP Merchant :<br>
-								{{ text_field('mobile_phone', 'value': mobile_phone, 'class': 'form form-control text-center', 'size': 6, 'placeholder': 'HP Merchant') }}
+								{{ tag.inputText('mobile_phone', mobile_phone, ['class': 'form form-control text-center', 'size': 6, 'placeholder': 'HP Merchant']) }}
 							</td>
 							<td>
 								<br>
@@ -53,7 +53,7 @@
 							</td>
 						</tr>
 					</table>
-				{{ endForm() }}
+				{{ tag.close('form') }}
 				<table class="table table-striped">
 					<tr>
 						<td class="text-center"><b>Total Order : {{ pagination.total_items }}</b></td>

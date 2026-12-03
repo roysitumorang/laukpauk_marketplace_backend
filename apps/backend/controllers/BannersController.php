@@ -3,7 +3,7 @@
 namespace Application\Backend\Controllers;
 
 use Application\Models\Banner;
-use Application\Library\Paginator\Adapter\Resultset as Model;
+use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class BannersController extends ControllerBase {
 	function indexAction() {
@@ -11,10 +11,10 @@ class BannersController extends ControllerBase {
 		$limit        = $this->config->per_page;
 		$current_page = $this->dispatcher->getParam('page', 'int', 1);
 		$offset       = ($current_page - 1) * $limit;
-		$pagination   = new Model([
-			'data'  => Banner::find(['order' => 'id DESC']),
-			'limit' => $limit,
-			'page'  => $current_page,
+		$pagination   = new QueryBuilder([
+			'builder' => $this->modelsManager->createBuilder(['order' => 'id DESC'])->from(Banner::class),
+			'limit'   => $limit,
+			'page'    => $current_page,
 		])->paginate();
 		foreach ($pagination->items as $item) {
 			$item->writeAttribute('rank', ++$offset);
@@ -24,6 +24,8 @@ class BannersController extends ControllerBase {
 		$this->view->pagination = $pagination;
 		$this->view->pages      = $this->_setPaginationRange($pagination);
 		$this->view->banners    = $banners;
+		// createAction() forwards here with the submitted banner
+		$this->view->banner   ??= new Banner();
 	}
 
 	function createAction() {

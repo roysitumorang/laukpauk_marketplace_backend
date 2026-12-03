@@ -4,7 +4,6 @@ namespace Application\Backend\Controllers;
 
 use Application\Models\{Product, ProductCategory, User, UserProduct};
 use Phalcon\Db\Enum as Db;
-use Application\Library\Paginator\Adapter\Resultset as Model;
 use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class ProductsController extends ControllerBase {
@@ -45,10 +44,10 @@ class ProductsController extends ControllerBase {
 			}
 			$next .= "/keyword:{$keyword}";
 		}
-		$pagination = new Model([
-			'data'  => Product::find($conditions),
-			'limit' => $limit,
-			'page'  => $current_page,
+		$pagination = new QueryBuilder([
+			'builder' => $this->modelsManager->createBuilder($conditions)->from(Product::class),
+			'limit'   => $limit,
+			'page'    => $current_page,
 		])->paginate();
 		foreach ($pagination->items as $item) {
 			$item->writeAttribute('rank', ++$offset);
@@ -130,7 +129,7 @@ class ProductsController extends ControllerBase {
 				$this->flashSession->success('Gambar berhasil dihapus');
 			}
 		}
-		return $this->response->redirect("/admin/products/{$product->id}/update?next=" . $this->request->get('next'));
+		return $this->response->redirect("/admin/products/{$id}/update?next=" . $this->request->get('next'));
 	}
 
 	function deleteAction($id) {

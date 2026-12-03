@@ -5,7 +5,7 @@ namespace Application\Backend\Controllers;
 use Application\Models\Role;
 use Application\Models\Sms;
 use Application\Models\User;
-use Application\Library\Paginator\Adapter\Resultset as Model;
+use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class SmsController extends ControllerBase {
 	#[\Override]
@@ -18,10 +18,10 @@ class SmsController extends ControllerBase {
 		$limit        = $this->config->per_page;
 		$current_page = $this->dispatcher->getParam('page', 'int') ?: 1;
 		$offset       = ($current_page - 1) * $limit;
-		$paginator    = new Model([
-			'data'  => $this->currentUser->getRelated('ownSms', ['order' => 'id DESC']),
-			'limit' => $limit,
-			'page'  => $current_page,
+		$paginator    = new QueryBuilder([
+			'builder' => $this->modelsManager->createBuilder(['user_id = ?0', 'bind' => [$this->currentUser->id], 'order' => 'id DESC'])->from(Sms::class),
+			'limit'   => $limit,
+			'page'    => $current_page,
 		]);
 		$page  = $paginator->paginate();
 		$pages = $this->_setPaginationRange($page);

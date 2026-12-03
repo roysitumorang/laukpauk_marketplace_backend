@@ -5,7 +5,7 @@ namespace Application\Backend\Controllers;
 use Application\Models\Release;
 use DateTime;
 use IntlDateFormatter;
-use Application\Library\Paginator\Adapter\Resultset as Model;
+use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class ReleasesController extends ControllerBase {
 	private $_date_formatter;
@@ -32,10 +32,10 @@ class ReleasesController extends ControllerBase {
 		$limit        = $this->config->per_page;
 		$current_page = $this->dispatcher->getParam('page', 'int') ?: 1;
 		$offset       = ($current_page - 1) * $limit;
-		$paginator    = new Model([
-			'data'  => Release::find(['order' => 'id DESC']),
-			'limit' => $limit,
-			'page'  => $current_page,
+		$paginator    = new QueryBuilder([
+			'builder' => $this->modelsManager->createBuilder(['order' => 'id DESC'])->from(Release::class),
+			'limit'   => $limit,
+			'page'    => $current_page,
 		]);
 		$page     = $paginator->paginate();
 		$pages    = $this->_setPaginationRange($page);

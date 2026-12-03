@@ -11,13 +11,13 @@ class CoverageAreasController extends ControllerBase {
 	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
-		if (!$this->_user = User::findFirst(['id = ?0 AND role_id = 3', 'bind' => [$this->dispatcher->getParam('user_id', 'int!')]])) {
+		if (!$this->_user = User::findFirst(['id = ?0 AND role_id = 3', 'bind' => [$this->dispatcher->getParam('user_id', 'int')]])) {
 			$this->flashSession->error('Merchant tidak ditemukan');
 			$this->response->redirect('/admin/users');
 			$this->response->send();
 			return false;
 		}
-		$this->_page        = $this->dispatcher->getParam('page', 'int!', 1);
+		$this->_page        = $this->dispatcher->getParam('page', 'int', 1);
 		$this->_index_route = "/admin/users/{$this->_user->id}/coverage_areas" . ($this->_page > 1 ? '/index/page:' . $this->_page : '');
 
 	}
@@ -30,8 +30,8 @@ class CoverageAreasController extends ControllerBase {
 		$coverage_area = new CoverageArea;
 		if ($this->request->isPost()) {
 			$coverage_area->user_id    = $this->_user->id;
-			$coverage_area->village_id = Village::findFirstById($this->request->getPost('village_id', 'int!'))->id;
-			$coverage_area->setShippingCost($this->request->getPost('shipping_cost', 'int!', 0));
+			$coverage_area->village_id = Village::findFirstById($this->request->getPost('village_id', 'int'))->id;
+			$coverage_area->setShippingCost($this->request->getPost('shipping_cost', 'int', 0));
 			if ($coverage_area->validation() && $coverage_area->create()) {
 				$coverage_area = new CoverageArea;
 				$this->flashSession->success('Penambahan area operasional berhasil!');
@@ -102,9 +102,9 @@ class CoverageAreasController extends ControllerBase {
 
 	private function _render(CoverageArea $coverage_area) {
 		$coverage_areas = [];
-		$province_id    = $this->request->getPost('province_id', 'int!');
-		$city_id        = $this->request->getPost('city_id', 'int!');
-		$subdistrict_id = $this->request->getPost('subdistrict_id', 'int!');
+		$province_id    = $this->request->getPost('province_id', 'int');
+		$city_id        = $this->request->getPost('city_id', 'int');
+		$subdistrict_id = $this->request->getPost('subdistrict_id', 'int');
 		$provinces      = Province::find(['EXISTS(SELECT 1 FROM [Application\Models\City] JOIN [Application\Models\Subdistrict] ON [Application\Models\City].id = [Application\Models\Subdistrict].city_id JOIN [Application\Models\Village] ON [Application\Models\Subdistrict].id = [Application\Models\Village].subdistrict_id WHERE [Application\Models\City].province_id = [Application\Models\Province].id AND NOT EXISTS(SELECT 1 FROM [Application\Models\CoverageArea] WHERE [Application\Models\CoverageArea].village_id = [Application\Models\Village].id AND [Application\Models\CoverageArea].user_id = ?0))', 'bind' => [$this->_user->id], 'columns' => 'id, name', 'order' => 'name']);
 		$cities         = [];
 		$subdistricts   = [];

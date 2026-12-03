@@ -9,11 +9,12 @@ use Exception;
 
 class PasswordController extends ControllerBase {
 	function saveAction() {
+		$device_token = $this->post->device_token ?? null;
 		try {
 			if (!$this->post->old_password) {
 				throw new Exception('Password Lama harus diisi.');
 			}
-			if (!$this->security->checkHash($this->post->old_password, $this->currentUser->password)) {
+			if (!$this->currentUser->verifyPassword($this->post->old_password ?? null)) {
 				throw new Exception('Password Lama salah.');
 			}
 			if (!$this->post->new_password) {
@@ -24,13 +25,13 @@ class PasswordController extends ControllerBase {
 			if (!$this->currentUser->validation() || !$this->currentUser->update()) {
 				throw new Exception('Ganti password tidak berhasil!');
 			}
-			if ($this->post->device_token) {
-				if (strlen($this->post->device_token) === 36 && !$this->currentUser->device_token) {
-					$device = Device::findFirstByToken($this->post->device_token);
+			if ($device_token) {
+				if (strlen($device_token) === 36 && !$this->currentUser->device_token) {
+					$device = Device::findFirstByToken($device_token);
 					if (!$device) {
 						$device             = new Device;
 						$device->user_id    = $this->currentUser->id;
-						$device->token      = $this->post->device_token;
+						$device->token      = $device_token;
 						$device->created_by = $this->currentUser->id;
 						$device->create();
 					} else if ($device->user_id != $this->currentUser->id) {
@@ -38,12 +39,12 @@ class PasswordController extends ControllerBase {
 						$device->updated_by = $this->currentUser->id;
 						$device->update();
 					}
-				} else if ($this->post->device_token != $this->currentUser->device_token) {
-					$old_owner = User::findFirstByDeviceToken($this->post->device_token);
+				} else if ($device_token != $this->currentUser->device_token) {
+					$old_owner = User::findFirstByDeviceToken($device_token);
 					if ($old_owner) {
 						$old_owner->assign(['device_token' => null])->update();
 					}
-					$this->currentUser->assign(['device_token' => $this->post->device_token])->update();
+					$this->currentUser->assign(['device_token' => $device_token])->update();
 					$this->currentUser->getDevices()->delete();
 				}
 			}
@@ -75,6 +76,7 @@ class PasswordController extends ControllerBase {
 	}
 
 	function resetAction() {
+		$device_token = $this->post->device_token ?? null;
 		try {
 			if (!$this->post->password_reset_token || !($user = User::findFirst(['role_id = ?0 AND password_reset_token = ?1 AND status = 1', 'bind' => [Role::MERCHANT, $this->post->password_reset_token]]))) {
 				throw new Exception('Token reset password tidak valid!.');
@@ -82,12 +84,12 @@ class PasswordController extends ControllerBase {
 			if (!$this->post->new_password) {
 				throw new Exception('Password baru harus diisi.');
 			}
-			if ($this->post->device_token) {
-				if (strlen($this->post->device_token) === 36 && !$user->device_token) {
-					$device = Device::findFirstByToken($this->post->device_token);
+			if ($device_token) {
+				if (strlen($device_token) === 36 && !$user->device_token) {
+					$device = Device::findFirstByToken($device_token);
 					if (!$device) {
 						$device             = new Device;
-						$device->token      = $this->post->device_token;
+						$device->token      = $device_token;
 						$device->user_id    = $user->id;
 						$device->created_by = $user->id;
 						$device->create();
@@ -96,12 +98,12 @@ class PasswordController extends ControllerBase {
 						$device->updated_by = $user->id;
 						$device->update();
 					}
-				} else if ($this->post->device_token != $user->device_token) {
-					$old_owner = User::findFirstByDeviceToken($this->post->device_token);
+				} else if ($device_token != $user->device_token) {
+					$old_owner = User::findFirstByDeviceToken($device_token);
 					if ($old_owner) {
 						$old_owner->assign(['device_token' => null])->update();
 					}
-					$user->assign(['device_token' => $this->post->device_token])->update();
+					$user->assign(['device_token' => $device_token])->update();
 					$user->getDevices()->delete();
 				}
 			}

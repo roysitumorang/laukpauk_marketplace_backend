@@ -35,28 +35,28 @@
 								<strong>Suspended:</strong>&nbsp;{{ total_suspended_users }}
 							</font>
 						</div>
-						{{ form_legacy('/admin/users', 'method': 'GET', 'id': 'search') }}
+						{{ tag.form(['action': '/admin/users', 'method': 'GET', 'id': 'search']) }}
 							<table class="table table-striped">
 								<tr>
 									<td><i class="fa fa-tag"></i> Status</td>
 									<td>
-										{{ select_static(['status', user_status, 'value': current_status]) }}
+										{{ tag.selectField('status', user_status, current_status, []) }}
 									</td>
 									<td class="text-nowrap"><i class="fa fa-users"></i> Role</td>
 									<td>
-										{{ select_static(['role_id', roles, 'using': ['id', 'name'], 'value': current_role, 'useEmpty': true, 'emptyText': '- semua -', 'emptyValue': '']) }}
+										{{ tag.selectField('role_id', roles, current_role, [], ['id', 'name'], '- semua -') }}
 									</td>
 								</tr>
 								<tr>
 									<td class="text-nowrap" colspan="4">
 										<i class="fa fa-user"></i> Nama / Toko / Nomor HP
-										{{ text_field('keyword', 'value': keyword, 'size': 20, 'placeholder': 'Nama / Toko / Nomor HP') }}
+										{{ tag.inputText('keyword', keyword, ['size': 20, 'placeholder': 'Nama / Toko / Nomor HP']) }}
 										<button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> Cari</button>
 										<a type="button" href="/admin/users/excel" target="_blank" class="btn btn-success"><i class="fa fa-file-excel-o"></i> Excel</a>
 									</td>
 								</tr>
 							</table>
-						{{ endForm() }}
+						{{ tag.close('form') }}
 						<table class="table table-striped">
 							<thead>
 								<tr>

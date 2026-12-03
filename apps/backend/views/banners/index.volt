@@ -8,7 +8,7 @@
 		<!-- end: sidebar -->
 		<section role="main" class="content-body">
 			<header class="page-header">
-				<a href="/admin/banners{% if user_id %}/index/user_id:{{ user_id }}{% endif %}{% if pagination.current > 1 %}/page:{{ pagination.current }}{% endif %}"><h2>Banner</h2></a>
+				<a href="/admin/banners{% if pagination.current > 1 %}/index/page:{{ pagination.current }}{% endif %}"><h2>Banner</h2></a>
 				<div class="right-wrapper pull-right">
 					<ol class="breadcrumbs">
 						<li><a href="/admin"><i class="fa fa-home"></i></a></li>
@@ -24,26 +24,26 @@
 			<div class="panel-body">
 				<!-- Content //-->
 				{{ flashSession.output() }}
-				{{ form_legacy('/admin/banners/create', 'enctype': 'multipart/form-data') }}
+				{{ tag.form(['action': '/admin/banners/create', 'enctype': 'multipart/form-data']) }}
 					<table class="table table-striped">
 						<tr>
 							<td>
 								<b>Gambar :</b>
 								<br>
-								{{ fileField('new_file') }}
+								{{ tag.inputFile('new_file') }}
 							</td>
 							<td>
 								<b>Status :</b>
 								<br>
-								{{ radio_field('published', 'value': 1, 'checked': banner.published ? true: null, 'id': 'published_' ~ 1) }} Tampilkan&nbsp;&nbsp;
-								{{ radio_field('published', 'value': 0, 'checked': banner.published ? null: true, 'id': 'published_' ~ 1) }} Sembunyikan
+								{{ tag.inputRadio('published', 1, ['checked': banner.published ? true: null, 'id': 'published_' ~ 1]) }} Tampilkan&nbsp;&nbsp;
+								{{ tag.inputRadio('published', 0, ['checked': banner.published ? null: true, 'id': 'published_' ~ 0]) }} Sembunyikan
 							</td>
 							<td>
 								<button type="submit" class="btn btn-primary">UPLOAD</button>
 							</td>
 						</tr>
 					</table>
-				{{ endForm() }}
+				{{ tag.close('form') }}
 				<table class="table table-striped">
 				{% for banner in banners %}
 					<tr>
@@ -51,18 +51,18 @@
 							<a href="/assets/image/{{ banner.file }}" class="image-popup-no-margins"><img src="/assets/image/{{ banner.file }}" border="0" width="300px"></a>
 						</td>
 						<td>
-							{{ form_legacy('/admin/banners/' ~ banner.id ~ '/toggle_status') }}
+							{{ tag.form(['action': '/admin/banners/' ~ banner.id ~ '/toggle_status']) }}
 								<button type="submit" class="btn btn-primary">
 									<i class="fa fa-eye{% if !banner.published %}-slash{% endif %} fa-2x"></i>
 								</button>
-							{{ endForm() }}
+							{{ tag.close('form') }}
 						</td>
 						<td>
-							{{ form_legacy('/admin/banners/' ~ banner.id ~ '/delete') }}
+							{{ tag.form(['action': '/admin/banners/' ~ banner.id ~ '/delete']) }}
 								<button type="submit" class="btn btn-danger" onclick="return confirm('Anda yakin mau menghapus banner ini ?')">
 									<i class="fa fa-trash-o fa-2x"></i>
 								</button>
-							{{ endForm() }}
+							{{ tag.close('form') }}
 						</td>
 					</tr>
 				{% elsefor %}

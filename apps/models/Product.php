@@ -28,9 +28,7 @@ class Product extends ModelBase {
 	public $updated_at;
 
 	function onConstruct() {
-		$di                   = $this->getDI();
-		$this->_upload_config = $di->getConfig()->upload;
-		$this->_filter        = $di->getFilter();
+		$this->_upload_config = $this->getDI()->getConfig()->upload;
 	}
 
 	#[\Override]
@@ -51,17 +49,17 @@ class Product extends ModelBase {
 	}
 
 	function setName($name) {
-		$this->name = $this->_filter->sanitize($name, ['string', 'trim']);
+		$this->name = $this->sanitize($name, ['string', 'trim']);
 	}
 
 	function setDescription($description) {
 		if ($description) {
-			$this->description = $this->_filter->sanitize($description, ['string', 'trim']);
+			$this->description = $this->sanitize($description, ['string', 'trim']);
 		}
 	}
 
 	function setStockUnit($stock_unit) {
-		$this->stock_unit = $this->_filter->sanitize($stock_unit, ['string', 'trim']);
+		$this->stock_unit = $this->sanitize($stock_unit, ['string', 'trim']);
 	}
 
 	function setNewPicture(File $new_picture) {
@@ -71,7 +69,7 @@ class Product extends ModelBase {
 	}
 
 	function setPublished($published) {
-		$this->published = $this->_filter->sanitize($published, 'int');
+		$this->published = $this->sanitize($published, 'int');
 	}
 
 	function thumbnail(int $width) {

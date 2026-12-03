@@ -3,7 +3,7 @@
 namespace Application\Models;
 
 use Phalcon\Annotations\Models\MetaData\Source;
-use Application\Library\Utils\Slug;
+use Phalcon\Support\Helper\Str\Friendly;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\PresenceOf;
 use Phalcon\Filter\Validation\Validator\Uniqueness;
@@ -54,7 +54,8 @@ class Post extends ModelBase {
 
 	function beforeSave() {
 		if (!$this->permalink) {
-			$this->permalink = Slug::generate($this->subject);
+			// subject is stored HTML-encoded by the "string" sanitizer; "&" separates words like any punctuation
+			$this->permalink = new Friendly()(html_entity_decode((string) $this->subject, ENT_QUOTES | ENT_HTML5), replace: ['&']);
 		}
 	}
 }

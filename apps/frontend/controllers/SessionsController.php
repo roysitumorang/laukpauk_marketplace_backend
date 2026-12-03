@@ -11,10 +11,11 @@ class SessionsController extends ControllerBase {
 		if ($this->session->get('user_id')) {
 			return $this->response->redirect('/home');
 		}
-		$next_url = $this->request->getQuery('next');
+		$next_url     = $this->request->getQuery('next');
+		$mobile_phone = null;
 		if ($this->request->isPost()) {
 			$mobile_phone = $this->request->getPost('mobile_phone', 'string');
-			$password     = $this->request->getPost('password', 'string');
+			$password     = $this->request->getPost('password');
 			$errors       = [];
 			if (!$this->security->checkToken()) {
 				$errors[] = 'Token form tidak valid';
@@ -30,23 +31,23 @@ class SessionsController extends ControllerBase {
 					$mobile_phone,
 					Role::MERCHANT,
 				]]);
-				if ($user && $this->security->checkHash($password, $user->password)) {
+				if ($user && $user->verifyPassword($password)) {
 					$login_history          = new LoginHistory;
 					$login_history->user_id = $user->id;
 					$login_history->create();
 					$this->session->set('user_id', $user->id);
 					return $this->response->redirect($next_url ?: '/home');
 				}
-				$errors[] = 'Email dan/atau password salah';
+				$errors[] = 'Nomor HP dan/atau password salah';
 			}
 			foreach ($errors as $error) {
 				$this->flashSession->error($error);
 			}
-			$this->view->email = $mobile_phone;
 		}
-		$this->view->token_key = $this->security->getTokenKey();
-		$this->view->token     = $this->security->getToken();
-		$this->view->next_url  = $next_url;
+		$this->view->mobile_phone = $mobile_phone;
+		$this->view->token_key    = $this->security->getTokenKey();
+		$this->view->token        = $this->security->getToken();
+		$this->view->next_url     = $next_url;
 	}
 
 	function deleteAction() {

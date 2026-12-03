@@ -5,7 +5,7 @@ namespace Application\Backend\Controllers;
 use Application\Models\Payment;
 use DateTime;
 use IntlDateFormatter;
-use Application\Library\Paginator\Adapter\Resultset as Model;
+use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class PaymentsController extends ControllerBase {
 	#[\Override]
@@ -40,10 +40,10 @@ class PaymentsController extends ControllerBase {
 				$params['bind'][] = $search_query;
 			}
 		}
-		$paginator = new Model([
-			'data'  => Payment::find($params),
-			'limit' => $limit,
-			'page'  => $current_page,
+		$paginator = new QueryBuilder([
+			'builder' => $this->modelsManager->createBuilder($params)->from(Payment::class),
+			'limit'   => $limit,
+			'page'    => $current_page,
 		]);
 		$page     = $paginator->paginate();
 		$pages    = $this->_setPaginationRange($page);

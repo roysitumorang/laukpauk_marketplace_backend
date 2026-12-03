@@ -13,12 +13,11 @@ use SessionIdInterface;
 use SessionUpdateTimestampHandlerInterface;
 
 /**
- * Database session handler for Phalcon\Session\Manager.
+ * Database session handler for Phalcon\Session\Manager::setAdapter().
  *
- * Port of the Phalcon 3 incubator adapter (Phalcon\Session\Adapter\Database)
- * that this application used. It keeps the same table layout
- * (id, user_id, ip_address, user_agent, data, last_activity) so existing
- * session rows stay valid.
+ * Phalcon 5 ships file, Redis and Memcached session adapters only; sessions
+ * here stay in the "sessions" table (id, user_id, ip_address, user_agent,
+ * data, last_activity) so existing rows and the user_id column keep working.
  *
  * PHP 8.6 deprecates handlers that implement only SessionHandlerInterface,
  * and turns session.use_strict_mode on by default, so this handler also

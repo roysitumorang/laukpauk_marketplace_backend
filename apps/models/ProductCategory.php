@@ -32,9 +32,7 @@ class ProductCategory extends ModelBase {
 	public $updated_at;
 
 	function onConstruct() {
-		$di                   = $this->getDI();
-		$this->_upload_config = $di->getConfig()->upload;
-		$this->_filter        = $di->getFilter();
+		$this->_upload_config = $this->getDI()->getConfig()->upload;
 	}
 
 	#[\Override]
@@ -45,7 +43,7 @@ class ProductCategory extends ModelBase {
 	}
 
 	function setName(string $name) {
-		$this->name = $this->_filter->sanitize($name, ['string', 'trim']);
+		$this->name = $this->sanitize($name, ['string', 'trim']);
 	}
 
 	function setNewPermalink(string $new_permalink) {
@@ -67,19 +65,19 @@ class ProductCategory extends ModelBase {
 	}
 
 	function setDescription(string $description) {
-		$this->description = $this->_filter->sanitize($description, 'string');
+		$this->description = $this->sanitize($description, 'string');
 	}
 
 	function setMetaTitle(string $meta_title) {
-		$this->meta_title = $this->_filter->sanitize($meta_title ?: $this->name, ['string', 'trim']);
+		$this->meta_title = $this->sanitize($meta_title ?: $this->name, ['string', 'trim']);
 	}
 
 	function setMetaKeyword(string $meta_keyword) {
-		$this->meta_keyword = $this->_filter->sanitize($meta_keyword ?: $this->name, ['string', 'trim']);
+		$this->meta_keyword = $this->sanitize($meta_keyword ?: $this->name, ['string', 'trim']);
 	}
 
 	function setMetaDesc(string $meta_desc) {
-		$this->meta_desc = substr(str_replace(['\r', '\n'], ['', ' '], $this->_filter->sanitize($meta_desc, ['string', 'trim'])), 0, 160);
+		$this->meta_desc = substr(str_replace(["\r", "\n"], ['', ' '], $this->sanitize($meta_desc, ['string', 'trim'])), 0, 160);
 	}
 
 	function thumbnail(int $width) {
@@ -117,7 +115,7 @@ class ProductCategory extends ModelBase {
 	}
 
 	function beforeValidation() {
-		$this->permalink = preg_replace(['/[^\w]/', '/_/', '/[-]+/'], '-', $this->new_permalink ? $this->_filter->sanitize($this->new_permalink, ['string', 'trim', 'lower']) : strtolower($this->name));
+		$this->permalink = preg_replace(['/[^\w]/', '/_/', '/[-]+/'], '-', $this->new_permalink ? $this->sanitize($this->new_permalink, ['striptags', 'trim', 'lower']) : strtolower($this->name));
 	}
 
 	function beforeSave() {

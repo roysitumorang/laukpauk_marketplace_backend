@@ -22,9 +22,7 @@ class Banner extends ModelBase {
 	public $updated_at;
 
 	function onConstruct() {
-		$di                   = $this->getDI();
-		$this->_filter        = $di->getFilter();
-		$this->_upload_config = $di->getConfig()->upload;
+		$this->_upload_config = $this->getDI()->getConfig()->upload;
 	}
 
 	#[\Override]

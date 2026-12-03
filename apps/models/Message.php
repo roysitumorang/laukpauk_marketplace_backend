@@ -16,9 +16,6 @@ class Message extends ModelBase {
 	public $updated_by;
 	public $updated_at;
 
-	function onConstruct() {
-		$this->_filter = $this->getDI()->getFilter();
-	}
 
 	#[\Override]
 	function initialize() {
@@ -35,11 +32,11 @@ class Message extends ModelBase {
 	}
 
 	function setSubject($subject) {
-		$this->subject = $this->_filter->sanitize($subject, ['string', 'trim']);
+		$this->subject = $this->sanitize($subject, ['string', 'trim']);
 	}
 
 	function setBody($body) {
-		$this->body = $this->_filter->sanitize($body, ['string', 'trim']);
+		$this->body = $this->sanitize($body, ['string', 'trim']);
 	}
 
 	function validation() {

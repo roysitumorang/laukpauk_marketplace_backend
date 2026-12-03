@@ -31,7 +31,7 @@
 						<div id="areas" class="tab-pane active">
 							{{ flashSession.output() }}
 							{% if coverage_areas %}
-								{{ form_legacy('/admin/users/' ~ user.id ~ '/coverage_areas/update' ~ (pagination.current > 1 ? '/page:' ~ pagination.current : '')) }}
+								{{ tag.form(['action': '/admin/users/' ~ user.id ~ '/coverage_areas/update' ~ (pagination.current > 1 ? '/page:' ~ pagination.current : '')]) }}
 							{% endif %}
 							<table class="table table-striped">
 								<thead>
@@ -56,7 +56,7 @@
 										<td>{{ coverage_area.subdistrict_name }}</td>
 										<td>{{ coverage_area.village_name }}</td>
 										<td>
-											{{ text_field('shipping_cost[' ~ coverage_area.id ~']', 'value': coverage_area.shipping_cost, 'placeholder': 'Ongkos Kirim') }}
+											{{ tag.inputText('shipping_cost[' ~ coverage_area.id ~']', coverage_area.shipping_cost, ['placeholder': 'Ongkos Kirim']) }}
 										</td>
 										<td>
 											<a href="javascript:void(0)" data-user-id="{{ user.id }}" data-id="{{ coverage_area.village_id }}" class="delete" title="Hapus"><i class="fa fa-trash-o fa-2x"></i></a>
@@ -77,7 +77,7 @@
 								</tbody>
 							</table>
 							{% if coverage_areas %}
-								{{ endForm() }}
+								{{ tag.close('form') }}
 							{% endif %}
 							{% if pagination.last > 1 %}
 							<div class="weepaging">

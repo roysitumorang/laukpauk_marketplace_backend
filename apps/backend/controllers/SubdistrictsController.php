@@ -4,7 +4,7 @@ namespace Application\Backend\Controllers;
 
 use Application\Models\City;
 use Application\Models\Subdistrict;
-use Application\Library\Paginator\Adapter\Resultset as Model;
+use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class SubdistrictsController extends ControllerBase {
 	private $_city;
@@ -64,10 +64,10 @@ class SubdistrictsController extends ControllerBase {
 		$limit        = $this->config->per_page;
 		$current_page = $this->dispatcher->getParam('page', 'int') ?: 1;
 		$offset       = ($current_page - 1) * $limit;
-		$paginator    = new Model([
-			'data'  => $this->_city->getRelated('subdistricts', ['order' => 'name']),
-			'limit' => $limit,
-			'page'  => $current_page,
+		$paginator    = new QueryBuilder([
+			'builder' => $this->modelsManager->createBuilder(['city_id = ?0', 'bind' => [$this->_city->id], 'order' => 'name'])->from(Subdistrict::class),
+			'limit'   => $limit,
+			'page'    => $current_page,
 		]);
 		$page         = $paginator->paginate();
 		$pages        = $this->_setPaginationRange($page);

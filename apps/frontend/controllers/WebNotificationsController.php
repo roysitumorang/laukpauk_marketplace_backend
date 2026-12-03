@@ -2,10 +2,11 @@
 
 namespace Application\Frontend\Controllers;
 
+use Application\Models\Notification;
 use Application\Models\NotificationRecipient;
 use DateTime;
 use IntlDateFormatter;
-use Application\Library\Paginator\Adapter\Resultset as PaginatorModel;
+use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class WebNotificationsController extends ControllerBase {
 	function indexAction() {
@@ -20,13 +21,15 @@ class WebNotificationsController extends ControllerBase {
 		$limit        = $this->config->per_page;
 		$current_page = $this->dispatcher->getParam('page', 'int') ?: 1;
 		$offset       = ($current_page - 1) * $limit;
-		$paginator    = new PaginatorModel([
-			'data'  => $this->currentUser->getRelated('notifications', [
-				'columns' => 'Application\Models\Notification.id, Application\Models\Notification.title, Application\Models\Notification.merchant_target_url, Application\Models\Notification.created_at, Application\Models\NotificationRecipient.read_at',
-				'order'   => 'Application\Models\Notification.id DESC',
-			]),
-			'limit' => $limit,
-			'page'  => $current_page,
+		$paginator    = new QueryBuilder([
+			'builder' => $this->modelsManager->createBuilder()
+				->columns(['n.id', 'n.title', 'n.merchant_target_url', 'n.created_at', 'r.read_at'])
+				->from(['n' => Notification::class])
+				->join(NotificationRecipient::class, 'r.notification_id = n.id AND r.user_id = :user_id:', 'r')
+				->setBindParams(['user_id' => $this->currentUser->id])
+				->orderBy('n.id DESC'),
+			'limit'   => $limit,
+			'page'    => $current_page,
 		]);
 		$page          = $paginator->paginate();
 		$pages         = $this->_setPaginationRange($page);

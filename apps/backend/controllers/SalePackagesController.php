@@ -5,7 +5,7 @@ namespace Application\Backend\Controllers;
 use Application\Models\{Role, SalePackage, User};
 use Ds\Vector;
 use Phalcon\Db\Enum as Db;
-use Application\Library\Paginator\Adapter\Resultset as Model;
+use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class SalePackagesController extends ControllerBase {
 	private $_user;
@@ -37,10 +37,10 @@ class SalePackagesController extends ControllerBase {
 				$conditions['bind'][] = "%{$keyword}%";
 			}
 		}
-		$paginator = new Model([
-			'data'  => $this->_user->getRelated('salePackages'),
-			'limit' => $limit,
-			'page'  => $current_page,
+		$paginator = new QueryBuilder([
+			'builder' => $this->modelsManager->createBuilder(['user_id = ?0', 'bind' => [$this->_user->id]])->from(SalePackage::class),
+			'limit'   => $limit,
+			'page'    => $current_page,
 		]);
 		$page  = $paginator->paginate();
 		$pages = $this->_setPaginationRange($page);

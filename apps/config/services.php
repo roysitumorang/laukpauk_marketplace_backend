@@ -1,12 +1,11 @@
 <?php
 
 use Application\Library\Auth\JsonWebToken;
-use Application\Library\Filter\Sanitize\LegacyString;
+use Application\Library\View\SelectField;
 use Phalcon\Annotations\Adapter\Memory as AnnotationsMemory;
 use Phalcon\Annotations\AttributesReader;
 use Phalcon\Assets\Manager as AssetsManager;
 use Phalcon\Db\Adapter\Pdo\Postgresql;
-use Phalcon\Filter\FilterFactory;
 use Phalcon\Flash\{Direct, Session};
 use Phalcon\Html\Escaper;
 use Phalcon\Html\TagFactory;
@@ -18,7 +17,7 @@ use Phalcon\Mvc\Model\Transaction\Manager as TransactionManager;
 use Phalcon\Mvc\Url;
 
 /**
- * Register the autoloader for the application library (classes ported from the Phalcon 3 incubator)
+ * Register the autoloader for the application library
  */
 new Phalcon\Autoload\Loader()
 	->setNamespaces(['Application\Library' => $config->application->libraryDir])
@@ -38,26 +37,29 @@ $di->set('logger', function() {
 $di->set('config', fn() => $config);
 
 /**
- * Keep the Phalcon 3 behaviour of the sanitizers this application relies on.
- * Phalcon 5 changed "string" (htmlspecialchars instead of FILTER_SANITIZE_STRING),
- * "int"/"float" (now cast to int/float, so e.g. a leading zero of a phone number
- * was lost) and removed "int!". Stored data (password hashes, phone numbers) was
- * produced with the old behaviour, so the old definitions are registered here.
+ * Values are stored HTML-encoded by the "string" sanitizer, so output escaping
+ * must not encode existing entities a second time (an edited "&amp;" would
+ * otherwise grow on every save).
  */
-$di->setShared('filter', function() {
-	$filter = new FilterFactory()->newInstance();
-	$filter->set('string', new LegacyString);
-	$filter->set('int', fn($input) => filter_var($input, FILTER_SANITIZE_NUMBER_INT));
-	$filter->set('int!', intval(...));
-	$filter->set('float', fn($input) => filter_var($input, FILTER_SANITIZE_NUMBER_FLOAT, ['flags' => FILTER_FLAG_ALLOW_FRACTION]));
-	$filter->set('trim', fn($input) => trim((string) $input));
-	return $filter;
+$di->setShared('escaper', function() {
+	$escaper = new Escaper();
+	$escaper->setDoubleEncode(false);
+	return $escaper;
+});
+
+/**
+ * Form helpers for Volt templates: {{ tag.inputText(...) }}, {{ tag.form(...) }}, ...
+ */
+$di->setShared('tag', function() {
+	$tag = new TagFactory($this->getShared('escaper'));
+	$tag->set('selectField', fn() => new SelectField($tag));
+	return $tag;
 });
 
 /**
  * A component that allows manage static resources such as css stylesheets or javascript libraries in a web application
  */
-$di->set('assets', fn() => new AssetsManager(new TagFactory(new Escaper)), true);
+$di->set('assets', fn() => new AssetsManager($this->getShared('tag')), true);
 
 /**
  * The URL component is used to generate all kind of urls in the application

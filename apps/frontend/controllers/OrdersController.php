@@ -6,14 +6,15 @@ use Application\Models\Order;
 use Application\Models\Village;
 use DateTimeImmutable;
 use Exception;
-use Application\Library\Paginator\Adapter\Resultset as Model;
+use Phalcon\Db\Enum as Db;
+use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class OrdersController extends ControllerBase {
 	function indexAction() {
 		$limit          = $this->config->per_page;
 		$current_page   = $this->dispatcher->getParam('page', 'int') ?: 1;
 		$offset         = ($current_page - 1) * $limit;
-		$parameters     = ["merchant_id = {$this->currentUser->id}"];
+		$conditions     = ["merchant_id = {$this->currentUser->id}"];
 		$from           = null;
 		$to             = null;
 		$status         = Order::STATUS;
@@ -21,7 +22,7 @@ class OrdersController extends ControllerBase {
 		if ($date = $this->dispatcher->getParam('from')) {
 			try {
 				$from         = new DateTimeImmutable($date)->format('Y-m-d');
-				$parameters[] = " AND DATE(created_at) >= '{$from}'";
+				$conditions[] = "DATE(created_at) >= '{$from}'";
 			} catch (Exception) {
 				$from = null;
 			}
@@ -29,22 +30,23 @@ class OrdersController extends ControllerBase {
 		if ($date = $this->dispatcher->getParam('to')) {
 			try {
 				$to           = new DateTimeImmutable($date)->format('Y-m-d');
-				$parameters[] = " AND DATE(created_at) <= '{$to}'";
+				$conditions[] = "DATE(created_at) <= '{$to}'";
 			} catch (Exception) {
 				$to = null;
 			}
 		}
 		if ($code = $this->dispatcher->getParam('code', 'int')) {
-			$parameters[] = " AND code = '{$code}'";
+			$conditions[] = "code = '{$code}'";
 		}
 		if (is_int($current_status) && array_key_exists($current_status, $status)) {
-			$parameters[] = " AND status = {$current_status}";
+			$conditions[] = "status = {$current_status}";
 		}
-		$parameters['order'] = 'id DESC';
-		$paginator           = new Model([
-			'data'  => Order::find($parameters),
-			'limit' => $limit,
-			'page'  => $current_page,
+		// every value above is an int or a reformatted date, so it is safe to inline
+		$where     = implode(' AND ', $conditions);
+		$paginator = new QueryBuilder([
+			'builder' => $this->modelsManager->createBuilder([$where, 'order' => 'id DESC'])->from(Order::class),
+			'limit'   => $limit,
+			'page'    => $current_page,
 		]);
 		$page   = $paginator->paginate();
 		$pages  = $this->_setPaginationRange($page);
@@ -56,18 +58,20 @@ class OrdersController extends ControllerBase {
 		$this->view->menu                   = $this->_menu('Order');
 		$this->view->orders                 = $orders;
 		$this->view->pages                  = $pages;
-		$this->view->page                   = $paginator->paginate();
+		$this->view->page                   = $page;
 		$this->view->from                   = $from;
 		$this->view->to                     = $to;
 		$this->view->status                 = $status;
 		$this->view->current_status         = $current_status;
 		$this->view->code                   = $code;
-		$this->view->total_final_bill       = $this->db->fetchColumn('SELECT SUM(a.final_bill) FROM orders a' . ($parameters[0] ? " WHERE {$parameters[0]}" : '')) ?? 0;
-		$this->view->total_admin_fee        = $this->db->fetchColumn('SELECT SUM(a.admin_fee) FROM orders a' . ($parameters[0] ? " WHERE {$parameters[0]}" : '')) ?? 0;
-		$this->view->total_orders           = $this->db->fetchColumn('SELECT COUNT(1) FROM orders');
-		$this->view->pending_orders         = $this->db->fetchOne("SELECT COUNT(1) AS total, COALESCE(SUM(final_bill), 0) AS bill FROM orders WHERE status = 0");
-		$this->view->completed_orders       = $this->db->fetchOne("SELECT COUNT(1) AS total, COALESCE(SUM(final_bill), 0) AS bill FROM orders WHERE status = 1");
-		$this->view->total_cancelled_orders = $this->db->fetchColumn("SELECT COUNT(1) FROM orders WHERE status = -1");
+		$this->view->total_final_bill       = $this->db->fetchColumn("SELECT SUM(final_bill) FROM orders WHERE {$where}") ?? 0;
+		$this->view->total_admin_fee        = $this->db->fetchColumn("SELECT SUM(admin_fee) FROM orders WHERE {$where}") ?? 0;
+		// summary boxes cover this merchant's orders only
+		$merchant                           = [$this->currentUser->id];
+		$this->view->total_orders           = $this->db->fetchColumn('SELECT COUNT(1) FROM orders WHERE merchant_id = ?', $merchant);
+		$this->view->pending_orders         = $this->db->fetchOne('SELECT COUNT(1) AS total, COALESCE(SUM(final_bill), 0) AS bill FROM orders WHERE merchant_id = ? AND status = 0', Db::FETCH_ASSOC, $merchant);
+		$this->view->completed_orders       = $this->db->fetchOne('SELECT COUNT(1) AS total, COALESCE(SUM(final_bill), 0) AS bill FROM orders WHERE merchant_id = ? AND status = 1', Db::FETCH_ASSOC, $merchant);
+		$this->view->total_cancelled_orders = $this->db->fetchColumn('SELECT COUNT(1) FROM orders WHERE merchant_id = ? AND status = -1', $merchant);
 	}
 
 	function showAction($id) {

@@ -3,7 +3,7 @@
 namespace Application\Backend\Controllers;
 
 use Application\Models\{City, Province};
-use Application\Library\Paginator\Adapter\Resultset as Model;
+use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class CitiesController extends ControllerBase {
 	private $_province;
@@ -64,10 +64,10 @@ class CitiesController extends ControllerBase {
 		$limit        = $this->config->per_page;
 		$current_page = $this->dispatcher->getParam('page', 'int', 1);
 		$offset       = ($current_page - 1) * $limit;
-		$pagination   = new Model([
-			'data'  => $this->_province->getRelated('cities', ['order' => 'type, name']),
-			'limit' => $limit,
-			'page'  => $current_page,
+		$pagination   = new QueryBuilder([
+			'builder' => $this->modelsManager->createBuilder(['province_id = ?0', 'bind' => [$this->_province->id], 'order' => 'type, name'])->from(City::class),
+			'limit'   => $limit,
+			'page'    => $current_page,
 		])->paginate();
 		foreach ($pagination->items as $item) {
 			$item->writeAttribute('rank', ++$offset);

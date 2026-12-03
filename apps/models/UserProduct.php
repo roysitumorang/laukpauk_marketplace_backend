@@ -20,9 +20,7 @@ class UserProduct extends ModelBase {
 	public $updated_at;
 
 	function onConstruct() {
-		$di                   = $this->getDI();
-		$this->_upload_config = $di->getConfig()->upload;
-		$this->_filter        = $di->getFilter();
+		$this->_upload_config = $this->getDI()->getConfig()->upload;
 	}
 
 	#[\Override]
@@ -49,15 +47,15 @@ class UserProduct extends ModelBase {
 	}
 
 	function setPrice($price) {
-		$this->price = $this->_filter->sanitize($price, 'int') ?: 0;
+		$this->price = $this->sanitize($price, 'int') ?: 0;
 	}
 
 	function setStock($stock) {
-		$this->stock = $this->_filter->sanitize($stock, 'int') ?: 0;
+		$this->stock = $this->sanitize($stock, 'int') ?: 0;
 	}
 
 	function setPublished($published) {
-		$this->published = $this->_filter->sanitize($published, 'int');
+		$this->published = $this->sanitize($published, 'int');
 	}
 
 	function beforeValidation() {

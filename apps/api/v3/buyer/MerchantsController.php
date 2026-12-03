@@ -14,7 +14,7 @@ class MerchantsController extends ControllerBase {
 	}
 
 	function indexAction() {
-		$current_page = $this->dispatcher->getParam('page', 'int!', 1);
+		$current_page = $this->dispatcher->getParam('page', 'int', 1);
 		$search_query = $this->dispatcher->getParam('keyword', 'string') ?: null;
 		$limit        = 10;
 		$merchants    = [];

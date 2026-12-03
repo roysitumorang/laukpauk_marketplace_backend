@@ -14,6 +14,7 @@ use stdClass;
 
 class AccountController extends ControllerBase {
 	function updateAction() {
+		$device_token = $this->post->device_token ?? null;
 		try {
 			if ($this->request->isOptions()) {
 				$business_hours = new stdClass;
@@ -158,13 +159,13 @@ QUERY
 				}
 				throw new Exception($errors->join('<br>'));
 			}
-			if ($this->post->device_token) {
-				if (strlen($this->post->device_token) === 36 && !$this->currentUser->device_token) {
-					$device = Device::findFirstByToken($this->post->device_token);
+			if ($device_token) {
+				if (strlen($device_token) === 36 && !$this->currentUser->device_token) {
+					$device = Device::findFirstByToken($device_token);
 					if (!$device) {
 						$device             = new Device;
 						$device->user_id    = $this->currentUser->id;
-						$device->token      = $this->post->device_token;
+						$device->token      = $device_token;
 						$device->created_by = $this->currentUser->id;
 						$device->create();
 					} else {
@@ -172,12 +173,12 @@ QUERY
 						$device->updated_by = $this->currentUser->id;
 						$device->update();
 					}
-				} else if ($this->post->device_token != $this->currentUser->device_token) {
-					$old_owner = User::findFirstByDeviceToken($this->post->device_token);
+				} else if ($device_token != $this->currentUser->device_token) {
+					$old_owner = User::findFirstByDeviceToken($device_token);
 					if ($old_owner) {
 						$old_owner->assign(['device_token' => null])->update();
 					}
-					$this->currentUser->assign(['device_token' => $this->post->device_token])->update();
+					$this->currentUser->assign(['device_token' => $device_token])->update();
 					$this->currentUser->getDevices()->delete();
 				}
 			}
@@ -226,6 +227,7 @@ QUERY
 	}
 
 	function authorizeAction() {
+		$device_token = $this->post->device_token ?? null;
 		try {
 			if (!$this->request->isPost()) {
 				throw new Exception('Request tidak valid!');
@@ -241,17 +243,17 @@ QUERY
 				throw new Exception($errors->join('<br>'));
 			}
 			$user = User::findFirst(['status = 1 AND role_id = ?0 AND mobile_phone = ?1', 'bind' => [Role::MERCHANT, $this->post->mobile_phone]]);
-			if (!$user || !$this->security->checkHash($this->post->password, $user->password)) {
+			if (!$user || !$user->verifyPassword($this->post->password ?? null)) {
 				$this->_response['message'] = 'Nomor HP dan/atau password salah!';
 				$this->response->setJsonContent($this->_response);
 				return $this->response;
 			}
-			if ($this->post->device_token) {
-				if (strlen($this->post->device_token) === 36 && !$user->device_token) {
-					$device = Device::findFirstByToken($this->post->device_token);
+			if ($device_token) {
+				if (strlen($device_token) === 36 && !$user->device_token) {
+					$device = Device::findFirstByToken($device_token);
 					if (!$device) {
 						$device             = new Device;
-						$device->token      = $this->post->device_token;
+						$device->token      = $device_token;
 						$device->user_id    = $user->id;
 						$device->created_by = $user->id;
 						$device->create();
@@ -260,12 +262,12 @@ QUERY
 						$device->updated_by = $user->id;
 						$device->update();
 					}
-				} else if ($this->post->device_token != $user->device_token) {
-					$old_owner = User::findFirstByDeviceToken($this->post->device_token);
+				} else if ($device_token != $user->device_token) {
+					$old_owner = User::findFirstByDeviceToken($device_token);
 					if ($old_owner) {
 						$old_owner->assign(['device_token' => null])->update();
 					}
-					$user->assign(['device_token' => $this->post->device_token])->update();
+					$user->assign(['device_token' => $device_token])->update();
 					$user->getDevices()->delete();
 				}
 			}
