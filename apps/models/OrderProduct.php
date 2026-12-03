@@ -2,10 +2,12 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Phalcon\Db\Enum as Db;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\{Digit, PresenceOf};
 
+#[Source('order_product')]
 class OrderProduct extends ModelBase {
 	public $id;
 	public $parent_id;
@@ -19,8 +21,8 @@ class OrderProduct extends ModelBase {
 	public $created_by;
 	public $created_at;
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('order_product');
 		parent::initialize();
 		$this->belongsTo('order_id', Order::class, 'id', [
 			'alias'      => 'order',

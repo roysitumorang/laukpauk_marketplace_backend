@@ -8,6 +8,7 @@ use IntlDateFormatter;
 use Application\Library\Paginator\Adapter\Resultset as Model;
 
 class PaymentsController extends ControllerBase {
+	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
 		$this->view->menu = $this->_menu('Products');

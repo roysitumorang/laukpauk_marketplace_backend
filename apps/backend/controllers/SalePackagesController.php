@@ -10,6 +10,7 @@ use Application\Library\Paginator\Adapter\Resultset as Model;
 class SalePackagesController extends ControllerBase {
 	private $_user;
 
+	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
 		if (!($user_id = $this->dispatcher->getParam('user_id', 'int')) ||

@@ -2,13 +2,15 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\InclusionIn;
 use Phalcon\Filter\Validation\Validator\PresenceOf;
 use Phalcon\Filter\Validation\Validator\Uniqueness;
 
+#[Source('releases')]
 class Release extends ModelBase {
-	const USER_TYPES = ['buyer', 'merchant'];
+	const array USER_TYPES = ['buyer', 'merchant'];
 
 	public $id;
 	public $user_type;
@@ -19,8 +21,8 @@ class Release extends ModelBase {
 	public $updated_by;
 	public $updated_at;
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('releases');
 		parent::initialize();
 		$this->keepSnapshots(true);
 		$this->hasMany('id', Coupon::class, 'release_id', ['alias' => 'releases']);

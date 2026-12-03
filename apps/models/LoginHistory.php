@@ -2,9 +2,11 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Phalcon\Mvc\Model;
 
 #[\AllowDynamicProperties]
+#[Source('login_history')]
 class LoginHistory extends Model {
 	public $id;
 	public $user_id;

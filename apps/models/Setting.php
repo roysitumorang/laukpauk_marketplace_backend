@@ -2,10 +2,12 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\PresenceOf;
 use Phalcon\Filter\Validation\Validator\Uniqueness;
 
+#[Source('settings')]
 class Setting extends ModelBase {
 	public $id;
 	public $name;
@@ -15,10 +17,6 @@ class Setting extends ModelBase {
 	public $updated_by;
 	public $updated_at;
 
-	function initialize() {
-		$this->setSource('settings');
-		parent::initialize();
-	}
 
 	function onConstruct() {
 		$this->_filter = $this->getDI()->getFilter();

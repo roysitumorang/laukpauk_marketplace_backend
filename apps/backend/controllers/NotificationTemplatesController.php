@@ -6,6 +6,7 @@ use Application\Models\NotificationTemplate;
 use Application\Library\Paginator\Adapter\Resultset as Model;
 
 class NotificationTemplatesController extends ControllerBase {
+	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
 		$this->view->menu = $this->_menu('Options');

@@ -2,9 +2,11 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\StringLength;
 
+#[Source('notifications')]
 class Notification extends ModelBase {
 	public $id;
 	public $user_id;
@@ -22,8 +24,8 @@ class Notification extends ModelBase {
 		$this->_filter = $this->getDI()->getFilter();
 	}
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('notifications');
 		parent::initialize();
 		$this->belongsTo('user_id', User::class, 'id', [
 			'alias'    => 'user',
@@ -60,6 +62,7 @@ class Notification extends ModelBase {
 		$this->new_mobile_target_parameters = $new_mobile_target_parameters;
 	}
 
+	#[\Override]
 	function beforeValidationOnCreate() {
 		parent::beforeValidationOnCreate();
 		if (!$this->new_mobile_target_url) {

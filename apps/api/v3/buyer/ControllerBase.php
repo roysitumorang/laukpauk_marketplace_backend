@@ -8,7 +8,7 @@ use Phalcon\Encryption\Crypt;
 use Phalcon\Mvc\Controller;
 
 abstract class ControllerBase extends Controller {
-	const INVALID_API_KEY_MESSAGE = 'API key tidak valid, silahkan logout dan login kembali!';
+	const string INVALID_API_KEY_MESSAGE = 'API key tidak valid, silahkan logout dan login kembali!';
 	protected $_response = [
 		'status' => -1,
 		'data'   => [],
@@ -43,7 +43,7 @@ abstract class ControllerBase extends Controller {
 				throw new \Exception(static::INVALID_API_KEY_MESSAGE);
 			}
 			$encrypted_data = strtr($access_token, ['-' => '+', '_' => '/', ',' => '=']);
-			$crypt          = new Crypt('aes-256-cfb', false);
+			$crypt          = new Crypt(cipher: 'aes-256-cfb', useSigning: false);
 			$payload        = json_decode($crypt->decryptBase64($encrypted_data, $this->config->encryption_key));
 			if (!$this->_current_user = User::findFirst(['status = 1 AND role_id = ?0 AND api_key = ?1', 'bind' => [Role::BUYER, $payload->api_key]])) {
 				throw new \Exception(static::INVALID_API_KEY_MESSAGE);

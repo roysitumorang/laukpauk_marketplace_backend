@@ -2,9 +2,11 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\{Between, PresenceOf, Uniqueness, Url};
 
+#[Source('product_groups')]
 class ProductGroup extends ModelBase {
 	public $id;
 	public $name;
@@ -16,8 +18,8 @@ class ProductGroup extends ModelBase {
 	public $updated_by;
 	public $updated_at;
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('product_groups');
 		parent::initialize();
 		$this->hasManyToMany('id', ProductGroupMember::class, 'product_group_id', 'product_id', Product::class, 'id', ['alias' => 'products']);
 	}

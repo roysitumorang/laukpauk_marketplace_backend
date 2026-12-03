@@ -2,14 +2,16 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Imagick;
 use Phalcon\Http\Request\File;
 use Phalcon\Encryption\Security\Random;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\{Callback, InclusionIn, PresenceOf, StringLength, Uniqueness};
 
+#[Source('products')]
 class Product extends ModelBase {
-	const THUMBNAIL_WIDTHS = [120, 300];
+	const array THUMBNAIL_WIDTHS = [120, 300];
 
 	public $id;
 	public $product_category_id;
@@ -31,8 +33,8 @@ class Product extends ModelBase {
 		$this->_filter        = $di->getFilter();
 	}
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('products');
 		parent::initialize();
 		$this->keepSnapshots(true);
 		$this->belongsTo('product_category_id', ProductCategory::class, 'id', [
@@ -77,7 +79,7 @@ class Product extends ModelBase {
 	}
 
 	function beforeValidation() {
-		$this->published = $this->published ?? 0;
+		$this->published ??= 0;
 	}
 
 	function validation() {
@@ -100,15 +102,11 @@ class Product extends ModelBase {
 		if ($this->new_picture) {
 			$max_size = $this->_upload_config->max_size;
 			$validator->add('new_picture', new Callback([
-				'callback' => function($data) use($max_size) {
-					return $data->new_picture->getSize() <= intval($max_size) * pow(1024, 2);
-				},
+				'callback' => fn($data) => $data->new_picture->getSize() <= intval($max_size) * 1024 ** 2,
 				'message' => 'ukuran gambar maksimal ' . $max_size,
 			]));
 			$validator->add('new_picture', new Callback([
-				'callback' => function($data) {
-					return in_array($data->new_picture->getRealType(), ['image/jpeg', 'image/png']);
-				},
+				'callback' => fn($data) => in_array($data->new_picture->getRealType(), ['image/jpeg', 'image/png']),
 				'message' => 'format gambar harus JPG atau PNG',
 			]));
 		}

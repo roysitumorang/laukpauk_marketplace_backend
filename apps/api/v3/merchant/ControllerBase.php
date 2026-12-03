@@ -8,9 +8,9 @@ use Exception;
 use Phalcon\Mvc\Controller;
 
 abstract class ControllerBase extends Controller {
-	const INVALID_API_ENDPOINT_MESSAGE = 'API endpoint tidak valid, silahkan instal ulang aplikasi Anda.';
-	const OFFLINE_MESSAGE              = 'Mohon maaf, server sedang dalam maintenance.';
-	const EXPIRED_TOKEN_MESSAGE        = 'Token expired, silahkan logout dan login kembali.';
+	const string INVALID_API_ENDPOINT_MESSAGE = 'API endpoint tidak valid, silahkan instal ulang aplikasi Anda.';
+	const string OFFLINE_MESSAGE              = 'Mohon maaf, server sedang dalam maintenance.';
+	const string EXPIRED_TOKEN_MESSAGE        = 'Token expired, silahkan logout dan login kembali.';
 	protected $_response = [
 		'status' => -1,
 		'data'   => [],
@@ -27,18 +27,12 @@ abstract class ControllerBase extends Controller {
 				throw new Exception(static::OFFLINE_MESSAGE);
 			}
 		} catch (Exception $e) {
-			$this->_response['message'] = call_user_func(function() use($e) {
-				$message = $e->getMessage();
-				switch ($message) {
-					case 'Expired token':
-						return static::EXPIRED_TOKEN_MESSAGE;
-					case static::INVALID_API_ENDPOINT_MESSAGE:
-					case static::OFFLINE_MESSAGE:
-						return $message;
-					default:
-						return 'Token tidak valid, silahkan logout dan login kembali.';
-				}
-			});
+			$this->_response['message'] = match ($message = $e->getMessage()) {
+				'Expired token'                       => static::EXPIRED_TOKEN_MESSAGE,
+				static::INVALID_API_ENDPOINT_MESSAGE,
+				static::OFFLINE_MESSAGE               => $message,
+				default                               => 'Token tidak valid, silahkan logout dan login kembali.',
+			};
 			$this->response->setJsonContent($this->_response);
 			$this->response->send();
 			exit;

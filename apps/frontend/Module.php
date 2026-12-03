@@ -21,23 +21,23 @@ class Module implements ModuleDefinitionInterface {
 	/**
 	 * Register a specific autoloader for the module.
 	 */
-	function registerAutoloaders(?DiInterface $di = null) {
+	#[\Override]
+	function registerAutoloaders(?DiInterface $di = null): void {
 		$application = $di->getConfig()->application;
-		$loader      = new Loader();
-		$loader->setNamespaces([
+		new Loader()->setNamespaces([
 			'Application\Frontend\Controllers' => APP_PATH . 'apps/frontend/controllers/',
 			'Application\Frontend\Forms'       => APP_PATH . 'apps/frontend/forms',
 			'Application\Models'               => $application->modelsDir,
 			'Application\Plugins'              => $application->pluginsDir,
 			'Application\Library'              => $application->libraryDir,
-		]);
-		$loader->register();
+		])->register();
 	}
 
 	/**
 	 * Register specific services for the module.
 	 */
-	function registerServices(DiInterface $di) {
+	#[\Override]
+	function registerServices(DiInterface $di): void {
 		/**
 		 * Start the session the first time some component request the session service
 		 */
@@ -57,11 +57,11 @@ class Module implements ModuleDefinitionInterface {
 				$old_params = $dispatcher->getParams();
 				$new_params = [];
 				foreach ($old_params as $key => $value) {
-					if (!is_string($value) || !strstr($value, ':')) {
+					if (!is_string($value) || !str_contains($value, ':')) {
 						$new_params[$key] = $value;
 						continue;
 					}
-					list($new_key, $new_value) = explode(':', $value);
+					[$new_key, $new_value] = explode(':', $value);
 					$new_params[$new_key]      = $new_value;
 				}
 				$dispatcher->setParams($new_params);
@@ -108,9 +108,7 @@ class Module implements ModuleDefinitionInterface {
 			return $view;
 		});
 
-		$di->set('currentUser', function() {
-			return User::findFirstById($this->getSession()->get('user_id'));
-		});
+		$di->set('currentUser', fn() => User::findFirstById($this->getSession()->get('user_id')));
 
 		$di->set('currentDatetime', function() {
 			$current_datetime = DateTimeImmutable::createFromFormat('U.u', number_format(microtime(true), 6, '.', ''));

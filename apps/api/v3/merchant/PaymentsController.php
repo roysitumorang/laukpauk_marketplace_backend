@@ -75,9 +75,8 @@ QUERY
 			throw new Exception('Terima kasih, pembayaran Anda akan Kami proses!');
 		} catch (Exception $e) {
 			$this->_response['message'] = $e->getMessage();
-		} finally {
-			$this->response->setJsonContent($this->_response, JSON_NUMERIC_CHECK);
-			return $this->response;
 		}
+		$this->response->setJsonContent($this->_response, JSON_NUMERIC_CHECK);
+		return $this->response;
 	}
 }

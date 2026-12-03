@@ -8,6 +8,7 @@ use Exception;
 use Phalcon\Paginator\Adapter\QueryBuilder as PaginatorQueryBuilder;
 
 class ProductGroupsController extends ControllerBase {
+	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
 		$this->view->menu = $this->_menu('Products');
@@ -25,8 +26,8 @@ class ProductGroupsController extends ControllerBase {
 				'a.published',
 				'total_products' => 'COUNT(b.product_id)',
 			])
-			->from(['a' => 'Application\Models\ProductGroup'])
-			->leftJoin('Application\Models\ProductGroupMember', 'a.id = b.product_group_id', 'b')
+			->from(['a' => ProductGroup::class])
+			->leftJoin(ProductGroupMember::class, 'a.id = b.product_group_id', 'b')
 			->where("a.user_id = {$this->currentUser->id}")
 			->groupBy('a.id')
 			->orderBy('a.name ASC');
@@ -127,8 +128,7 @@ class ProductGroupsController extends ControllerBase {
 			$this->flashSession->success('Data berhasil dihapus');
 		} catch (Exception $e) {
 			$this->flashSession->error($e->getMessage());
-		} finally {
-			return $this->response->redirect('/product_groups');
 		}
+		return $this->response->redirect('/product_groups');
 	}
 }

@@ -2,6 +2,7 @@
 
 namespace Application\Api\V3\Merchant;
 
+use Application\Models\Enum\OrderStatus;
 use Application\Models\Village;
 use DateTime;
 use Exception;
@@ -69,10 +70,9 @@ QUERY
 			throw new Exception("Pesanan #{$order->code} telah selesai, terima kasih.");
 		} catch (Exception $e) {
 			$this->_response['message'] = $e->getMessage();
-		} finally {
-			$this->response->setJsonContent($this->_response, JSON_NUMERIC_CHECK | JSON_UNESCAPED_SLASHES);
-			return $this->response;
 		}
+		$this->response->setJsonContent($this->_response, JSON_NUMERIC_CHECK | JSON_UNESCAPED_SLASHES);
+		return $this->response;
 	}
 
 	function cancelAction($id) {
@@ -95,10 +95,9 @@ QUERY
 			throw new Exception("Pesanan #{$order->code} berhasil dibatalkan!");
 		} catch (Exception $e) {
 			$this->_response['message'] = $e->getMessage();
-		} finally {
-			$this->response->setJsonContent($this->_response, JSON_NUMERIC_CHECK | JSON_UNESCAPED_SLASHES);
-			return $this->response;
 		}
+		$this->response->setJsonContent($this->_response, JSON_NUMERIC_CHECK | JSON_UNESCAPED_SLASHES);
+		return $this->response;
 	}
 
 	function showAction($id) {
@@ -132,14 +131,7 @@ QUERY
 				'original_bill' => $order->original_bill,
 				'shipping_cost' => $order->shipping_cost,
 				'delivery'      => [
-					'status' => call_user_func(function() use($order) {
-						if ($order->status == 1) {
-							return 'Selesai';
-						} else if ($order->status == -1) {
-							return 'Dibatalkan';
-						}
-						return 'Sedang Diproses';
-					}),
+					'status' => OrderStatus::deliveryLabelOf($order->status),
 					'day'  => $this->dateFormatter->format($scheduled_delivery),
 					'hour' => $scheduled_delivery->format('G'),
 				],

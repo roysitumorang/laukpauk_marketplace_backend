@@ -2,11 +2,13 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\{InclusionIn, PresenceOf, Uniqueness};
 
+#[Source('cities')]
 class City extends ModelBase {
-	const TYPES = ['Kabupaten', 'Kota'];
+	const array TYPES = ['Kabupaten', 'Kota'];
 
 	public $id;
 	public $province_id;
@@ -17,8 +19,8 @@ class City extends ModelBase {
 	public $updated_by;
 	public $updated_at;
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('cities');
 		parent::initialize();
 		$this->belongsTo('province_id', Province::class, 'id', [
 			'alias'    => 'province',

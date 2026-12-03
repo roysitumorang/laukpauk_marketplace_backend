@@ -8,6 +8,7 @@ use Application\Library\Paginator\Adapter\Resultset as Model;
 class CitiesController extends ControllerBase {
 	private $_province;
 
+	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
 		if (!($province_id = $this->dispatcher->getParam('province_id', 'int')) || !($this->_province = Province::findFirstById($province_id))) {
@@ -63,11 +64,11 @@ class CitiesController extends ControllerBase {
 		$limit        = $this->config->per_page;
 		$current_page = $this->dispatcher->getParam('page', 'int', 1);
 		$offset       = ($current_page - 1) * $limit;
-		$pagination   = (new Model([
+		$pagination   = new Model([
 			'data'  => $this->_province->getRelated('cities', ['order' => 'type, name']),
 			'limit' => $limit,
 			'page'  => $current_page,
-		]))->paginate();
+		])->paginate();
 		foreach ($pagination->items as $item) {
 			$item->writeAttribute('rank', ++$offset);
 			$cities[] = $item;

@@ -2,6 +2,9 @@
 
 namespace Application\Frontend\Controllers;
 
+use Application\Models\City;
+use Application\Models\Province;
+use Application\Models\Subdistrict;
 use Application\Models\Village;
 use Application\Models\CoverageArea;
 use Phalcon\Db\Enum as Db;
@@ -95,24 +98,12 @@ QUERY
 		$result->setFetchMode(Db::FETCH_OBJ);
 		while ($row = $result->fetch()) {
 			$provinces[$row->province_id] = $row->province_name;
-			if (!isset($cities[$row->province_id])) {
-				$cities[$row->province_id] = [];
-			}
-			if (!isset($cities[$row->province_id][$row->city_id])) {
-				$cities[$row->province_id][$row->city_id] = $row->city_name;
-			}
-			if (!isset($subdistricts[$row->city_id])) {
-				$subdistricts[$row->city_id] = [];
-			}
-			if (!isset($subdistricts[$row->city_id][$row->subdistrict_id])) {
-				$subdistricts[$row->city_id][$row->subdistrict_id] = $row->subdistrict_name;
-			}
-			if (!isset($villages[$row->subdistrict_id])) {
-				$villages[$row->subdistrict_id] = [];
-			}
-			if (!isset($villages[$row->subdistrict_id][$row->village_id])) {
-				$villages[$row->subdistrict_id][$row->village_id] = $row->village_name;
-			}
+			$cities[$row->province_id] ??= [];
+			$cities[$row->province_id][$row->city_id] ??= $row->city_name;
+			$subdistricts[$row->city_id] ??= [];
+			$subdistricts[$row->city_id][$row->subdistrict_id] ??= $row->subdistrict_name;
+			$villages[$row->subdistrict_id] ??= [];
+			$villages[$row->subdistrict_id][$row->village_id] ??= $row->village_name;
 		}
 		$current_province_id    = array_keys($provinces)[0];
 		$current_cities         = $cities[$current_province_id];
@@ -134,11 +125,11 @@ QUERY
 				'village_name'     => 'd.name',
 				'e.shipping_cost',
 			])
-			->from(['a' => 'Application\Models\Province'])
-			->join('Application\Models\City', 'a.id = b.province_id', 'b')
-			->join('Application\Models\Subdistrict', 'b.id = c.city_id', 'c')
-			->join('Application\Models\Village', 'c.id = d.subdistrict_id', 'd')
-			->join('Application\Models\CoverageArea', 'd.id = e.village_id', 'e')
+			->from(['a' => Province::class])
+			->join(City::class, 'a.id = b.province_id', 'b')
+			->join(Subdistrict::class, 'b.id = c.city_id', 'c')
+			->join(Village::class, 'c.id = d.subdistrict_id', 'd')
+			->join(CoverageArea::class, 'd.id = e.village_id', 'e')
 			->where('e.user_id = ' . $this->currentUser->id)
 			->orderBy('province_name, city_name, subdistrict_name, village_name');
 		$paginator = new QueryBuilder([

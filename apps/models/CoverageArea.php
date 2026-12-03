@@ -2,9 +2,11 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\{Callback, PresenceOf, Uniqueness};
 
+#[Source('coverage_area')]
 class CoverageArea extends ModelBase {
 	public $id;
 	public $user_id;
@@ -15,8 +17,8 @@ class CoverageArea extends ModelBase {
 	public $updated_by;
 	public $updated_at;
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('coverage_area');
 		parent::initialize();
 		$this->belongsTo('user_id', User::class, 'id', [
 			'alias'      => 'user',
@@ -44,9 +46,7 @@ class CoverageArea extends ModelBase {
 			'message' => 'kelurahan sudah ada',
 		]));
 		$validator->add('shipping_cost', new Callback([
-			'callback' => function($data) {
-				return filter_var($data->shipping_cost, FILTER_VALIDATE_INT) !== false && $data->shipping_cost >= 0;
-			},
+			'callback' => fn($data) => filter_var($data->shipping_cost, FILTER_VALIDATE_INT) !== false && $data->shipping_cost >= 0,
 			'message'  => 'ongkos kirim harus diisi angka, minimal 0',
 		]));
 		return $this->validate($validator);

@@ -12,6 +12,7 @@ use Phalcon\Paginator\Adapter\QueryBuilder;
 class UserProductsController extends ControllerBase {
 	private $_user;
 
+	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
 		if (!($user_id = $this->dispatcher->getParam('user_id', 'int')) ||
@@ -115,10 +116,10 @@ class UserProductsController extends ControllerBase {
 				'b.stock',
 				'b.published',
 			])
-			->from(['a' => 'Application\Models\User'])
-			->join('Application\Models\UserProduct', 'a.id = b.user_id', 'b')
-			->join('Application\Models\Product', 'b.product_id = c.id', 'c')
-			->join('Application\Models\ProductCategory', 'c.product_category_id = d.id', 'd')
+			->from(['a' => User::class])
+			->join(UserProduct::class, 'a.id = b.user_id', 'b')
+			->join(Product::class, 'b.product_id = c.id', 'c')
+			->join(ProductCategory::class, 'c.product_category_id = d.id', 'd')
 			->orderBy('d.name, c.name, c.stock_unit')
 			->where('a.id = ' . $this->_user->id);
 		if ($search_query) {

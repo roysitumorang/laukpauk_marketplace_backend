@@ -2,20 +2,23 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
+use Application\Models\Enum\UserStatus;
 use Imagick;
 use Phalcon\Http\Request\File;
 use Phalcon\Encryption\Security\Random;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\{Callback, Between, Confirmation, Date, Email, Numericality, PresenceOf, Regex, Uniqueness};
 
+#[Source('users')]
 class User extends ModelBase {
-	const STATUS = [
-		0  => 'HOLD',
-		1  => 'ACTIVE',
-		-1 => 'SUSPENDED',
+	const array STATUS = [
+		UserStatus::Hold->value      => 'HOLD',
+		UserStatus::Active->value    => 'ACTIVE',
+		UserStatus::Suspended->value => 'SUSPENDED',
 	];
-	const GENDERS        = ['Pria', 'Wanita'];
-	const BUSINESS_HOURS = [
+	const array GENDERS        = ['Pria', 'Wanita'];
+	const array BUSINESS_HOURS = [
 		'opening' => 6,
 		'closing' => 22,
 	];
@@ -76,8 +79,8 @@ class User extends ModelBase {
 		$this->_filter        = $di->getFilter();
 	}
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('users');
 		parent::initialize();
 		$this->keepSnapshots(true);
 		$this->belongsTo('role_id', Role::class, 'id', [
@@ -267,9 +270,7 @@ class User extends ModelBase {
 
 	function setDeliveryHours($delivery_hours) {
 		if ($delivery_hours) {
-			$this->delivery_hours = is_array($delivery_hours) ? array_filter($delivery_hours, function($v, $k) {
-				return $v >= $this->business_opening_hour && $v <= $this->business_closing_hour;
-			}, ARRAY_FILTER_USE_BOTH) : null;
+			$this->delivery_hours = is_array($delivery_hours) ? array_filter($delivery_hours, fn($hour) => $hour >= $this->business_opening_hour && $hour <= $this->business_closing_hour) : null;
 		}
 	}
 
@@ -293,10 +294,11 @@ class User extends ModelBase {
 		$this->delivery_rate = $this->_filter->sanitize($delivery_rate, 'int') ?: 0;
 	}
 
+	#[\Override]
 	function beforeValidationOnCreate() {
 		parent::beforeValidationOnCreate();
 		$random                = new Random;
-		$this->status          = array_search('HOLD', static::STATUS);
+		$this->status          = UserStatus::Hold->value;
 		$this->registration_ip = $this->getDI()->getRequest()->getClientAddress();
 		do {
 			$this->activation_token = $random->hex(16);
@@ -310,13 +312,13 @@ class User extends ModelBase {
 				break;
 			}
 		} while (1);
-		$this->open_on_sunday    = $this->open_on_sunday    ?? 0;
-		$this->open_on_monday    = $this->open_on_monday    ?? 0;
-		$this->open_on_tuesday   = $this->open_on_tuesday   ?? 0;
-		$this->open_on_wednesday = $this->open_on_wednesday ?? 0;
-		$this->open_on_thursday  = $this->open_on_thursday  ?? 0;
-		$this->open_on_friday    = $this->open_on_friday    ?? 0;
-		$this->open_on_saturday  = $this->open_on_saturday  ?? 0;
+		$this->open_on_sunday    ??= 0;
+		$this->open_on_monday    ??= 0;
+		$this->open_on_tuesday   ??= 0;
+		$this->open_on_wednesday ??= 0;
+		$this->open_on_thursday  ??= 0;
+		$this->open_on_friday    ??= 0;
+		$this->open_on_saturday  ??= 0;
 	}
 
 	function beforeValidation() {
@@ -383,15 +385,11 @@ class User extends ModelBase {
 				],
 			]));
 			$validator->add('minimum_purchase', new Callback([
-				'callback' => function($data) {
-					return filter_var($data->minimum_purchase, FILTER_VALIDATE_INT) !== false && $data->minimum_purchase >= 0;
-				},
+				'callback' => fn($data) => filter_var($data->minimum_purchase, FILTER_VALIDATE_INT) !== false && $data->minimum_purchase >= 0,
 				'message'  => 'minimal order harus diisi angka, minimal 0',
 			]));
 			$validator->add('admin_fee', new Callback([
-				'callback' => function($data) {
-					return filter_var($data->admin_fee, FILTER_VALIDATE_INT) !== false && $data->admin_fee >= 0;
-				},
+				'callback' => fn($data) => filter_var($data->admin_fee, FILTER_VALIDATE_INT) !== false && $data->admin_fee >= 0,
 				'message'  => 'biaya administrasi harus diisi angka, minimal 0',
 			]));
 		}
@@ -435,15 +433,11 @@ class User extends ModelBase {
 		]));
 		if ($this->new_avatar) {
 			$validator->add('new_avatar', new Callback([
-				'callback' => function($data) use($max_size) {
-					return $data->new_avatar->getSize() <= intval($max_size) * pow(1024, 2);
-				},
+				'callback' => fn($data) => $data->new_avatar->getSize() <= intval($max_size) * 1024 ** 2,
 				'message' => 'ukuran gambar maksimal ' . $max_size,
 			]));
 			$validator->add('new_avatar', new Callback([
-				'callback' => function($data) {
-					return in_array($data->new_avatar->getRealType(), ['image/jpeg', 'image/png']);
-				},
+				'callback' => fn($data) => in_array($data->new_avatar->getRealType(), ['image/jpeg', 'image/png']),
 				'message' => 'format gambar harus JPG atau PNG',
 			]));
 		}
@@ -533,7 +527,7 @@ class User extends ModelBase {
 
 	function activate() {
 		return $this->assign([
-			'status'           => array_search('ACTIVE', static::STATUS),
+			'status'           => UserStatus::Active->value,
 			'activation_token' => null,
 			'activated_at'     => $this->getDI()->getCurrentDatetime()->format('Y-m-d H:i:s'),
 		])->update();
@@ -541,13 +535,13 @@ class User extends ModelBase {
 
 	function suspend() {
 		return $this->assign([
-			'status' => array_search('SUSPENDED', static::STATUS),
+			'status' => UserStatus::Suspended->value,
 		])->update();
 	}
 
 	function reactivate() {
 		return $this->assign([
-			'status' => array_search('ACTIVE', static::STATUS),
+			'status' => UserStatus::Active->value,
 		])->update();
 	}
 

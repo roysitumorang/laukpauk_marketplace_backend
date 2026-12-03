@@ -17,9 +17,8 @@ class BankAccountsController extends ControllerBase {
 			$this->_response['data']['bank_accounts'] = $bank_accounts;
 		} catch (Exception $e) {
 			$this->_response['message'] = $e->getMessage();
-		} finally {
-			$this->response->setJsonContent($this->_response, JSON_UNESCAPED_SLASHES);
-			return $this->response;
 		}
+		$this->response->setJsonContent($this->_response, JSON_UNESCAPED_SLASHES);
+		return $this->response;
 	}
 }

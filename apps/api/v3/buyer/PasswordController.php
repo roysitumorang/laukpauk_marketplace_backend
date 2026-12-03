@@ -6,6 +6,7 @@ use Application\Models\{Device, Role, User};
 use Phalcon\Encryption\Crypt;
 
 class PasswordController extends ControllerBase {
+	#[\Override]
 	function beforeExecuteRoute() {
 		if ($this->dispatcher->getActionName() === 'save') {
 			parent::beforeExecuteRoute();
@@ -55,10 +56,9 @@ class PasswordController extends ControllerBase {
 			throw new \Exception('Ganti password tidak berhasil!');
 		} catch (\Exception $e) {
 			$this->_response['message'] = $e->getMessage();
-		} finally {
-			$this->response->setJsonContent($this->_response);
-			return $this->response;
 		}
+		$this->response->setJsonContent($this->_response);
+		return $this->response;
 	}
 
 	function sendResetTokenAction() {
@@ -74,10 +74,9 @@ class PasswordController extends ControllerBase {
 			throw new \Exception('Token password telah dikirim via sms!');
 		} catch (\Exception $e) {
 			$this->_response['message'] = $e->getMessage();
-		} finally {
-			$this->response->setJsonContent($this->_response);
-			return $this->response;
 		}
+		$this->response->setJsonContent($this->_response);
+		return $this->response;
 	}
 
 	function resetAction() {
@@ -112,7 +111,7 @@ class PasswordController extends ControllerBase {
 						$user->getDevices()->delete();
 					}
 				}
-				$crypt        = new Crypt('aes-256-cfb', false);
+				$crypt        = new Crypt(cipher: 'aes-256-cfb', useSigning: false);
 				$current_user = [
 					'id'           => $user->id,
 					'name'         => $user->name,
@@ -153,9 +152,8 @@ class PasswordController extends ControllerBase {
 			throw new \Exception('Reset password tidak berhasil!');
 		} catch (\Exception $e) {
 			$this->_response['message'] = $e->getMessage();
-		} finally {
-			$this->response->setJsonContent($this->_response);
-			return $this->response;
 		}
+		$this->response->setJsonContent($this->_response);
+		return $this->response;
 	}
 }

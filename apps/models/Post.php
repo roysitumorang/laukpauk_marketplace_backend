@@ -2,11 +2,13 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Application\Library\Utils\Slug;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\PresenceOf;
 use Phalcon\Filter\Validation\Validator\Uniqueness;
 
+#[Source('posts')]
 class Post extends ModelBase {
 	public $id;
 	public $post_category_id;
@@ -18,8 +20,8 @@ class Post extends ModelBase {
 	public $updated_by;
 	public $updated_at;
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('posts');
 		parent::initialize();
 		$this->keepSnapshots(true);
 		$this->belongsTo('post_category_id', PostCategory::class, 'id', [

@@ -1,6 +1,9 @@
 <?php
 
+use Application\Library\Auth\JsonWebToken;
 use Application\Library\Filter\Sanitize\LegacyString;
+use Phalcon\Annotations\Adapter\Memory as AnnotationsMemory;
+use Phalcon\Annotations\AttributesReader;
 use Phalcon\Assets\Manager as AssetsManager;
 use Phalcon\Db\Adapter\Pdo\Postgresql;
 use Phalcon\Filter\FilterFactory;
@@ -17,7 +20,7 @@ use Phalcon\Mvc\Url;
 /**
  * Register the autoloader for the application library (classes ported from the Phalcon 3 incubator)
  */
-(new Phalcon\Autoload\Loader)
+new Phalcon\Autoload\Loader()
 	->setNamespaces(['Application\Library' => $config->application->libraryDir])
 	->register();
 
@@ -32,9 +35,7 @@ $di->set('logger', function() {
 	return $logger;
 });
 
-$di->set('config', function() use($config) {
-	return $config;
-});
+$di->set('config', fn() => $config);
 
 /**
  * Keep the Phalcon 3 behaviour of the sanitizers this application relies on.
@@ -44,29 +45,19 @@ $di->set('config', function() use($config) {
  * produced with the old behaviour, so the old definitions are registered here.
  */
 $di->setShared('filter', function() {
-	$filter = (new FilterFactory)->newInstance();
+	$filter = new FilterFactory()->newInstance();
 	$filter->set('string', new LegacyString);
-	$filter->set('int', function($input) {
-		return filter_var($input, FILTER_SANITIZE_NUMBER_INT);
-	});
-	$filter->set('int!', function($input) {
-		return intval($input);
-	});
-	$filter->set('float', function($input) {
-		return filter_var($input, FILTER_SANITIZE_NUMBER_FLOAT, ['flags' => FILTER_FLAG_ALLOW_FRACTION]);
-	});
-	$filter->set('trim', function($input) {
-		return trim((string) $input);
-	});
+	$filter->set('int', fn($input) => filter_var($input, FILTER_SANITIZE_NUMBER_INT));
+	$filter->set('int!', intval(...));
+	$filter->set('float', fn($input) => filter_var($input, FILTER_SANITIZE_NUMBER_FLOAT, ['flags' => FILTER_FLAG_ALLOW_FRACTION]));
+	$filter->set('trim', fn($input) => trim((string) $input));
 	return $filter;
 });
 
 /**
  * A component that allows manage static resources such as css stylesheets or javascript libraries in a web application
  */
-$di->set('assets', function() {
-	return new AssetsManager(new TagFactory(new Escaper));
-}, true);
+$di->set('assets', fn() => new AssetsManager(new TagFactory(new Escaper)), true);
 
 /**
  * The URL component is used to generate all kind of urls in the application
@@ -86,16 +77,22 @@ $di->set('db', function() {
 	return new Postgresql($descriptor);
 });
 
-$di->set('transactionManager', function() {
-	return new TransactionManager;
+$di->set('transactionManager', fn() => new TransactionManager);
+
+/**
+ * Models declare their table with the #[Source('table')] attribute; Phalcon 5.22+
+ * reads it only when the annotations service uses the native PHP attributes reader.
+ */
+$di->setShared('annotations', function() {
+	$annotations = new AnnotationsMemory();
+	$annotations->setReader(new AttributesReader());
+	return $annotations;
 });
 
 /**
  * If the configuration specify the use of metadata adapter use it or use memory otherwise
  */
-$di->set('modelsMetadata', function() {
-	return new Memory;
-});
+$di->set('modelsMetadata', fn() => new Memory);
 
 /**
  * Register the flash service with custom CSS classes
@@ -122,88 +119,13 @@ $di->set('flashSession', function() {
 	return $flash;
 });
 
-$di->set('request', function() {
-	return new Request;
-});
+$di->set('request', fn() => new Request);
 
-$di->set('currentDatetime', function() {
-	return new DateTimeImmutable('now', new DateTimeZone($this->getConfig()->timezone));
-});
+$di->set('currentDatetime', fn() => new DateTimeImmutable('now', new DateTimeZone($this->getConfig()->timezone)));
 
-$di->set('jsonWebToken', function() use($di) {
-	return new class($di) {
-		private $_timestamp, $_secretKey;
+$di->set('jsonWebToken', fn() => new JsonWebToken(
+	timestamp: (int) $this->getCurrentDatetime()->format('U'),
+	secretKey: $this->getConfig()->encryption_key,
+));
 
-		function __construct($di) {
-			$this->_timestamp = $di->getCurrentDatetime()->format('U');
-			$this->_secretKey = $di->getConfig()->encryption_key;
-		}
-
-		function encode(array $data) {
-			$header  = $this->_base64UrlEncode('{"alg":"HS256","typ":"JWT"}');
-			$payload = $this->_base64UrlEncode(json_encode([
-				'iat'  => $this->_timestamp,
-				'nbf'  => $this->_timestamp,
-				'exp'  => $this->_timestamp + 1209600,
-				'data' => $data,
-			], JSON_NUMERIC_CHECK));
-			$header_payload = $header . '.' . $payload;
-			$signature      = $this->_sign($header_payload);
-			return $header_payload . '.' . $this->_base64UrlEncode($signature);
-		}
-
-		function decode($token) {
-			$segments = explode('.', (string) $token);
-			if (count($segments) != 3) {
-				throw new \Exception('Wrong number of segments');
-			}
-			if (!($header = json_decode($this->_base64UrlDecode($segments[0])))) {
-				throw new \Exception('Invalid header encoding');
-			}
-			if (!($payload = json_decode($this->_base64UrlDecode($segments[1])))) {
-				throw new \Exception('Invalid claims encoding');
-			}
-			if (!($signature = $this->_base64UrlDecode($segments[2]))) {
-				throw new \Exception('Invalid signature encoding');
-			}
-			if (empty($header->alg)) {
-				throw new \Exception('Empty algorithm');
-			}
-			if ($header->alg != 'HS256') {
-				throw new \Exception('Invalid algorithm');
-			}
-			if (!hash_equals($signature, $this->_sign($segments[0] . '.' . $segments[1]))) {
-				throw new \Exception('Signature verification failed');
-			}
-			if (isset($payload->nbf) && $payload->nbf > $this->_timestamp) {
-				throw new \Exception('Cannot handle token prior to ' . date(DateTime::ISO8601, $payload->nbf));
-			}
-			if (isset($payload->iat) && $payload->iat > $this->_timestamp) {
-				throw new \Exception('Cannot handle token prior to ' . date(DateTime::ISO8601, $payload->iat));
-			}
-			if (isset($payload->exp) && $this->_timestamp >= $payload->exp) {
-				throw new \Exception('Expired token');
-			}
-			if (!is_object($payload->data)) {
-				throw new \Exception('Invalid payload');
-			}
-			return $payload->data;
-		}
-
-		private function _sign($message) {
-			return hash_hmac('sha256', $message, $this->_secretKey, true);
-		}
-
-		private function _base64UrlDecode($input) {
-			return base64_decode(str_pad(strtr($input, '-_', '+/'), strlen($input) % 4, '=', STR_PAD_RIGHT));
-		}
-
-		private function _base64UrlEncode($input) {
-			return rtrim(strtr(base64_encode($input), '+/', '-_'), '=');
-		}
-	};
-});
-
-$di->set('pictureRootUrl', function() {
-	return $this->getRequest()->getScheme() . '://' . $this->getRequest()->getHttpHost() . '/assets/image/';
-});
+$di->set('pictureRootUrl', fn() => $this->getRequest()->getScheme() . '://' . $this->getRequest()->getHttpHost() . '/assets/image/');

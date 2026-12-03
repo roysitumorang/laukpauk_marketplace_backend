@@ -11,6 +11,7 @@ use Phalcon\Db\Enum as Db;
 class DeliverySchedulesController extends ControllerBase {
 	private $_day_formatter;
 
+	#[\Override]
 	function initialize() {
 		parent::initialize();
 		$this->_day_formatter = new IntlDateFormatter(
@@ -73,9 +74,7 @@ QUERY
 					}
 					$merchant_delivery_dates[] = $label;
 					$delivery_hours[$label][]  = $day == $this->currentDatetime
-								? array_values(array_filter($merchant_delivery_hours, function($v, $k) use($minimum_hour) {
-									return $v >= $minimum_hour;
-								}, ARRAY_FILTER_USE_BOTH))
+								? array_values(array_filter($merchant_delivery_hours, fn($hour) => $hour >= $minimum_hour))
 								: $merchant_delivery_hours;
 				}
 				$all_delivery_dates[] = $merchant_delivery_dates;
@@ -85,7 +84,7 @@ QUERY
 			} else if (count($all_delivery_dates) === 1) {
 				$filtered_delivery_dates = $all_delivery_dates[0];
 			} else {
-				$filtered_delivery_dates = array_values(call_user_func_array('array_intersect', $all_delivery_dates));
+				$filtered_delivery_dates = array_values(array_intersect(...$all_delivery_dates));
 			}
 			if (!$filtered_delivery_dates) {
 				throw new \Exception('Maaf, Supplier tutup.');
@@ -97,7 +96,7 @@ QUERY
 					$current_delivery_hours                = $delivery_hours[$label];
 					$delivery_dates[$day->format('Y-m-d')] = [
 						'label' => $label,
-						'hours' => count($current_delivery_hours) > 1 ? array_values(call_user_func_array('array_intersect', $current_delivery_hours)) : $current_delivery_hours[0],
+						'hours' => count($current_delivery_hours) > 1 ? array_values(array_intersect(...$current_delivery_hours)) : $current_delivery_hours[0],
 					];
 				}
 				$this->_response['status']                 = 1;
@@ -105,10 +104,9 @@ QUERY
 			}
 		} catch (\Exception $e) {
 			$this->_response['message'] = $e->getMessage();
-		} finally {
-			$this->response->setJsonContent($this->_response, JSON_NUMERIC_CHECK | JSON_UNESCAPED_SLASHES);
-			return $this->response;
 		}
+		$this->response->setJsonContent($this->_response, JSON_NUMERIC_CHECK | JSON_UNESCAPED_SLASHES);
+		return $this->response;
 	}
 
 	function checkAction() {
@@ -169,9 +167,8 @@ QUERY
 			$this->_response['status'] = 1;
 		} catch (\Exception $e) {
 			$this->_response['message'] = $e->getMessage();
-		} finally {
-			$this->response->setJsonContent($this->_response, JSON_NUMERIC_CHECK | JSON_UNESCAPED_SLASHES);
-			return $this->response;
 		}
+		$this->response->setJsonContent($this->_response, JSON_NUMERIC_CHECK | JSON_UNESCAPED_SLASHES);
+		return $this->response;
 	}
 }

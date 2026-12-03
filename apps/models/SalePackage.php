@@ -2,13 +2,15 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Imagick;
 use Phalcon\Encryption\Security\Random;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\{Between, Digit, File, PresenceOf, Uniqueness};
 
+#[Source('sale_packages')]
 class SalePackage extends ModelBase {
-	const THUMBNAIL_WIDTHS = [120, 300];
+	const array THUMBNAIL_WIDTHS = [120, 300];
 
 	public $id;
 	public $user_id;
@@ -25,8 +27,8 @@ class SalePackage extends ModelBase {
 	public $updated_by;
 	public $updated_at;
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('sale_packages');
 		parent::initialize();
 		$this->belongsTo('user_id', User::class, 'id', [
 			'alias'      => 'user',

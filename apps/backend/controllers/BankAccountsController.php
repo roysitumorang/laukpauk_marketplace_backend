@@ -6,6 +6,7 @@ use Application\Models\BankAccount;
 use Application\Library\Paginator\Adapter\Resultset as Model;
 
 class BankAccountsController extends ControllerBase {
+	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
 		$this->view->menu = $this->_menu('Options');
@@ -16,11 +17,11 @@ class BankAccountsController extends ControllerBase {
 		$limit         = $this->config->per_page;
 		$current_page  = $this->dispatcher->getParam('page', 'int', 1);
 		$offset        = ($current_page - 1) * $limit;
-		$pagination    = (new Model([
+		$pagination    = new Model([
 			'data'  => BankAccount::find(['order' => 'bank']),
 			'limit' => $limit,
 			'page'  => $current_page,
-		]))->paginate();
+		])->paginate();
 		foreach ($pagination->items as $item) {
 			$item->writeAttribute('rank', ++$offset);
 			$bank_accounts[] = $item;

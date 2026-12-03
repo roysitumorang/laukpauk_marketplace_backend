@@ -9,6 +9,7 @@ use Application\Library\Paginator\Adapter\Resultset as Model;
 class SubdistrictsController extends ControllerBase {
 	private $_city;
 
+	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
 		if (!($city_id = $this->dispatcher->getParam('city_id', 'int')) || !($this->_city = City::findFirstById($city_id))) {

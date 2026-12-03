@@ -8,6 +8,7 @@ use Phalcon\Paginator\Adapter\QueryBuilder;
 class CoverageAreasController extends ControllerBase {
 	private $_user, $_page, $_index_route;
 
+	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
 		if (!$this->_user = User::findFirst(['id = ?0 AND role_id = 3', 'bind' => [$this->dispatcher->getParam('user_id', 'int!')]])) {
@@ -130,11 +131,11 @@ class CoverageAreasController extends ControllerBase {
 			->join(CoverageArea::class, 'd.id = e.village_id', 'e')
 			->where('e.user_id = ' . $this->_user->id)
 			->orderBy('province_name, city_name, subdistrict_name, village_name');
-		$pagination = (new QueryBuilder([
+		$pagination = new QueryBuilder([
 			'builder' => $builder,
 			'limit'   => $limit,
 			'page'    => $this->_page,
-		]))->paginate();
+		])->paginate();
 		foreach ($pagination->items as $item) {
 			$item->writeAttribute('rank', ++$offset);
 			$coverage_areas[] = $item;

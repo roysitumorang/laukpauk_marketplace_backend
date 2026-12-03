@@ -2,9 +2,11 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\{Digit, InclusionIn, PresenceOf, Uniqueness};
 
+#[Source('user_product')]
 class UserProduct extends ModelBase {
 	public $id;
 	public $user_id;
@@ -23,8 +25,8 @@ class UserProduct extends ModelBase {
 		$this->_filter        = $di->getFilter();
 	}
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('user_product');
 		parent::initialize();
 		$this->keepSnapshots(true);
 		$this->belongsTo('user_id', User::class, 'id', [
@@ -59,7 +61,7 @@ class UserProduct extends ModelBase {
 	}
 
 	function beforeValidation() {
-		$this->published = $this->published ?? 0;
+		$this->published ??= 0;
 	}
 
 	function validation() {

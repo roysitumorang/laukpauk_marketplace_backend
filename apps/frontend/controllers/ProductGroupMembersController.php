@@ -2,6 +2,9 @@
 
 namespace Application\Frontend\Controllers;
 
+use Application\Models\Product;
+use Application\Models\User;
+use Application\Models\UserProduct;
 use Application\Models\ProductGroup;
 use Application\Models\ProductGroupMember;
 use Exception;
@@ -11,6 +14,7 @@ use Phalcon\Paginator\Adapter\QueryBuilder;
 class ProductGroupMembersController extends ControllerBase {
 	private $_product_group;
 
+	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
 		$product_categories = [];
@@ -59,10 +63,10 @@ class ProductGroupMembersController extends ControllerBase {
 				'a.picture',
 				'a.thumbnails',
 			])
-			->from(['a' => 'Application\Models\Product'])
-			->join('Application\Models\UserProduct', 'a.id = b.product_id', 'b')
-			->join('Application\Models\User', 'b.user_id = c.id', 'c')
-			->join('Application\Models\ProductGroupMember', 'a.id = d.product_id AND d.product_group_id = ' . $this->_product_group->id, 'd')
+			->from(['a' => Product::class])
+			->join(UserProduct::class, 'a.id = b.product_id', 'b')
+			->join(User::class, 'b.user_id = c.id', 'c')
+			->join(ProductGroupMember::class, 'a.id = d.product_id AND d.product_group_id = ' . $this->_product_group->id, 'd')
 			->where('c.premium_merchant = 1')
 			->andWhere("d.product_group_id = {$this->_product_group->id}")
 			->groupBy('a.id')
@@ -125,10 +129,10 @@ class ProductGroupMembersController extends ControllerBase {
 				'a.picture',
 				'a.thumbnails',
 			])
-			->from(['a' => 'Application\Models\Product'])
-			->join('Application\Models\UserProduct', 'a.id = b.product_id', 'b')
-			->join('Application\Models\User', 'b.user_id = c.id', 'c')
-			->leftJoin('Application\Models\ProductGroupMember', 'a.id = d.product_id' . ($this->_product_group_id ? ' AND d.product_group_id = ' . $this->_product_group->id : ''), 'd')
+			->from(['a' => Product::class])
+			->join(UserProduct::class, 'a.id = b.product_id', 'b')
+			->join(User::class, 'b.user_id = c.id', 'c')
+			->leftJoin(ProductGroupMember::class, 'a.id = d.product_id' . ($this->_product_group_id ? ' AND d.product_group_id = ' . $this->_product_group->id : ''), 'd')
 			->where("c.id = {$this->currentUser->id}")
 			->andWhere('c.premium_merchant = 1')
 			->andWhere('d.product_id IS NULL')

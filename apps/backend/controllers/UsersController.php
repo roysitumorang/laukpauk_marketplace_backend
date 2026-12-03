@@ -2,6 +2,7 @@
 
 namespace Application\Backend\Controllers;
 
+use Application\Models\Enum\UserStatus;
 use Application\Models\{City, LoginHistory, Province, Role, Subdistrict, User, Village};
 use Phalcon\Db\Enum as Db;
 use Phalcon\Paginator\Adapter\QueryBuilder;
@@ -15,7 +16,7 @@ class UsersController extends ControllerBase {
 		$user_status    = User::STATUS;
 		$keyword        = strtr((string) $this->dispatcher->getParam('keyword', 'string'), [':' => '', '/' => '']);
 		$current_role   = $this->dispatcher->getParam('role_id', 'int', null);
-		$current_status = $this->dispatcher->getParam('status', 'int', array_search('ACTIVE', $user_status));
+		$current_status = $this->dispatcher->getParam('status', 'int', UserStatus::Active->value);
 		$builder        = $this->modelsManager->createBuilder()
 			->columns([
 				'a.id',
@@ -77,11 +78,11 @@ class UsersController extends ControllerBase {
 				'keyword' => "%{$keyword}%",
 			]);
 		}
-		$pagination = (new QueryBuilder([
+		$pagination = new QueryBuilder([
 			'builder' => $builder,
 			'limit'   => $limit,
 			'page'    => $current_page,
-		]))->paginate();
+		])->paginate();
 		foreach ($pagination->items as $item) {
 			$item->writeAttribute('rank', ++$offset);
 			$item->writeAttribute('status', $user_status[$item->status]);
@@ -196,7 +197,7 @@ class UsersController extends ControllerBase {
 			'id = ?0 AND status = ?1',
 			'bind' => [
 				$id,
-				array_search('HOLD', User::STATUS),
+				UserStatus::Hold->value,
 			]
 		]);
 		if (!$user) {
@@ -213,7 +214,7 @@ class UsersController extends ControllerBase {
 			'id = ?0 AND status = ?1',
 			'bind' => [
 				$id,
-				array_search('ACTIVE', User::STATUS),
+				UserStatus::Active->value,
 			]
 		]);
 		if (!$user) {
@@ -230,7 +231,7 @@ class UsersController extends ControllerBase {
 			'id = ?0 AND status = ?1',
 			'bind' => [
 				$id,
-				array_search('SUSPENDED', User::STATUS),
+				UserStatus::Suspended->value,
 			]
 		]);
 		if (!$user) {
@@ -465,9 +466,7 @@ QUERY
 		$user->setNewPassword($this->request->getPost('new_password'));
 		$user->setNewPasswordConfirmation($this->request->getPost('new_password_confirmation'));
 		if ($this->request->hasFiles()) {
-			$user->setNewAvatar(current(array_filter($this->request->getUploadedFiles(), function($v, $k) {
-				return $v->getKey() == 'new_avatar';
-			}, ARRAY_FILTER_USE_BOTH)));
+			$user->setNewAvatar(array_find($this->request->getUploadedFiles(), fn($file) => $file->getKey() == 'new_avatar'));
 		}
 	}
 }

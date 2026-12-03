@@ -2,10 +2,12 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\PresenceOf;
 use Phalcon\Filter\Validation\Validator\Uniqueness;
 
+#[Source('villages')]
 class Village extends ModelBase {
 	public $id;
 	public $subdistrict_id;
@@ -15,8 +17,8 @@ class Village extends ModelBase {
 	public $updated_by;
 	public $updated_at;
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('villages');
 		parent::initialize();
 		$this->belongsTo('subdistrict_id', Subdistrict::class, 'id', [
 			'alias'    => 'subdistrict',

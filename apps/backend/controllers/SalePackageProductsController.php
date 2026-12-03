@@ -7,6 +7,7 @@ use Application\Models\{Role, SalePackage, SalePackageProduct, User};
 class SalePackageProductsController extends ControllerBase {
 	private $_user, $_sale_package;
 
+	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
 		if (!($user_id = $this->dispatcher->getParam('user_id', 'int')) ||

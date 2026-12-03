@@ -2,10 +2,12 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\PresenceOf;
 use Phalcon\Filter\Validation\Validator\Uniqueness;
 
+#[Source('notification_templates')]
 class NotificationTemplate extends ModelBase {
 	public $id;
 	public $name;
@@ -19,10 +21,6 @@ class NotificationTemplate extends ModelBase {
 	public $updated_by;
 	public $updated_at;
 
-	function initialize() {
-		$this->setSource('notification_templates');
-		parent::initialize();
-	}
 
 	function onConstruct() {
 		$this->_filter = $this->getDI()->getFilter();

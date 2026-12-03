@@ -6,6 +6,7 @@ use Application\Models\Post;
 use Phalcon\Db\Enum as Db;
 
 class MerchantsController extends ControllerBase {
+	#[\Override]
 	function beforeExecuteRoute() {
 		if (!in_array($this->dispatcher->getActionName(), ['about', 'termsConditions'])) {
 			parent::beforeExecuteRoute();

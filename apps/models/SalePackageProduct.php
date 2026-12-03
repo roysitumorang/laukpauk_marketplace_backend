@@ -2,9 +2,11 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\{Digit, Uniqueness};
 
+#[Source('sale_package_product')]
 class SalePackageProduct extends ModelBase {
 	public $id;
 	public $sale_package_id;
@@ -15,8 +17,8 @@ class SalePackageProduct extends ModelBase {
 	public $updated_by;
 	public $updated_at;
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('sale_package_product');
 		parent::initialize();
 		$this->keepSnapshots(true);
 		$this->belongsTo('sale_package_id', SalePackage::class, 'id', [

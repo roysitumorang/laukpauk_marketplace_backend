@@ -42,11 +42,7 @@ $di->set('router', function() {
 		'controller' => 1,
 		'params'     => 2,
 		'action'     => 3,
-	])->convert('action', function($action) {
-		return preg_replace_callback('/\_([a-z])/', function($matches) {
-			return strtoupper($matches[1]);
-		}, $action);
-	});
+	])->convert('action', fn($action) => preg_replace_callback('/\_([a-z])/', fn($matches) => strtoupper($matches[1]), $action));
 
 	$frontend->add('/:controller/:int', [
 		'controller' => 1,
@@ -58,21 +54,13 @@ $di->set('router', function() {
 		'controller' => 1,
 		'action'     => 2,
 		'params'     => 3,
-	])->convert('action', function($action) {
-		return preg_replace_callback('/\_([a-z])/', function($matches) {
-			return strtoupper($matches[1]);
-		}, $action);
-	});
+	])->convert('action', fn($action) => preg_replace_callback('/\_([a-z])/', fn($matches) => strtoupper($matches[1]), $action));
 
 	$apiV3Buyer->add('/:controller/:int/:action', [
 		'controller'     => 1,
 		'params'         => 2,
 		'action'         => 3,
-	])->convert('action', function($action) {
-		return preg_replace_callback('/\_([a-z])/', function($matches) {
-			return strtoupper($matches[1]);
-		}, $action);
-	});
+	])->convert('action', fn($action) => preg_replace_callback('/\_([a-z])/', fn($matches) => strtoupper($matches[1]), $action));
 
 	$apiV3Buyer->add('/:controller/:int', [
 		'controller' => 1,
@@ -108,21 +96,13 @@ $di->set('router', function() {
 		'controller' => 1,
 		'action'     => 2,
 		'params'     => 3,
-	])->convert('action', function($action) {
-		return preg_replace_callback('/\_([a-z])/', function($matches) {
-			return strtoupper($matches[1]);
-		}, $action);
-	});
+	])->convert('action', fn($action) => preg_replace_callback('/\_([a-z])/', fn($matches) => strtoupper($matches[1]), $action));
 
 	$apiV3Merchant->add('/:controller/:int/:action', [
 		'controller' => 1,
 		'params'     => 2,
 		'action'     => 3,
-	])->convert('action', function($action) {
-		return preg_replace_callback('/\_([a-z])/', function($matches) {
-			return strtoupper($matches[1]);
-		}, $action);
-	});
+	])->convert('action', fn($action) => preg_replace_callback('/\_([a-z])/', fn($matches) => strtoupper($matches[1]), $action));
 
 	$apiV3Merchant->add('/:controller/:int', [
 		'controller' => 1,
@@ -160,21 +140,13 @@ $di->set('router', function() {
 		'controller' => 1,
 		'action'     => 2,
 		'params'     => 3,
-	])->convert('action', function($action) {
-		return preg_replace_callback('/\_([a-z])/', function($matches) {
-			return strtoupper($matches[1]);
-		}, $action);
-	});
+	])->convert('action', fn($action) => preg_replace_callback('/\_([a-z])/', fn($matches) => strtoupper($matches[1]), $action));
 
 	$backend->add('/:controller/:int/:action', [
 		'controller' => 1,
 		'params'     => 2,
 		'action'     => 3,
-	])->convert('action', function($action) {
-		return preg_replace_callback('/\_([a-z])/', function($matches) {
-			return strtoupper($matches[1]);
-		}, $action);
-	});
+	])->convert('action', fn($action) => preg_replace_callback('/\_([a-z])/', fn($matches) => strtoupper($matches[1]), $action));
 
 	$backend->add('/:controller/:int', [
 		'controller' => 1,
@@ -264,11 +236,7 @@ $di->set('router', function() {
 		'user_id'    => 1,
 		'params'     => 2,
 		'action'     => 3,
-	])->convert('action', function($action) {
-		return preg_replace_callback('/\_([a-z])/', function($matches) {
-			return strtoupper($matches[1]);
-		}, $action);
-	});
+	])->convert('action', fn($action) => preg_replace_callback('/\_([a-z])/', fn($matches) => strtoupper($matches[1]), $action));
 
 	$backend->addPost('/users/:int/sale_packages/:int/products/:action', [
 		'controller'      => 'sale_package_products',

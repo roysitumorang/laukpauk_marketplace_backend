@@ -11,11 +11,11 @@ class BannersController extends ControllerBase {
 		$limit        = $this->config->per_page;
 		$current_page = $this->dispatcher->getParam('page', 'int', 1);
 		$offset       = ($current_page - 1) * $limit;
-		$pagination   = (new Model([
+		$pagination   = new Model([
 			'data'  => Banner::find(['order' => 'id DESC']),
 			'limit' => $limit,
 			'page'  => $current_page,
-		]))->paginate();
+		])->paginate();
 		foreach ($pagination->items as $item) {
 			$item->writeAttribute('rank', ++$offset);
 			$banners[] = $item;
@@ -31,9 +31,7 @@ class BannersController extends ControllerBase {
 		if ($this->request->isPost()) {
 			$banner->assign($this->request->getPost(), ['published']);
 			if ($this->request->hasFiles()) {
-				$banner->setNewFile(current(array_filter($this->request->getUploadedFiles(), function($v, $k) {
-					return $v->getKey() == 'new_file';
-				}, ARRAY_FILTER_USE_BOTH)));
+				$banner->setNewFile(array_find($this->request->getUploadedFiles(), fn($file) => $file->getKey() == 'new_file'));
 			}
 			if ($banner->validation() && $banner->create()) {
 				$this->flashSession->success('Penambahan banner berhasil.');

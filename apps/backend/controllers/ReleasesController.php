@@ -10,6 +10,7 @@ use Application\Library\Paginator\Adapter\Resultset as Model;
 class ReleasesController extends ControllerBase {
 	private $_date_formatter;
 
+	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
 		$this->view->menu = $this->_menu('Options');

@@ -2,6 +2,8 @@
 
 namespace Application\Backend\Controllers;
 
+use Application\Models\Product;
+use Application\Models\User;
 use Application\Models\UserProduct;
 use Phalcon\Paginator\Adapter\QueryBuilder;
 
@@ -19,9 +21,9 @@ class PricesController extends ControllerBase {
 				'b.stock_unit',
 				'a.price',
 			])
-			->from(['a' => 'Application\Models\UserProduct'])
-			->join('Application\Models\Product', 'a.product_id = b.id', 'b')
-			->join('Application\Models\User', 'a.user_id = c.id', 'c')
+			->from(['a' => UserProduct::class])
+			->join(Product::class, 'a.product_id = b.id', 'b')
+			->join(User::class, 'a.user_id = c.id', 'c')
 			->orderBy('b.name, b.stock_unit, c.company')
 			->where('c.status = 1');
 		if ($keyword) {

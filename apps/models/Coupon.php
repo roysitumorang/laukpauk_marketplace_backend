@@ -2,13 +2,15 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\{Date, Digit, InclusionIn, PresenceOf};
 
+#[Source('coupons')]
 class Coupon extends ModelBase {
-	const DISCOUNT_TYPES = ['%', 'Rp'];
-	const STATUS         = ['Hold', 'Aktif'];
-	const USAGE_TYPES    = [
+	const array DISCOUNT_TYPES = ['%', 'Rp'];
+	const array STATUS         = ['Hold', 'Aktif'];
+	const array USAGE_TYPES    = [
 		'Sekali Pakai',
 		'Berkali-kali',
 	];
@@ -30,8 +32,8 @@ class Coupon extends ModelBase {
 	public $updated_by;
 	public $updated_at;
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('coupons');
 		parent::initialize();
 		$this->hasMany('id', Order::class, 'coupon_id', ['alias' => 'orders']);
 		$this->belongsTo('release_id', Release::class, 'id', [

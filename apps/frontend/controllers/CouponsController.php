@@ -10,6 +10,7 @@ use Application\Library\Paginator\Adapter\Resultset as Model;
 class CouponsController extends ControllerBase {
 	private $_date_formatter;
 
+	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
 		$this->view->menu      = $this->_menu('Products');
@@ -50,7 +51,7 @@ class CouponsController extends ControllerBase {
 			$item->writeAttribute('rank', ++$offset);
 			$item->writeAttribute('multiple_use', Coupon::USAGE_TYPES[$item->multiple_use]);
 			$item->writeAttribute('effective_date_start', $this->_date_formatter->format(new DateTime($item->effective_date, $this->currentDatetime->getTimezone())));
-			$item->writeAttribute('effective_date_end', $this->_date_formatter->format((new DateTime($item->expiry_date, $this->currentDatetime->getTimezone()))->modify('-1 day')));
+			$item->writeAttribute('effective_date_end', $this->_date_formatter->format(new DateTime($item->expiry_date, $this->currentDatetime->getTimezone())->modify('-1 day')));
 			$coupons[] = $item;
 		}
 		$this->view->coupons        = $coupons;
@@ -68,7 +69,7 @@ class CouponsController extends ControllerBase {
 			return $this->response->redirect('/coupons');
 		}
 		$coupon->effective_date_start = $this->_date_formatter->format(new DateTime($coupon->effective_date, $this->currentDatetime->getTimezone()));
-		$coupon->effective_date_end   = $this->_date_formatter->format((new DateTime($coupon->expiry_date, $this->currentDatetime->getTimezone()))->modify('-1 day'));
+		$coupon->effective_date_end   = $this->_date_formatter->format(new DateTime($coupon->expiry_date, $this->currentDatetime->getTimezone())->modify('-1 day'));
 		$coupon->usage_type           = Coupon::USAGE_TYPES[$coupon->multiple_use];
 		$this->view->coupon           = $coupon;
 	}

@@ -2,10 +2,12 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\PresenceOf;
 use Phalcon\Filter\Validation\Validator\Uniqueness;
 
+#[Source('provinces')]
 class Province extends ModelBase {
 	public $id;
 	public $name;
@@ -14,8 +16,8 @@ class Province extends ModelBase {
 	public $updated_by;
 	public $updated_at;
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('provinces');
 		parent::initialize();
 		$this->hasMany('id', City::class, 'province_id', [
 			'alias'      => 'cities',

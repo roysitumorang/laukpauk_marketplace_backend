@@ -2,14 +2,21 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
+use Application\Models\Enum\PaymentStatus;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\Digit;
 use Phalcon\Filter\Validation\Validator\InclusionIn;
 use Phalcon\Filter\Validation\Validator\PresenceOf;
 use Phalcon\Filter\Validation\Validator\Uniqueness;
 
+#[Source('payments')]
 class Payment extends ModelBase {
-	const STATUS = [0 => 'Menunggu Konfirmasi', -1 => 'Ditolak', 1 => 'Diterima'];
+	const array STATUS = [
+		PaymentStatus::Pending->value  => 'Menunggu Konfirmasi',
+		PaymentStatus::Rejected->value => 'Ditolak',
+		PaymentStatus::Accepted->value => 'Diterima',
+	];
 
 	public $id;
 	public $user_id;
@@ -24,8 +31,8 @@ class Payment extends ModelBase {
 	public $updated_by;
 	public $updated_at;
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('payments');
 		parent::initialize();
 		$this->belongsTo('user_id', User::class, 'id', [
 			'alias'    => 'user',
@@ -53,6 +60,7 @@ class Payment extends ModelBase {
 		$this->status = $status;
 	}
 
+	#[\Override]
 	function beforeValidationOnCreate() {
 		parent::beforeValidationOnCreate();
 		do {

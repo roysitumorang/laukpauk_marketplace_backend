@@ -51,10 +51,9 @@ class PasswordController extends ControllerBase {
 			throw new Exception('Ganti password berhasil!');
 		} catch (Exception $e) {
 			$this->_response['message'] = $e->getMessage();
-		} finally {
-			$this->response->setJsonContent($this->_response);
-			return $this->response;
 		}
+		$this->response->setJsonContent($this->_response);
+		return $this->response;
 	}
 
 	function sendResetTokenAction() {
@@ -70,10 +69,9 @@ class PasswordController extends ControllerBase {
 			throw new Exception('Token password telah dikirim via sms!');
 		} catch (Exception $e) {
 			$this->_response['message'] = $e->getMessage();
-		} finally {
-			$this->response->setJsonContent($this->_response);
-			return $this->response;
 		}
+		$this->response->setJsonContent($this->_response);
+		return $this->response;
 	}
 
 	function resetAction() {
@@ -150,9 +148,8 @@ class PasswordController extends ControllerBase {
 			throw new Exception('Reset password berhasil!');
 		} catch (Exception $e) {
 			$this->_response['message'] = $e->getMessage();
-		} finally {
-			$this->response->setJsonContent($this->_response);
-			return $this->response;
 		}
+		$this->response->setJsonContent($this->_response);
+		return $this->response;
 	}
 }

@@ -8,6 +8,7 @@ use Application\Models\User;
 use Application\Library\Paginator\Adapter\Resultset as Model;
 
 class SmsController extends ControllerBase {
+	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
 		$this->view->menu = $this->_menu('Mailbox');

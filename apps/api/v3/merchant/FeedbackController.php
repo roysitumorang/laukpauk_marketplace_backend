@@ -24,9 +24,8 @@ class FeedbackController extends ControllerBase {
 			throw new Exception($errors->join('<br>'));
 		} catch (Exception $e) {
 			$this->_response['message'] = $e->getMessage();
-		} finally {
-			$this->response->setJsonContent($this->_response);
-			return $this->response;
 		}
+		$this->response->setJsonContent($this->_response);
+		return $this->response;
 	}
 }

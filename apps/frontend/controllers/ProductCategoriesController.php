@@ -2,11 +2,13 @@
 
 namespace Application\Frontend\Controllers;
 
+use Application\Models\Product;
 use Application\Models\ProductCategory;
 use Exception;
 use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class ProductCategoriesController extends ControllerBase {
+	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
 		$this->view->menu = $this->_menu('Products');
@@ -34,8 +36,8 @@ class ProductCategoriesController extends ControllerBase {
 				'a.updated_at',
 				'total_products' => 'COUNT(DISTINCT b.id)',
 			])
-			->from(['a' => 'Application\Models\ProductCategory'])
-			->leftJoin('Application\Models\Product', 'a.id = b.product_category_id', 'b')
+			->from(['a' => ProductCategory::class])
+			->leftJoin(Product::class, 'a.id = b.product_category_id', 'b')
 			->groupBy('a.id')
 			->orderBy('a.name ASC');
 		$builder->where("a.user_id = {$this->currentUser->id}");
@@ -148,9 +150,8 @@ class ProductCategoriesController extends ControllerBase {
 			$this->flashSession->success('Kategori berhasil dihapus');
 		} catch (Exception $e) {
 			$this->flashSession->error($e->getMessage());
-		} finally {
-			return $this->response->redirect('/product_categories');
 		}
+		return $this->response->redirect('/product_categories');
 	}
 
 	private function _prepare_datas(?ProductCategory $category = null) {

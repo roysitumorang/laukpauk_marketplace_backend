@@ -2,6 +2,10 @@
 
 namespace Application\Frontend\Controllers;
 
+use Application\Models\City;
+use Application\Models\Province;
+use Application\Models\Subdistrict;
+use Application\Models\Enum\UserStatus;
 use Application\Models\LoginHistory;
 use Application\Models\Role;
 use Application\Models\User;
@@ -18,7 +22,7 @@ class UsersController extends ControllerBase {
 		$status         = User::STATUS;
 		$current_status = $this->dispatcher->getParam('status', 'int');
 		if ($current_status === null || !array_key_exists($current_status, $status)) {
-			$current_status = array_search('ACTIVE', $status);
+			$current_status = UserStatus::Active->value;
 		}
 		$builder = $this->modelsManager->createBuilder()
 			->columns([
@@ -46,13 +50,13 @@ class UsersController extends ControllerBase {
 				'province'                 => 'f.name',
 				'last_login'               => 'g.sign_in_at',
 			])
-			->from(['a' => 'Application\Models\User'])
-			->join('Application\Models\Role', 'a.role_id = b.id', 'b')
-			->leftJoin('Application\Models\Village', 'a.village_id = c.id', 'c')
-			->leftJoin('Application\Models\Subdistrict', 'c.subdistrict_id = d.id', 'd')
-			->leftJoin('Application\Models\City', 'd.city_id = e.id', 'e')
-			->leftJoin('Application\Models\Province', 'e.province_id = f.id', 'f')
-			->leftJoin('Application\Models\LoginHistory', 'a.id = g.user_id', 'g')
+			->from(['a' => User::class])
+			->join(Role::class, 'a.role_id = b.id', 'b')
+			->leftJoin(Village::class, 'a.village_id = c.id', 'c')
+			->leftJoin(Subdistrict::class, 'c.subdistrict_id = d.id', 'd')
+			->leftJoin(City::class, 'd.city_id = e.id', 'e')
+			->leftJoin(Province::class, 'e.province_id = f.id', 'f')
+			->leftJoin(LoginHistory::class, 'a.id = g.user_id', 'g')
 			->orderBy('a.id DESC')
 			->where('a.merchant_id = ' . $this->currentUser->id)
 			->andWhere('a.status = ' . $current_status)
@@ -240,24 +244,12 @@ QUERY
 		$result->setFetchMode(Db::FETCH_OBJ);
 		while ($row = $result->fetch()) {
 			$provinces[$row->province_id] = $row->province_name;
-			if (!isset($cities[$row->province_id])) {
-				$cities[$row->province_id] = [];
-			}
-			if (!isset($cities[$row->province_id][$row->city_id])) {
-				$cities[$row->province_id][$row->city_id] = $row->city_name;
-			}
-			if (!isset($subdistricts[$row->city_id])) {
-				$subdistricts[$row->city_id] = [];
-			}
-			if (!isset($subdistricts[$row->city_id][$row->subdistrict_id])) {
-				$subdistricts[$row->city_id][$row->subdistrict_id] = $row->subdistrict_name;
-			}
-			if (!isset($villages[$row->subdistrict_id])) {
-				$villages[$row->subdistrict_id] = [];
-			}
-			if (!isset($villages[$row->subdistrict_id][$row->village_id])) {
-				$villages[$row->subdistrict_id][$row->village_id] = $row->village_name;
-			}
+			$cities[$row->province_id] ??= [];
+			$cities[$row->province_id][$row->city_id] ??= $row->city_name;
+			$subdistricts[$row->city_id] ??= [];
+			$subdistricts[$row->city_id][$row->subdistrict_id] ??= $row->subdistrict_name;
+			$villages[$row->subdistrict_id] ??= [];
+			$villages[$row->subdistrict_id][$row->village_id] ??= $row->village_name;
 		}
 		$current_province_id              = $user->village->subdistrict->city->province->id ?? array_keys($provinces)[0];
 		$current_cities                   = $cities[$current_province_id];

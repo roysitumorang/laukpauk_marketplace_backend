@@ -2,12 +2,14 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\Callback;
 use Phalcon\Filter\Validation\Validator\StringLength;
 use SimpleXMLElement;
 use stdClass;
 
+#[Source('sms')]
 class Sms extends ModelBase {
 	public $id;
 	public $user_id;
@@ -21,8 +23,8 @@ class Sms extends ModelBase {
 		$this->_config = $this->getDI()->getConfig()->sms;
 	}
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('sms');
 		parent::initialize();
 		$this->belongsTo('user_id', User::class, 'id', [
 			'alias'    => 'user',

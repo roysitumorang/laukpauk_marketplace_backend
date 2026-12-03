@@ -2,7 +2,7 @@
 
 namespace Application\Backend\Controllers;
 
-use Application\Models\{ProductGroup, ProductGroupMember};
+use Application\Models\{Product, ProductGroup, ProductGroupMember, User, UserProduct};
 use Ds\Set;
 use Phalcon\Db\Enum as Db;
 use Phalcon\Paginator\Adapter\QueryBuilder;
@@ -10,6 +10,7 @@ use Phalcon\Paginator\Adapter\QueryBuilder;
 class ProductGroupMembersController extends ControllerBase {
 	private $_product_group;
 
+	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
 		$product_categories = new Set;
@@ -60,10 +61,10 @@ class ProductGroupMembersController extends ControllerBase {
 				'a.picture',
 				'a.thumbnails',
 			])
-			->from(['a' => 'Application\Models\Product'])
-			->join('Application\Models\UserProduct', 'a.id = b.product_id', 'b')
-			->join('Application\Models\User', 'b.user_id = c.id', 'c')
-			->join('Application\Models\ProductGroupMember', 'a.id = d.product_id AND d.product_group_id = ' . $this->_product_group->id, 'd')
+			->from(['a' => Product::class])
+			->join(UserProduct::class, 'a.id = b.product_id', 'b')
+			->join(User::class, 'b.user_id = c.id', 'c')
+			->join(ProductGroupMember::class, 'a.id = d.product_id AND d.product_group_id = ' . $this->_product_group->id, 'd')
 			->where("d.product_group_id = {$this->_product_group->id}")
 			->groupBy('a.id')
 			->orderBy('a.name ASC, a.stock_unit ASC');
@@ -127,10 +128,10 @@ class ProductGroupMembersController extends ControllerBase {
 				'a.picture',
 				'a.thumbnails',
 			])
-			->from(['a' => 'Application\Models\Product'])
-			->join('Application\Models\UserProduct', 'a.id = b.product_id', 'b')
-			->join('Application\Models\User', 'b.user_id = c.id', 'c')
-			->leftJoin('Application\Models\ProductGroupMember', 'a.id = d.product_id AND d.product_group_id = ' . $this->_product_group->id, 'd')
+			->from(['a' => Product::class])
+			->join(UserProduct::class, 'a.id = b.product_id', 'b')
+			->join(User::class, 'b.user_id = c.id', 'c')
+			->leftJoin(ProductGroupMember::class, 'a.id = d.product_id AND d.product_group_id = ' . $this->_product_group->id, 'd')
 			->where('d.product_id IS NULL')
 			->groupBy('a.id')
 			->orderBy('a.name ASC, a.stock_unit ASC');
@@ -173,9 +174,8 @@ class ProductGroupMembersController extends ControllerBase {
 			$this->flashSession->success('Produk berhasil dihapus');
 		} catch (\Exception $e) {
 			$this->flashSession->error($e->getMessage());
-		} finally {
-			return $this->response->redirect("/admin/product_group_members/index/product_group_id:{$this->_product_group->id}");
 		}
+		return $this->response->redirect("/admin/product_group_members/index/product_group_id:{$this->_product_group->id}");
 	}
 
 	function truncateAction() {

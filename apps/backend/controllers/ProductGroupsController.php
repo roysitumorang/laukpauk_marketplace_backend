@@ -7,6 +7,7 @@ use Ds\Set;
 use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class ProductGroupsController extends ControllerBase {
+	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
 		$this->view->menu = $this->_menu('Products');
@@ -25,8 +26,8 @@ class ProductGroupsController extends ControllerBase {
 				'a.published',
 				'total_products' => 'COUNT(b.product_id)',
 			])
-			->from(['a' => 'Application\Models\ProductGroup'])
-			->leftJoin('Application\Models\ProductGroupMember', 'a.id = b.product_group_id', 'b')
+			->from(['a' => ProductGroup::class])
+			->leftJoin(ProductGroupMember::class, 'a.id = b.product_group_id', 'b')
 			->groupBy('a.id')
 			->orderBy('a.name ASC');
 		if ($keyword) {
@@ -125,8 +126,7 @@ class ProductGroupsController extends ControllerBase {
 			$this->flashSession->success('Grup produk berhasil dihapus');
 		} catch (\Exception $e) {
 			$this->flashSession->error($e->getMessage());
-		} finally {
-			return $this->response->redirect($next);
 		}
+		return $this->response->redirect($next);
 	}
 }

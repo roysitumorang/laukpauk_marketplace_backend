@@ -53,10 +53,9 @@ class NotificationsController extends ControllerBase {
 			}
 		} catch (\Exception $e) {
 			$this->_response['message'] = $e->getMessage();
-		} finally {
-			$this->_response['data']['total_new_notifications'] = $this->_current_user->totalNewNotifications();
-			$this->response->setJsonContent($this->_response, JSON_NUMERIC_CHECK | JSON_UNESCAPED_SLASHES);
-			return $this->response;
 		}
+		$this->_response['data']['total_new_notifications'] = $this->_current_user->totalNewNotifications();
+		$this->response->setJsonContent($this->_response, JSON_NUMERIC_CHECK | JSON_UNESCAPED_SLASHES);
+		return $this->response;
 	}
 }

@@ -22,23 +22,23 @@ class Module implements ModuleDefinitionInterface {
 	/**
 	 * Register a specific autoloader for the module.
 	 */
-	function registerAutoloaders(?DiInterface $di = null) {
+	#[\Override]
+	function registerAutoloaders(?DiInterface $di = null): void {
 		$application = $di->getConfig()->application;
-		$loader      = new Loader;
-		$loader->setNamespaces([
+		new Loader()->setNamespaces([
 			'Application\Api\V3\Buyer'    => APP_PATH . 'apps/api/v3/buyer/',
 			'Application\Api\V3\Merchant' => APP_PATH . 'apps/api/v3/merchant/',
 			'Application\Models'          => $application->modelsDir,
 			'Application\Plugins'         => $application->pluginsDir,
 			'Application\Library'         => $application->libraryDir,
-		]);
-		$loader->register();
+		])->register();
 	}
 
 	/**
 	 * Register specific services for the module.
 	 */
-	function registerServices(DiInterface $di) {
+	#[\Override]
+	function registerServices(DiInterface $di): void {
 		// Registering a dispatcher
 		$di->set('dispatcher', function() {
 			$dispatcher    = new Dispatcher;
@@ -48,11 +48,11 @@ class Module implements ModuleDefinitionInterface {
 				$old_params = $dispatcher->getParams();
 				$new_params = [];
 				foreach ($old_params as $key => $value) {
-					if (!is_string($value) || !strstr($value, ':')) {
+					if (!is_string($value) || !str_contains($value, ':')) {
 						$new_params[$key] = $value;
 						continue;
 					}
-					list($new_key, $new_value) = explode(':', $value);
+					[$new_key, $new_value] = explode(':', $value);
 					$new_params[$new_key]      = $new_value;
 				}
 				$dispatcher->setParams($new_params);
@@ -95,19 +95,15 @@ class Module implements ModuleDefinitionInterface {
 		});
 
 		// Register the cache component
-		$di->set('cache', function() {
-			return new Cache(new Redis(new SerializerFactory, [
-				'host'       => 'localhost',
-				'port'       => 6379,
-				'persistent' => true,
-				'index'      => 0,
-				'lifetime'   => 172800,
-			]));
-		});
+		$di->set('cache', fn() => new Cache(new Redis(new SerializerFactory(), [
+			'host'       => 'localhost',
+			'port'       => 6379,
+			'persistent' => true,
+			'index'      => 0,
+			'lifetime'   => 172800,
+		])));
 
-		$di->set('session', function() {
-			return null;
-		});
+		$di->set('session', fn() => null);
 
 		$di->set('currentUser', function() {
 			$access_token = strtr((string) filter_input(INPUT_SERVER, 'Authorization'), ['Bearer ' => '']);
@@ -118,34 +114,26 @@ class Module implements ModuleDefinitionInterface {
 			return User::findFirst(['status = 1 AND api_key = ?0 AND (role_id = ?1 OR role_id = ?2)', 'bind' => [$payload->api_key, Role::MERCHANT, Role::BUYER]]);
 		});
 
-		$di->set('post', function() {
-			return $this->getRequest()->getJsonRawBody();
-		});
+		$di->set('post', fn() => $this->getRequest()->getJsonRawBody());
 
-		$di->set('server', function() {
-			return json_decode($this->getRequest()->getServer('HTTP_USER_DATA') ?? '');
-		});
+		$di->set('server', fn() => json_decode($this->getRequest()->getServer('HTTP_USER_DATA') ?? ''));
 
-		$di->set('dateFormatter', function() {
-			return new IntlDateFormatter(
-				'id_ID',
-				IntlDateFormatter::FULL,
-				IntlDateFormatter::NONE,
-				$this->getCurrentDatetime()->getTimezone(),
-				IntlDateFormatter::GREGORIAN,
-				'd MMM yyyy'
-			);
-		});
+		$di->set('dateFormatter', fn() => new IntlDateFormatter(
+			'id_ID',
+			IntlDateFormatter::FULL,
+			IntlDateFormatter::NONE,
+			$this->getCurrentDatetime()->getTimezone(),
+			IntlDateFormatter::GREGORIAN,
+			'd MMM yyyy'
+		));
 
-		$di->set('dayFormatter', function() {
-			return new IntlDateFormatter(
-				'id_ID',
-				IntlDateFormatter::FULL,
-				IntlDateFormatter::NONE,
-				$this->getCurrentDatetime()->getTimezone(),
-				IntlDateFormatter::GREGORIAN,
-				'EEEE'
-			);
-		});
+		$di->set('dayFormatter', fn() => new IntlDateFormatter(
+			'id_ID',
+			IntlDateFormatter::FULL,
+			IntlDateFormatter::NONE,
+			$this->getCurrentDatetime()->getTimezone(),
+			IntlDateFormatter::GREGORIAN,
+			'EEEE'
+		));
 	}
 }

@@ -2,6 +2,7 @@
 
 namespace Application\Api\V3\Buyer;
 
+use Application\Models\Enum\OrderStatus;
 use Application\Models\{Device, Order, OrderProduct, Release, Role, User, Setting, Village};
 use DateTime;
 use Phalcon\Db\Enum as Db;
@@ -36,14 +37,7 @@ QUERY
 			$order->delivery = [
 				'day'    => $this->_date_formatter->format($schedule),
 				'hour'   => $schedule->format('G'),
-				'status' => call_user_func(function() use($order) {
-					if ($order->status == 1) {
-						return 'Selesai';
-					} else if ($order->status == -1) {
-						return 'Dibatalkan';
-					}
-					return 'Sedang Diproses';
-				}),
+				'status' => OrderStatus::deliveryLabelOf($order->status),
 			];
 			$order->merchant = [
 				'company' => $order->company,
@@ -115,10 +109,9 @@ QUERY
 			$this->_response['status'] = 1;
 		} catch (\Exception $e) {
 			$this->_response['message'] = $e->getMessage();
-		} finally {
-			$this->response->setJsonContent($this->_response, JSON_NUMERIC_CHECK | JSON_UNESCAPED_SLASHES);
-			return $this->response;
 		}
+		$this->response->setJsonContent($this->_response, JSON_NUMERIC_CHECK | JSON_UNESCAPED_SLASHES);
+		return $this->response;
 	}
 
 	function createAction() {
@@ -137,7 +130,7 @@ QUERY
 			$minimum_purchase = Setting::findFirstByName('minimum_purchase')->value;
 			try {
 				$delivery_date = new DateTime($this->_post->delivery->date, $this->currentDatetime->getTimezone());
-			} catch (\Exception $ex) {
+			} catch (\Exception) {
 				throw new \Exception('Order Anda tidak valid!');
 			}
 			if (!filter_var($this->_post->delivery->hour, FILTER_VALIDATE_INT)) {
@@ -318,10 +311,9 @@ QUERY
 			throw new \Exception('Terima kasih, order Anda segera kami proses.');
 		} catch (\Exception $e) {
 			$this->_response['message'] = $e->getMessage();
-		} finally {
-			$this->response->setJsonContent($this->_response, JSON_NUMERIC_CHECK | JSON_UNESCAPED_SLASHES);
-			return $this->response;
 		}
+		$this->response->setJsonContent($this->_response, JSON_NUMERIC_CHECK | JSON_UNESCAPED_SLASHES);
+		return $this->response;
 	}
 
 	function showAction($id) {
@@ -357,14 +349,7 @@ QUERY
 				'original_bill' => $order->original_bill,
 				'shipping_cost' => $order->shipping_cost,
 				'delivery'      => [
-					'status' => call_user_func(function() use($order) {
-						if ($order->status == 1) {
-							return 'Selesai';
-						} else if ($order->status == -1) {
-							return 'Dibatalkan';
-						}
-						return 'Sedang Diproses';
-					}),
+					'status' => OrderStatus::deliveryLabelOf($order->status),
 					'day'  => $this->_date_formatter->format($scheduled_delivery),
 					'hour' => $scheduled_delivery->format('G'),
 				],
@@ -383,9 +368,8 @@ QUERY
 			$this->_response['data']['total_new_notifications'] = $this->_current_user->totalNewNotifications();
 		} catch (\Exception $e) {
 			$this->_response['message'] = $e->getMessage();
-		} finally {
-			$this->response->setJsonContent($this->_response, JSON_UNESCAPED_SLASHES);
-			return $this->response;
 		}
+		$this->response->setJsonContent($this->_response, JSON_UNESCAPED_SLASHES);
+		return $this->response;
 	}
 }

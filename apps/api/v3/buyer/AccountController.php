@@ -8,6 +8,7 @@ use Phalcon\Db\Enum as Db;
 use Phalcon\Encryption\Crypt;
 
 class AccountController extends ControllerBase {
+	#[\Override]
 	function beforeExecuteRoute() {
 		if ($this->dispatcher->getActionName() === 'update') {
 			parent::beforeExecuteRoute();
@@ -64,10 +65,9 @@ class AccountController extends ControllerBase {
 			$this->_response['data']['activation_token'] = $user->activation_token;
 		} catch (\Exception $e) {
 			$this->_response['message'] = $e->getMessage();
-		} finally {
-			$this->response->setJsonContent($this->_response);
-			return $this->response;
 		}
+		$this->response->setJsonContent($this->_response);
+		return $this->response;
 	}
 
 	function activateAction($activation_token) {
@@ -79,7 +79,7 @@ class AccountController extends ControllerBase {
 				throw new \Exception('Token aktivasi tidak valid!');
 			}
 			$user->activate();
-			$crypt        = new Crypt('aes-256-cfb', false);
+			$crypt        = new Crypt(cipher: 'aes-256-cfb', useSigning: false);
 			$current_user = [
 				'id'           => $user->id,
 				'name'         => $user->name,
@@ -114,10 +114,9 @@ class AccountController extends ControllerBase {
 			$this->_response['data']['current_user'] = $current_user;
 		} catch (\Exception $e) {
 			$this->_response['message'] = $e->getMessage();
-		} finally {
-			$this->response->setJsonContent($this->_response);
-			return $this->response;
 		}
+		$this->response->setJsonContent($this->_response);
+		return $this->response;
 	}
 
 	function updateAction() {
@@ -272,10 +271,9 @@ QUERY
 			$this->_response['data']['current_user'] = $current_user;
 		} catch (\Exception $e) {
 			$this->_response['message'] = $e->getMessage();
-		} finally {
-			$this->response->setJsonContent($this->_response);
-			return $this->response;
 		}
+		$this->response->setJsonContent($this->_response);
+		return $this->response;
 	}
 
 	function authorizeAction() {
@@ -317,7 +315,7 @@ QUERY
 					$user->getDevices()->delete();
 				}
 			}
-			$crypt                  = new Crypt('aes-256-cfb', false);
+			$crypt                  = new Crypt(cipher: 'aes-256-cfb', useSigning: false);
 			$login_history          = new LoginHistory;
 			$login_history->user_id = $user->id;
 			$login_history->create();
@@ -354,10 +352,9 @@ QUERY
 			$this->_response['data']['current_user'] = $current_user;
 		} catch (\Exception $e) {
 			$this->_response['message'] = $e->getMessage();
-		} finally {
-			$this->response->setJsonContent($this->_response);
-			return $this->response;
 		}
+		$this->response->setJsonContent($this->_response);
+		return $this->response;
 	}
 
 	function provincesAction() {

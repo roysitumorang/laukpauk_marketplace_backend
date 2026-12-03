@@ -19,23 +19,23 @@ class Module implements ModuleDefinitionInterface {
 	/**
 	 * Register a specific autoloader for the module.
 	 */
-	function registerAutoloaders(?DiInterface $di = null) {
+	#[\Override]
+	function registerAutoloaders(?DiInterface $di = null): void {
 		$application = $di->getConfig()->application;
-		$loader      = new Loader;
-		$loader->setNamespaces([
+		new Loader()->setNamespaces([
 			'Application\Backend\Controllers' => APP_PATH . 'apps/backend/controllers/',
 			'Application\Backend\Forms'       => APP_PATH . 'apps/backend/forms',
 			'Application\Models'              => $application->modelsDir,
 			'Application\Plugins'             => $application->pluginsDir,
 			'Application\Library'             => $application->libraryDir,
-		]);
-		$loader->register();
+		])->register();
 	}
 
 	/**
 	 * Register specific services for the module.
 	 */
-	function registerServices(DiInterface $di) {
+	#[\Override]
+	function registerServices(DiInterface $di): void {
 		/**
 		 * Start the session the first time some component request the session service
 		 */
@@ -56,11 +56,11 @@ class Module implements ModuleDefinitionInterface {
 				$oldParams = $dispatcher->getParams();
 				$newParams = [];
 				foreach ($oldParams as $key => $value) {
-					if (!is_string($value) || !strstr($value, ':')) {
+					if (!is_string($value) || !str_contains($value, ':')) {
 						$newParams[$key] = $value;
 						continue;
 					}
-					list($newKey, $newValue) = explode(':', $value);
+					[$newKey, $newValue] = explode(':', $value);
 					$newParams[$newKey]      = $newValue;
 				}
 				$dispatcher->setParams($newParams);
@@ -91,23 +91,13 @@ class Module implements ModuleDefinitionInterface {
 						'separator' => '_',
 					]);
 					$volt->getCompiler()
-						->addFunction('ctype_digit', function($resolvedArgs, $exprArgs) {
-							return 'ctype_digit((string) ' . $resolvedArgs . ')';
-						})
+						->addFunction('ctype_digit', fn($resolvedArgs, $exprArgs) => 'ctype_digit((string) ' . $resolvedArgs . ')')
 						->addFunction('in_array', 'in_array')
 						->addFunction('count', 'count')
-						->addFilter('count', function($resolvedArgs, $exprArgs) {
-							return 'count(' . $resolvedArgs . ')';
-						})
-						->addFilter('number_format', function($resolvedArgs, $exprArgs) {
-							return 'number_format(' . $resolvedArgs . ')';
-						})
-						->addFilter('datetime', function($resolvedArgs, $exprArgs) {
-							return 'date("d M Y H:i", strtotime(' . $resolvedArgs . '))';
-						})
-						->addFilter('strtr', function($resolvedArgs, $exprArgs) {
-							return 'strtr(' . $resolvedArgs . ')';
-						})
+						->addFilter('count', fn($resolvedArgs, $exprArgs) => 'count(' . $resolvedArgs . ')')
+						->addFilter('number_format', fn($resolvedArgs, $exprArgs) => 'number_format(' . $resolvedArgs . ')')
+						->addFilter('datetime', fn($resolvedArgs, $exprArgs) => 'date("d M Y H:i", strtotime(' . $resolvedArgs . '))')
+						->addFilter('strtr', fn($resolvedArgs, $exprArgs) => 'strtr(' . $resolvedArgs . ')')
 						->addFilter('orElse', function($resolvedArgs, $exprArgs) use($volt) {
 							$compiler       = $volt->getCompiler();
 							$firstArgument  = $compiler->expression($exprArgs[0]['expr']);
@@ -120,8 +110,6 @@ class Module implements ModuleDefinitionInterface {
 			return $view;
 		});
 
-		$di->set('currentUser', function() {
-			return User::findFirstById($this->getSession()->get('user_id'));
-		});
+		$di->set('currentUser', fn() => User::findFirstById($this->getSession()->get('user_id')));
 	}
 }

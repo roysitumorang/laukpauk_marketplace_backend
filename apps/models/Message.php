@@ -2,9 +2,11 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\PresenceOf;
 
+#[Source('messages')]
 class Message extends ModelBase {
 	public $id;
 	public $subject;
@@ -18,8 +20,8 @@ class Message extends ModelBase {
 		$this->_filter = $this->getDI()->getFilter();
 	}
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('messages');
 		parent::initialize();
 		$this->belongsTo('created_by', User::class, 'id', [
 			'alias'      => 'sender',

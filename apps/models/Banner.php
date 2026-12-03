@@ -2,12 +2,14 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 Use Imagick;
 use Phalcon\Http\Request\File;
 use Phalcon\Encryption\Security\Random;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\Callback;
 
+#[Source('banners')]
 class Banner extends ModelBase {
 	public $id;
 	public $published;
@@ -25,8 +27,8 @@ class Banner extends ModelBase {
 		$this->_upload_config = $di->getConfig()->upload;
 	}
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('banners');
 		parent::initialize();
 		$this->keepSnapshots(true);
 	}
@@ -50,21 +52,15 @@ class Banner extends ModelBase {
 		$max_size  = $this->_upload_config->max_size;
 		if (!$this->id || $this->new_file) {
 			$validator->add('new_file', new Callback([
-				'callback' => function($data) {
-					return $data->new_file instanceof File && $data->new_file->getTempName() && is_uploaded_file($data->new_file->getTempName());
-				},
+				'callback' => fn($data) => $data->new_file instanceof File && $data->new_file->getTempName() && is_uploaded_file($data->new_file->getTempName()),
 				'message' => 'gambar harus diisi',
 			]));
 			$validator->add('new_file', new Callback([
-				'callback' => function($data) use($max_size) {
-					return $data->new_file instanceof File && $data->new_file->getSize() <= intval($max_size) * pow(1024, 2);
-				},
+				'callback' => fn($data) => $data->new_file instanceof File && $data->new_file->getSize() <= intval($max_size) * 1024 ** 2,
 				'message' => 'ukuran gambar maksimal ' . $max_size,
 			]));
 			$validator->add('new_file', new Callback([
-				'callback' => function($data) {
-					return $data->new_file instanceof File && in_array($data->new_file->getRealType(), ['image/jpeg', 'image/png']);
-				},
+				'callback' => fn($data) => $data->new_file instanceof File && in_array($data->new_file->getRealType(), ['image/jpeg', 'image/png']),
 				'message' => 'format gambar harus JPG atau PNG',
 			]));
 		}

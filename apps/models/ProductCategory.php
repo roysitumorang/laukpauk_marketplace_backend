@@ -2,6 +2,7 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Imagick;
 use Phalcon\Encryption\Security\Random;
 use Phalcon\Filter\Validation;
@@ -9,8 +10,9 @@ use Phalcon\Filter\Validation\Validator\File;
 use Phalcon\Filter\Validation\Validator\PresenceOf;
 use Phalcon\Filter\Validation\Validator\Uniqueness;
 
+#[Source('product_categories')]
 class ProductCategory extends ModelBase {
-	const THUMBNAIL_WIDTHS = [120, 300];
+	const array THUMBNAIL_WIDTHS = [120, 300];
 
 	public $id;
 	public $name;
@@ -35,8 +37,8 @@ class ProductCategory extends ModelBase {
 		$this->_filter        = $di->getFilter();
 	}
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('product_categories');
 		parent::initialize();
 		$this->keepSnapshots(true);
 		$this->hasMany('id', Product::class, 'product_category_id', ['alias' => 'products']);

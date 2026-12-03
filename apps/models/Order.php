@@ -2,6 +2,8 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
+use Application\Models\Enum\OrderStatus;
 use DateInterval;
 use DatePeriod;
 use DateTimeImmutable;
@@ -9,6 +11,7 @@ use DateTimeZone;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\{Callback, Date, InclusionIn, PresenceOf, Regex, Uniqueness};
 
+#[Source('orders')]
 class Order extends ModelBase {
 	public $id;
 	public $code;
@@ -37,14 +40,14 @@ class Order extends ModelBase {
 	public $updated_by;
 	public $updated_at;
 
-	const STATUS = [
-		-1 => 'CANCELLED',
-		0  => 'HOLD',
-		1  => 'COMPLETED',
+	const array STATUS = [
+		OrderStatus::Cancelled->value => 'CANCELLED',
+		OrderStatus::Hold->value      => 'HOLD',
+		OrderStatus::Completed->value => 'COMPLETED',
 	];
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('orders');
 		parent::initialize();
 		$this->belongsTo('merchant_id', User::class, 'id', [
 			'alias'      => 'merchant',
@@ -73,13 +76,14 @@ class Order extends ModelBase {
 		$this->hasManyToMany('id', OrderProduct::class, 'order_id', 'product_id', Product::class, 'id', ['alias' => 'products']);
 	}
 
+	#[\Override]
 	function beforeValidationOnCreate() {
 		parent::beforeValidationOnCreate();
-		$this->status        = array_search('HOLD', static::STATUS);
+		$this->status        = OrderStatus::Hold->value;
 		$this->ip_address    = $this->getDI()->getRequest()->getClientAddress();
 		$this->admin_fee     = ($this->final_bill >= Setting::findFirstByName('minimum_purchase')->value) ? $this->merchant->admin_fee : 0;
-		$this->shipping_cost = $this->shipping_cost ?? 0;
-		$this->discount      = $this->discount ?? 0;
+		$this->shipping_cost ??= 0;
+		$this->discount      ??= 0;
 		do {
 			$this->code = random_int(111111, 999999);
 			if (!static::findFirstByCode($this->code)) {
@@ -117,7 +121,7 @@ class Order extends ModelBase {
 					try {
 						$scheduled_delivery = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $data->scheduled_delivery, new DateTimeZone($this->getDI()->getConfig()->timezone));
 						$delivery_day       = $scheduled_delivery->format('l');
-					} catch (\Throwable $e) {
+					} catch (\Throwable) {
 						return false;
 					}
 					$valid_dates = [];
@@ -139,7 +143,7 @@ class Order extends ModelBase {
 				},
 				'message' => 'tanggal jam pengantaran tidak valid',
 			]));
-		} else if (array_search('CANCELLED', static::STATUS) === $this->status) {
+		} else if (OrderStatus::Cancelled->value === $this->status) {
 			$validator->add('cancellation_reason', new PresenceOf([
 				'message' => 'alasan pembatalan harus diisi',
 			]));
@@ -177,7 +181,7 @@ class Order extends ModelBase {
 	function cancel($cancellation_reason) {
 		$session = $this->getDI()->getSession();
 		$this->assign([
-			'status'              => array_search('CANCELLED', static::STATUS),
+			'status'              => OrderStatus::Cancelled->value,
 			'cancellation_reason' => $cancellation_reason ?: null,
 			'updated_by'          => $session && $session->has('user_id') ? $session->get('user_id') : $this->created_by,
 		])->update();
@@ -194,7 +198,7 @@ class Order extends ModelBase {
 			$item->product->assign(['stock' => max(0, $item->product->stock - $item->quantity)])->update();
 		}
 		$this->assign([
-			'status'          => array_search('COMPLETED', static::STATUS),
+			'status'          => OrderStatus::Completed->value,
 			'actual_delivery' => $this->getDI()->getCurrentDatetime()->format('Y-m-d H:i:s'),
 			'updated_by'      => $session && $session->has('user_id') ? $session->get('user_id') : $this->created_by,
 		])->update();

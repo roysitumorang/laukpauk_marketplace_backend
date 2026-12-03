@@ -24,21 +24,19 @@ if (preg_match('#^/api/v\d/(buyer|merchant)/[a-z\d]{32}#', $request_uri)) {
 	if ($user_data) {
 		$custom_header[] = 'User-Data: ' . $user_data;
 	}
-	switch (filter_input(INPUT_SERVER, 'REQUEST_METHOD')) {
-		case 'POST':
-			$custom_header[] = 'Content-Type: ' . filter_input(INPUT_SERVER, 'CONTENT_TYPE');
-			curl_setopt_array($curl, [
-				CURLOPT_POST       => 1,
-				CURLOPT_POSTFIELDS => json_encode(json_decode(file_get_contents('php://input'))),
-			]);
-			break;
-		case 'OPTIONS':
-			curl_setopt($curl, CURLOPT_CUSTOMREQUEST, 'OPTIONS');
-			break;
+	$method = filter_input(INPUT_SERVER, 'REQUEST_METHOD');
+	if ($method === 'POST') {
+		$custom_header[] = 'Content-Type: ' . filter_input(INPUT_SERVER, 'CONTENT_TYPE');
 	}
-	if ($custom_header) {
-		curl_setopt($curl, CURLOPT_HTTPHEADER, $custom_header);
-	}
+	// CURLOPT_* keys are integers, so merge with + (spreading would renumber them).
+	curl_setopt_array($curl, [CURLOPT_HTTPHEADER => $custom_header] + match ($method) {
+		'POST'    => [
+			CURLOPT_POST       => 1,
+			CURLOPT_POSTFIELDS => json_encode(json_decode(file_get_contents('php://input'))),
+		],
+		'OPTIONS' => [CURLOPT_CUSTOMREQUEST => 'OPTIONS'],
+		default   => [],
+	});
 	curl_exec($curl);
 	exit;
 }
@@ -48,8 +46,7 @@ define('APP_PATH', realpath('..') . '/');
 /**
  * Enable framework debugger
  */
-$debug = new Debug;
-$debug->listen();
+new Debug()->listen();
 
 /**
  * The FactoryDefault Dependency Injector automatically register the right services providing a full stack framework
@@ -77,15 +74,15 @@ try {
 	// Register the installed modules
 	$application->registerModules([
 		'frontend' => [
-			'className' => 'Application\Frontend\Module',
+			'className' => \Application\Frontend\Module::class,
 			'path'      => APP_PATH . 'apps/frontend/Module.php',
 		],
 		'v3' => [
-			'className' => 'Application\Api\V3\Module',
+			'className' => \Application\Api\V3\Module::class,
 			'path'      => APP_PATH . 'apps/api/v3/Module.php',
 		],
 		'backend' => [
-			'className' => 'Application\Backend\Module',
+			'className' => \Application\Backend\Module::class,
 			'path'      => APP_PATH . 'apps/backend/Module.php',
 		],
 	]);

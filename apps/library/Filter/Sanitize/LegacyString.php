@@ -1,6 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Application\Library\Filter\Sanitize;
+
+use Stringable;
 
 /**
  * The "string" sanitizer as it behaved in Phalcon 3.
@@ -12,14 +16,15 @@ namespace Application\Library\Filter\Sanitize;
  * with the old behaviour, so the application registers this sanitizer under
  * the "string" name to keep login and lookups working unchanged.
  */
-class LegacyString {
-	function __invoke($input): string {
-		if ($input === null || is_array($input) || (is_object($input) && !method_exists($input, '__toString'))) {
+final readonly class LegacyString {
+	function __invoke(mixed $input): string {
+		if (!is_scalar($input) && !$input instanceof Stringable) {
 			return '';
 		}
-		$value = str_replace(["'", '"'], ['&#39;', '&#34;'], (string) $input);
-		// FILTER_SANITIZE_STRING treats "< tag" as a tag too; strip_tags() does not.
-		$value = preg_replace('/<\s+/', '<', $value);
-		return strip_tags($value);
+		return (string) $input
+			|> (static fn(string $value): string => str_replace(["'", '"'], ['&#39;', '&#34;'], $value))
+			// FILTER_SANITIZE_STRING treats "< tag" as a tag too; strip_tags() does not.
+			|> (static fn(string $value): string => preg_replace('/<\s+/', '<', $value))
+			|> strip_tags(...);
 	}
 }

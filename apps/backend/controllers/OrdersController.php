@@ -12,6 +12,7 @@ use Phalcon\Db\Enum as Db;
 use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class OrdersController extends ControllerBase {
+	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
 		$this->view->menu = $this->_menu('Order');
@@ -30,17 +31,17 @@ class OrdersController extends ControllerBase {
 		$current_status = filter_var($this->dispatcher->getParam('status'), FILTER_VALIDATE_INT);
 		if ($date = $this->dispatcher->getParam('from')) {
 			try {
-				$from         = (new DateTimeImmutable($date))->format('Y-m-d');
+				$from         = new DateTimeImmutable($date)->format('Y-m-d');
 				$conditions[] = "DATE(a.created_at) >= '{$from}'";
-			} catch (\Exception $e) {
+			} catch (\Exception) {
 				$from = null;
 			}
 		}
 		if ($date = $this->dispatcher->getParam('to')) {
 			try {
-				$to           = (new DateTimeImmutable($date))->format('Y-m-d');
+				$to           = new DateTimeImmutable($date)->format('Y-m-d');
 				$conditions[] = "DATE(a.created_at) <= '{$to}'";
-			} catch (\Exception $e) {
+			} catch (\Exception) {
 				$to = null;
 			}
 		}
@@ -88,11 +89,11 @@ class OrdersController extends ControllerBase {
 		if ($conditions) {
 			$builder->where(implode(' AND ', $conditions));
 		}
-		$pagination = (new QueryBuilder([
+		$pagination = new QueryBuilder([
 			'builder' => $builder,
 			'limit'   => $limit,
 			'page'    => $current_page,
-		]))->paginate();
+		])->paginate();
 		foreach ($pagination->items as $item) {
 			$item->writeAttribute('rank', ++$offset);
 			$orders[] = $item;
@@ -187,7 +188,7 @@ class OrdersController extends ControllerBase {
 				$minimum_purchase = Setting::findFirstByName('minimum_purchase')->value;
 				try {
 					$scheduled_delivery = new DateTime($new_order->get('scheduled_delivery'), $this->currentDatetime->getTimezone());
-				} catch (\Exception $ex) {
+				} catch (\Exception) {
 					throw new \Exception('Tanggal/jam pengantaran tidak valid!');
 				}
 				if ($new_order->hasKey('coupon_id')) {
@@ -420,9 +421,7 @@ QUERY
 					$product->quantity     = min($quantity, $product->stock);
 					$order->original_bill += $product->price * $product->quantity;
 					$order_products[]      = $product;
-					if (!isset($shipping_costs[$merchant_id])) {
-						$shipping_costs[$merchant_id] = $product->shipping_cost;
-					}
+					$shipping_costs[$merchant_id] ??= $product->shipping_cost;
 				}
 				$builder->andWhere('b.id NOT IN(' . $items->keys()->join(',') . ')');
 			}
@@ -516,7 +515,7 @@ QUERY
 			}
 			$total_merchants = count(array_keys($delivery_datetimes));
 			if ($total_merchants > 1) {
-				$delivery_datetimes = call_user_func_array('array_intersect', array_values($delivery_datetimes));
+				$delivery_datetimes = array_intersect(...array_values($delivery_datetimes));
 			} else {
 				$delivery_datetimes = array_shift($delivery_datetimes) ?? [];
 			}
@@ -562,11 +561,11 @@ QUERY
 			}
 			$coupons[$row->id] = $row->code . ' / diskon ' . ($row->discount_type ? number_format($row->price_discount) : $row->price_discount . ' %') . ($row->minimum_purchase ? ' / min. order ' . number_format($row->minimum_purchase) : '');
 		}
-		$pagination = (new QueryBuilder([
+		$pagination = new QueryBuilder([
 			'builder' => $builder,
 			'limit'   => $limit,
 			'page'    => $current_page,
-		]))->paginate();
+		])->paginate();
 		foreach ($pagination->items as $item) {
 			if ($item->picture) {
 				$item->thumbnails = array_filter(explode(',', $item->thumbnails));
@@ -595,10 +594,10 @@ QUERY
 			$this->flashSession->error('Pembeli tidak ditemukan.');
 			return $this->response->redirect('/admin/orders');
 		}
+		$product_category_id = $this->dispatcher->getParam('product_category_id', 'int');
+		$keyword             = $this->dispatcher->getParam('keyword');
+		$page                = $this->dispatcher->getParam('page', 'int');
 		try {
-			$product_category_id = $this->dispatcher->getParam('product_category_id', 'int');
-			$keyword             = $this->dispatcher->getParam('keyword');
-			$page                = $this->dispatcher->getParam('page', 'int');
 			$user_product_id     = $this->request->getPost('user_product_id', 'int');
 			$quantity            = max($this->request->getPost('quantity', 'int'), 0);
 			if ($user_product_id && $quantity) {
@@ -650,9 +649,8 @@ QUERY;
 			}
 		} catch (\Exception $e) {
 			$this->flashSession->error($e->getMessage());
-		} finally {
-			return $this->response->redirect("/admin/orders/create/buyer_id:{$buyer->id}" . ($product_category_id ? "/product_category_id:{$product_category_id}" : '') . ($keyword ? "/keyword:{$keyword}" : '') . ($page && $page > 1 ? "/page:{$page}" : ''));
 		}
+		return $this->response->redirect("/admin/orders/create/buyer_id:{$buyer->id}" . ($product_category_id ? "/product_category_id:{$product_category_id}" : '') . ($keyword ? "/keyword:{$keyword}" : '') . ($page && $page > 1 ? "/page:{$page}" : ''));
 	}
 
 	function removeProductAction() {

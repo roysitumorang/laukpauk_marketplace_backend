@@ -8,6 +8,7 @@ use Application\Library\Paginator\Adapter\Resultset as Model;
 use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class ProductsController extends ControllerBase {
+	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
 		$this->view->menu = $this->_menu('Products');
@@ -44,11 +45,11 @@ class ProductsController extends ControllerBase {
 			}
 			$next .= "/keyword:{$keyword}";
 		}
-		$pagination = (new Model([
+		$pagination = new Model([
 			'data'  => Product::find($conditions),
 			'limit' => $limit,
 			'page'  => $current_page,
-		]))->paginate();
+		])->paginate();
 		foreach ($pagination->items as $item) {
 			$item->writeAttribute('rank', ++$offset);
 			$products[] = $item;
@@ -162,11 +163,11 @@ class ProductsController extends ControllerBase {
 			->where('a.id = ' . $product->id)
 			->andWhere('c.status = 1')
 			->orderBy('c.company');
-		$pagination = (new QueryBuilder([
+		$pagination = new QueryBuilder([
 			'builder' => $builder,
 			'limit'   => $limit,
 			'page'    => $current_page,
-		]))->paginate();
+		])->paginate();
 		foreach ($pagination->items as $item) {
 			$item->writeAttribute('rank', ++$offset);
 			$users[] = $item;
@@ -202,9 +203,7 @@ class ProductsController extends ControllerBase {
 			'published',
 		]);
 		if ($this->request->hasFiles()) {
-			$product->setNewPicture(current(array_filter($this->request->getUploadedFiles(), function($v, $k) {
-				return $v->getKey() == 'new_picture';
-			}, ARRAY_FILTER_USE_BOTH)));
+			$product->setNewPicture(array_find($this->request->getUploadedFiles(), fn($file) => $file->getKey() == 'new_picture'));
 		}
 	}
 }

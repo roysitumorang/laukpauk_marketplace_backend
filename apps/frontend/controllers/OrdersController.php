@@ -20,17 +20,17 @@ class OrdersController extends ControllerBase {
 		$current_status = filter_var($this->dispatcher->getParam('status'), FILTER_VALIDATE_INT);
 		if ($date = $this->dispatcher->getParam('from')) {
 			try {
-				$from         = (new DateTimeImmutable($date))->format('Y-m-d');
+				$from         = new DateTimeImmutable($date)->format('Y-m-d');
 				$parameters[] = " AND DATE(created_at) >= '{$from}'";
-			} catch (Exception $e) {
+			} catch (Exception) {
 				$from = null;
 			}
 		}
 		if ($date = $this->dispatcher->getParam('to')) {
 			try {
-				$to           = (new DateTimeImmutable($date))->format('Y-m-d');
+				$to           = new DateTimeImmutable($date)->format('Y-m-d');
 				$parameters[] = " AND DATE(created_at) <= '{$to}'";
-			} catch (Exception $e) {
+			} catch (Exception) {
 				$to = null;
 			}
 		}
