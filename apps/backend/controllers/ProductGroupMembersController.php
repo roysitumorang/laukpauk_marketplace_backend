@@ -16,7 +16,7 @@ class ProductGroupMembersController extends ControllerBase {
 		$productCategories = new Set;
 		$productGroups     = new Set;
 		if ($this->request->isGet()) {
-			$result = $this->db->query('SELECT a.id, a.name, COUNT(b.product_id) AS total_products FROM product_groups a LEFT JOIN product_group_member b ON a.id = b.product_group_id GROUP BY a.id ORDER BY a.name');
+			$result = $this->db->query('SELECT a.id, a.name, COUNT(b.product_id) AS "totalProducts" FROM product_groups a LEFT JOIN product_group_member b ON a.id = b.product_group_id GROUP BY a.id ORDER BY a.name');
 			$result->setFetchMode(Db::FETCH_OBJ);
 			while ($item = $result->fetch()) {
 				$productGroups->add($item);
@@ -33,7 +33,7 @@ class ProductGroupMembersController extends ControllerBase {
 		if (!$this->_productGroup) {
 			$this->_productGroup = ProductGroup::findFirst($productGroups[0]->id);
 		}
-		$result = $this->db->query('SELECT a.id, a.name, COUNT(b.id) AS total_products FROM product_categories a LEFT JOIN products b ON a.id = b.product_category_id GROUP BY a.id ORDER BY a.name');
+		$result = $this->db->query('SELECT a.id, a.name, COUNT(b.id) AS "totalProducts" FROM product_categories a LEFT JOIN products b ON a.id = b.product_category_id GROUP BY a.id ORDER BY a.name');
 		$result->setFetchMode(Db::FETCH_OBJ);
 		while ($item = $result->fetch()) {
 			$productCategories->add($item);
@@ -106,7 +106,7 @@ class ProductGroupMembersController extends ControllerBase {
 				}
 			}
 			$productGroups = new Set;
-			$result        = $this->db->query('SELECT a.id, a.name, COUNT(b.product_id) AS total_products FROM product_groups a LEFT JOIN product_group_member b ON a.id = b.product_group_id GROUP BY a.id ORDER BY a.name');
+			$result        = $this->db->query('SELECT a.id, a.name, COUNT(b.product_id) AS "totalProducts" FROM product_groups a LEFT JOIN product_group_member b ON a.id = b.product_group_id GROUP BY a.id ORDER BY a.name');
 			$result->setFetchMode(Db::FETCH_OBJ);
 			while ($item = $result->fetch()) {
 				$productGroups->add($item);

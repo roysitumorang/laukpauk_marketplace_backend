@@ -132,17 +132,17 @@ class UsersController extends ControllerBase {
 		$total = [];
 		if ($user->roleId == Role::BUYER) {
 			$total = [
-				'orders'           => $user->countBuyerOrders(),
-				'pending_orders'   => $user->countBuyerOrders('status = 0'),
-				'completed_orders' => $user->countBuyerOrders('status = 1'),
-				'cancelled_orders' => $user->countBuyerOrders('status = -1'),
+				'orders'          => $user->countBuyerOrders(),
+				'pendingOrders'   => $user->countBuyerOrders('status = 0'),
+				'completedOrders' => $user->countBuyerOrders('status = 1'),
+				'cancelledOrders' => $user->countBuyerOrders('status = -1'),
 			];
 		} else if ($user->roleId == Role::MERCHANT) {
 			$total = [
-				'orders'           => $user->countMerchantOrders(),
-				'pending_orders'   => $user->countMerchantOrders('status = 0'),
-				'completed_orders' => $user->countMerchantOrders('status = 1'),
-				'cancelled_orders' => $user->countMerchantOrders('status = -1'),
+				'orders'          => $user->countMerchantOrders(),
+				'pendingOrders'   => $user->countMerchantOrders('status = 0'),
+				'completedOrders' => $user->countMerchantOrders('status = 1'),
+				'cancelledOrders' => $user->countMerchantOrders('status = -1'),
 			];
 			$this->view->setVars([
 				'totalProducts'      => $user->countProducts(),

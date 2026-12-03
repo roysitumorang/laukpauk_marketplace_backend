@@ -203,14 +203,14 @@ class OrdersController extends ControllerBase {
 						SELECT
 							a.id,
 							a.code,
-							a.price_discount,
-							a.discount_type,
-							a.multiple_use,
-							a.minimum_purchase,
-							d.version AS minimum_version,
-							a.maximum_usage,
-							COUNT(DISTINCT b.id) AS personal_usage,
-							COUNT(DISTINCT c.id) AS total_usage
+							a.price_discount AS "priceDiscount",
+							a.discount_type AS "discountType",
+							a.multiple_use AS "multipleUse",
+							a.minimum_purchase AS "minimumPurchase",
+							d.version AS "minimumVersion",
+							a.maximum_usage AS "maximumUsage",
+							COUNT(DISTINCT b.id) AS "personalUsage",
+							COUNT(DISTINCT c.id) AS "totalUsage"
 						FROM
 							coupons a
 							LEFT JOIN orders b ON a.id = b.coupon_id AND b.status != '-1' AND b.buyer_id = ?
@@ -232,9 +232,9 @@ QUERY
 					$coupon = $this->db->fetchOne(array_shift($params), Db::FETCH_OBJ, $params);
 					if (!$coupon) {
 						throw new \Exception('Voucher tidak valid!');
-					} else if ($coupon->maximum_usage && $coupon->total_usage >= $coupon->maximum_usage) {
+					} else if ($coupon->maximumUsage && $coupon->totalUsage >= $coupon->maximumUsage) {
 						throw new \Exception('Pemakaian voucher udah melebihi batas maksimal!');
-					} else if (!$coupon->multiple_use && $coupon->personal_usage >= 1) {
+					} else if (!$coupon->multipleUse && $coupon->personalUsage >= 1) {
 						throw new \Exception('Voucher cuma berlaku untuk sekali pemakaian!');
 					}
 				}
@@ -243,8 +243,8 @@ QUERY
 						SELECT
 							a.id,
 							a.company,
-							b.shipping_cost,
-							a.minimum_purchase
+							b.shipping_cost AS "shippingCost",
+							a.minimum_purchase AS "minimumPurchase"
 						FROM
 							users a
 							JOIN coverage_area b ON a.id = b.user_id
@@ -275,7 +275,7 @@ QUERY
 					$transaction              ??= $this->transactionManager->get();
 					$order->setTransaction($transaction);
 					foreach ($items as $userProductId => $quantity) {
-						$product = $this->db->fetchOne('SELECT b.id, b.name, b.stock_unit, a.price, a.stock FROM user_product a JOIN products b ON a.product_id = b.id WHERE a.published = 1 AND b.published = 1 AND a.price > 0 AND a.stock > 0 AND a.user_id = ? AND a.id = ?', Db::FETCH_OBJ, [$merchant->id, $userProductId]);
+						$product = $this->db->fetchOne('SELECT b.id, b.name, b.stock_unit AS "stockUnit", a.price, a.stock FROM user_product a JOIN products b ON a.product_id = b.id WHERE a.published = 1 AND b.published = 1 AND a.price > 0 AND a.stock > 0 AND a.user_id = ? AND a.id = ?', Db::FETCH_OBJ, [$merchant->id, $userProductId]);
 						if (!$product) {
 							throw new \Exception('Produk tidak valid!');
 						}
@@ -283,18 +283,18 @@ QUERY
 						$orderProduct->productId  = $product->id;
 						$orderProduct->name       = $product->name;
 						$orderProduct->price      = $product->price;
-						$orderProduct->stockUnit  = $product->stock_unit;
+						$orderProduct->stockUnit  = $product->stockUnit;
 						$orderProduct->quantity   = min(max($quantity, 0), $product->stock);
 						$orderProduct->createdBy  = $this->currentUser->id;
 						$order->originalBill     += $orderProduct->quantity * $product->price;
 						$orderProducts[]          = $orderProduct;
 					}
-					if ($order->originalBill < $merchant->minimum_purchase) {
-						throw new \Exception('Belanja di ' . $merchant->company . ' minimal Rp. ' . number_format($merchant->minimum_purchase) . ' untuk dapat diproses!');
+					if ($order->originalBill < $merchant->minimumPurchase) {
+						throw new \Exception('Belanja di ' . $merchant->company . ' minimal Rp. ' . number_format($merchant->minimumPurchase) . ' untuk dapat diproses!');
 					}
 					$order->finalBill     = $order->originalBill;
 					$order->discount      = 0;
-					$order->shippingCost  = $merchant->shipping_cost;
+					$order->shippingCost  = $merchant->shippingCost;
 					$order->orderProducts = $orderProducts;
 					if (!$order->validation()) {
 						foreach ($order->getMessages() as $error) {
@@ -309,10 +309,10 @@ QUERY
 					throw new \Exception('Belanja minimal Rp. ' . number_format($minimumPurchase) . ' untuk dapat diproses!');
 				}
 				if ($coupon) {
-					if ($total < $coupon->minimum_purchase) {
-						throw new \Exception('Voucher ' . $coupon->code . ' berlaku untuk belanja minimal Rp. ' . number_format($coupon->minimum_purchase) . '!');
+					if ($total < $coupon->minimumPurchase) {
+						throw new \Exception('Voucher ' . $coupon->code . ' berlaku untuk belanja minimal Rp. ' . number_format($coupon->minimumPurchase) . '!');
 					}
-					$discount = $coupon->discount_type == 1 ? $coupon->price_discount : ceil($coupon->price_discount * $total / 100);
+					$discount = $coupon->discountType == 1 ? $coupon->priceDiscount : ceil($coupon->priceDiscount * $total / 100);
 				}
 				foreach ($orders as $order) {
 					if ($discount) {
@@ -360,7 +360,7 @@ QUERY
 		$currentPage         = $this->dispatcher->getParam('page', 'int', 1);
 		$limit               = 15;
 		$products            = [];
-		$result              = $this->db->query("SELECT a.id, a.name, COUNT(b.id) AS total_products FROM product_categories a LEFT JOIN products b ON a.id = b.product_category_id GROUP BY a.id ORDER BY a.name");
+		$result              = $this->db->query("SELECT a.id, a.name, COUNT(b.id) AS \"totalProducts\" FROM product_categories a LEFT JOIN products b ON a.id = b.product_category_id GROUP BY a.id ORDER BY a.name");
 		$builder             = $this->modelsManager->createBuilder()
 			->columns([
 				'b.id',
@@ -387,7 +387,7 @@ QUERY
 			->orderBy('a.name, a.stockUnit, c.company');
 		$result->setFetchMode(Db::FETCH_OBJ);
 		while ($row = $result->fetch()) {
-			$productCategories[$row->id] = $row->name . ' (' . $row->total_products . ')';
+			$productCategories[$row->id] = $row->name . ' (' . $row->totalProducts . ')';
 		}
 		if ($productCategoryId) {
 			$builder->andWhere("a.productCategoryId = {$productCategoryId}");
@@ -407,13 +407,13 @@ QUERY
 						SELECT
 							b.id,
 							a.name,
-							a.stock_unit,
+							a.stock_unit AS "stockUnit",
 							b.price,
 							b.stock,
 							c.company,
-							c.mobile_phone,
+							c.mobile_phone AS "mobilePhone",
 							c.address,
-							d.shipping_cost
+							d.shipping_cost AS "shippingCost"
 						FROM
 							products a
 							JOIN user_product b ON a.id = b.product_id
@@ -436,7 +436,7 @@ QUERY
 					$product->quantity            = min($quantity, $product->stock);
 					$order->originalBill         += $product->price * $product->quantity;
 					$orderProducts[]              = $product;
-					$shippingCosts[$merchantId] ??= $product->shipping_cost;
+					$shippingCosts[$merchantId] ??= $product->shippingCost;
 				}
 				$builder->andWhere('b.id NOT IN(' . $items->keys()->join(',') . ')');
 			}
@@ -447,13 +447,13 @@ QUERY
 					SELECT
 						a.id,
 						a.code,
-						a.price_discount,
-						a.discount_type,
-						a.multiple_use,
-						a.minimum_purchase,
-						a.maximum_usage,
-						COUNT(DISTINCT b.id) AS personal_usage,
-						COUNT(DISTINCT c.id) AS total_usage
+						a.price_discount AS "priceDiscount",
+						a.discount_type AS "discountType",
+						a.multiple_use AS "multipleUse",
+						a.minimum_purchase AS "minimumPurchase",
+						a.maximum_usage AS "maximumUsage",
+						COUNT(DISTINCT b.id) AS "personalUsage",
+						COUNT(DISTINCT c.id) AS "totalUsage"
 					FROM
 						coupons a
 						LEFT JOIN orders b ON a.id = b.coupon_id AND b.status != '-1' AND b.buyer_id = ?
@@ -473,27 +473,27 @@ QUERY
 				];
 				$coupon = $this->db->fetchOne(array_shift($params), Db::FETCH_OBJ, $params);
 				if ($coupon &&
-					(($coupon->maximum_usage && $coupon->total_usage < $coupon->maximum_usage) &&
-					($coupon->multiple_use || !$coupon->personal_usage < 1) &&
-					($coupon->minimum_purchase && $order->originalBill >= $coupon->minimum_purchase))) {
+					(($coupon->maximumUsage && $coupon->totalUsage < $coupon->maximumUsage) &&
+					($coupon->multipleUse || !$coupon->personalUsage < 1) &&
+					($coupon->minimumPurchase && $order->originalBill >= $coupon->minimumPurchase))) {
 					$order->couponId   = $coupon->id;
-					$order->discount  += $coupon->discount_type ? $coupon->price_discount : ceil($coupon->price_discount * $order->originalBill / 100.0);
+					$order->discount  += $coupon->discountType ? $coupon->priceDiscount : ceil($coupon->priceDiscount * $order->originalBill / 100.0);
 					$order->finalBill -= $order->discount;
 				}
 			}
 			$query = <<<QUERY
 				SELECT
 					a.id,
-					a.open_on_sunday,
-					a.open_on_monday,
-					a.open_on_tuesday,
-					a.open_on_wednesday,
-					a.open_on_thursday,
-					a.open_on_friday,
-					a.open_on_saturday,
-					a.business_opening_hour,
-					a.business_closing_hour,
-					a.delivery_hours
+					a.open_on_sunday AS "openOnSunday",
+					a.open_on_monday AS "openOnMonday",
+					a.open_on_tuesday AS "openOnTuesday",
+					a.open_on_wednesday AS "openOnWednesday",
+					a.open_on_thursday AS "openOnThursday",
+					a.open_on_friday AS "openOnFriday",
+					a.open_on_saturday AS "openOnSaturday",
+					a.business_opening_hour AS "businessOpeningHour",
+					a.business_closing_hour AS "businessClosingHour",
+					a.delivery_hours AS "deliveryHours"
 				FROM
 					users a
 					JOIN roles b ON a.role_id = b.id
@@ -509,7 +509,7 @@ QUERY
 			$result = $this->db->query($query);
 			$result->setFetchMode(Db::FETCH_OBJ);
 			while ($item = $result->fetch()) {
-				$deliveryHours = preg_split('/,/', (string) $item->delivery_hours, -1, PREG_SPLIT_NO_EMPTY);
+				$deliveryHours = preg_split('/,/', (string) $item->deliveryHours, -1, PREG_SPLIT_NO_EMPTY);
 				if (!$deliveryHours) {
 					continue;
 				}
@@ -544,13 +544,13 @@ QUERY
 			SELECT
 				a.id,
 				a.code,
-				a.price_discount,
-				a.discount_type,
-				a.multiple_use,
-				a.minimum_purchase,
-				a.maximum_usage,
-				COUNT(DISTINCT b.id) AS personal_usage,
-				COUNT(DISTINCT c.id) AS total_usage
+				a.price_discount AS "priceDiscount",
+				a.discount_type AS "discountType",
+				a.multiple_use AS "multipleUse",
+				a.minimum_purchase AS "minimumPurchase",
+				a.maximum_usage AS "maximumUsage",
+				COUNT(DISTINCT b.id) AS "personalUsage",
+				COUNT(DISTINCT c.id) AS "totalUsage"
 			FROM
 				coupons a
 				LEFT JOIN orders b ON a.id = b.coupon_id AND b.status != '1' AND b.buyer_id = ?
@@ -570,11 +570,11 @@ QUERY
 		$result = $this->db->query(array_shift($params), $params);
 		$result->setFetchMode(Db::FETCH_OBJ);
 		while ($row = $result->fetch()) {
-			if (($row->maximum_usage && $row->total_usage >= $row->maximum_usage) ||
-				(!$row->multiple_use && $row->personal_usage >= 1)) {
+			if (($row->maximumUsage && $row->totalUsage >= $row->maximumUsage) ||
+				(!$row->multipleUse && $row->personalUsage >= 1)) {
 				continue;
 			}
-			$coupons[$row->id] = $row->code . ' / diskon ' . ($row->discount_type ? number_format($row->price_discount) : $row->price_discount . ' %') . ($row->minimum_purchase ? ' / min. order ' . number_format($row->minimum_purchase) : '');
+			$coupons[$row->id] = $row->code . ' / diskon ' . ($row->discountType ? number_format($row->priceDiscount) : $row->priceDiscount . ' %') . ($row->minimumPurchase ? ' / min. order ' . number_format($row->minimumPurchase) : '');
 		}
 		$pagination = new QueryBuilder([
 			'builder' => $builder,
@@ -618,7 +618,7 @@ QUERY
 			if ($userProductId && $quantity) {
 				$query = <<<QUERY
 					SELECT
-						b.user_id,
+						b.user_id AS "userId",
 						b.price,
 						b.stock
 					FROM
@@ -654,10 +654,10 @@ QUERY;
 					$newOrder = new Map;
 					$newOrder->put('cart', new Map);
 				}
-				if (!$newOrder->get('cart')->hasKey($userProduct->user_id)) {
-					$newOrder->get('cart')->put($userProduct->user_id, new Map);
+				if (!$newOrder->get('cart')->hasKey($userProduct->userId)) {
+					$newOrder->get('cart')->put($userProduct->userId, new Map);
 				}
-				$newOrder->get('cart')->get($userProduct->user_id)->put($userProductId, min($quantity, $userProduct->stock));
+				$newOrder->get('cart')->get($userProduct->userId)->put($userProductId, min($quantity, $userProduct->stock));
 				$newOrder->put('buyer_id', $buyer->id);
 				$this->session->set('order', serialize($newOrder));
 				$this->flashSession->success('Produk berhasil ditambahkan.');
@@ -682,7 +682,7 @@ QUERY;
 			$query    = <<<QUERY
 				SELECT
 					b.id,
-					b.user_id,
+					b.user_id AS "userId",
 					b.price,
 					b.stock
 				FROM
@@ -710,10 +710,10 @@ QUERY;
 				if ($newOrder->get('buyer_id') != $buyer->id) {
 					$newOrder->put('buyer_id', $buyer->id);
 					$newOrder->get('cart')->clear();
-				} else if ($newOrder->get('cart')->hasKey($userProduct->user_id) && $newOrder->get('cart')->get($userProduct->user_id)->hasKey(strval($userProduct->id))) {
-					$newOrder->get('cart')->get($userProduct->user_id)->remove(strval($userProduct->id));
-					if ($newOrder->get('cart')->get($userProduct->user_id)->isEmpty()) {
-						$newOrder->get('cart')->remove($userProduct->user_id);
+				} else if ($newOrder->get('cart')->hasKey($userProduct->userId) && $newOrder->get('cart')->get($userProduct->userId)->hasKey(strval($userProduct->id))) {
+					$newOrder->get('cart')->get($userProduct->userId)->remove(strval($userProduct->id));
+					if ($newOrder->get('cart')->get($userProduct->userId)->isEmpty()) {
+						$newOrder->get('cart')->remove($userProduct->userId);
 					}
 					if ($newOrder->get('cart')->isEmpty() && $newOrder->hasKey('coupon_id')) {
 						$newOrder->remove('coupon_id');
@@ -767,13 +767,13 @@ QUERY
 					SELECT
 						a.id,
 						a.code,
-						a.price_discount,
-						a.discount_type,
-						a.multiple_use,
-						a.minimum_purchase,
-						a.maximum_usage,
-						COUNT(DISTINCT b.id) AS personal_usage,
-						COUNT(DISTINCT c.id) AS total_usage
+						a.price_discount AS "priceDiscount",
+						a.discount_type AS "discountType",
+						a.multiple_use AS "multipleUse",
+						a.minimum_purchase AS "minimumPurchase",
+						a.maximum_usage AS "maximumUsage",
+						COUNT(DISTINCT b.id) AS "personalUsage",
+						COUNT(DISTINCT c.id) AS "totalUsage"
 					FROM
 						coupons a
 						LEFT JOIN orders b ON a.id = b.coupon_id AND b.status != '-1' AND b.buyer_id = ?
@@ -792,9 +792,9 @@ QUERY
 						$this->currentDatetime->format('Y-m-d'),
 						$couponId,
 					])) &&
-					(($coupon->maximum_usage && $coupon->total_usage < $coupon->maximum_usage) &&
-					($coupon->multiple_use || $coupon->personal_usage < 1) &&
-					$total >= $coupon->minimum_purchase)) {
+					(($coupon->maximumUsage && $coupon->totalUsage < $coupon->maximumUsage) &&
+					($coupon->multipleUse || $coupon->personalUsage < 1) &&
+					$total >= $coupon->minimumPurchase)) {
 					$newOrder->put('coupon_id', $coupon->id);
 				} else if ($newOrder->hasKey('coupon_id')) {
 					$newOrder->remove('coupon_id');

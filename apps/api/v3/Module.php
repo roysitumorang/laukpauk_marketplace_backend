@@ -2,6 +2,7 @@
 
 namespace Application\Api\V3;
 
+use Application\Library\Http\SnakeCaseJsonResponse;
 use Application\Models\Role;
 use Application\Models\User;
 use IntlDateFormatter;
@@ -11,7 +12,6 @@ use Phalcon\Cache\Cache;
 use Phalcon\Di\DiInterface;
 use Phalcon\Events\Event;
 use Phalcon\Events\Manager as EventsManager;
-use Phalcon\Http\Response;
 use Phalcon\Mvc\Dispatcher;
 use Phalcon\Mvc\Dispatcher\Exception as DispatchException;
 use Phalcon\Mvc\ModuleDefinitionInterface;
@@ -84,7 +84,7 @@ class Module implements ModuleDefinitionInterface {
 
 		// Registering the response component
 		$di->set('response', function() {
-			$response = new Response;
+			$response = new SnakeCaseJsonResponse();
 			$response->setStatusCode(200, 'OK');
 			$response->setContentType('application/json', 'UTF-8');
 			$response->setHeader('Access-Control-Allow-Origin', '*');

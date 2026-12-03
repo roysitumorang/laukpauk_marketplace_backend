@@ -48,7 +48,7 @@ QUERY;
 		$offset        = ($currentPage - 1) * $limit;
 		$result        = $this->db->query(strtr($query, ['COUNT(DISTINCT a.id)' => <<<QUERY
 			a.id,
-			a.user_id,
+			a.user_id AS "userId",
 			a.name,
 			a.price,
 			a.stock,
@@ -60,7 +60,7 @@ QUERY
 		$pictureRootUrl = $this->request->getScheme() . '://' . $this->request->getHttpHost() . '/assets/image/';
 		$result->setFetchMode(Db::FETCH_OBJ);
 		while ($row = $result->fetch()) {
-			$merchantIds->contains($row->user_id) || $merchantIds->add($row->user_id);
+			$merchantIds->contains($row->userId) || $merchantIds->add($row->userId);
 			if ($row->picture) {
 				$row->thumbnail = $pictureRootUrl . strtr($row->picture, ['.jpg' => '120.jpg']);
 				$row->picture   = $pictureRootUrl . strtr($row->picture, ['.jpg' => '300.jpg']);
@@ -80,14 +80,14 @@ QUERY
 					a.id,
 					a.company,
 					a.address,
-					a.open_on_{$today} AS open_today,
-					a.open_on_{$tomorrow} AS open_tomorrow,
-					a.business_opening_hour,
-					a.business_closing_hour,
-					a.delivery_hours,
-					a.minimum_purchase,
-					c.shipping_cost,
-					a.merchant_note
+					a.open_on_{$today} AS "openToday",
+					a.open_on_{$tomorrow} AS "openTomorrow",
+					a.business_opening_hour AS "businessOpeningHour",
+					a.business_closing_hour AS "businessClosingHour",
+					a.delivery_hours AS "deliveryHours",
+					a.minimum_purchase AS "minimumPurchase",
+					c.shipping_cost AS "shippingCost",
+					a.merchant_note AS "merchantNote"
 				FROM
 					users a
 					JOIN roles b ON a.role_id = b.id
@@ -107,19 +107,19 @@ QUERY
 			$result->setFetchMode(Db::FETCH_OBJ);
 			while ($item = $result->fetch()) {
 				$availability = 'Hari ini ';
-				if ($item->open_today && $item->business_closing_hour > $this->currentDatetime->format('G')) {
+				if ($item->openToday && $item->businessClosingHour > $this->currentDatetime->format('G')) {
 					$availability .= 'buka';
 				} else {
 					$availability .= 'tutup';
 				}
 				$availability .= ', besok ';
-				if ($item->open_tomorrow) {
+				if ($item->openTomorrow) {
 					$availability .= 'buka';
 				} else {
 					$availability .= 'tutup';
 				}
-				$businessHours = range($item->business_opening_hour, $item->business_closing_hour);
-				$hours         = explode(',', (string) $item->delivery_hours);
+				$businessHours = range($item->businessOpeningHour, $item->businessClosingHour);
+				$hours         = explode(',', (string) $item->deliveryHours);
 				if ($hours) {
 					foreach ($businessHours as &$hour) {
 						if (!in_array($hour, $hours)) {
@@ -136,9 +136,9 @@ QUERY
 					'address'          => $item->address,
 					'availability'     => $availability,
 					'delivery_hours'   => $deliveryHours ? $deliveryHours . ' WIB' : '-',
-					'minimum_purchase' => $item->minimum_purchase,
-					'shipping_cost'    => $item->shipping_cost,
-					'merchant_note'    => $item->merchant_note,
+					'minimum_purchase' => $item->minimumPurchase,
+					'shipping_cost'    => $item->shippingCost,
+					'merchant_note'    => $item->merchantNote,
 				];
 			}
 		}

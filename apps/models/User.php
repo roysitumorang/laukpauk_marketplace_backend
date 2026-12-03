@@ -421,7 +421,7 @@ class User extends ModelBase {
 				'message'  => 'biaya administrasi harus diisi angka, minimal 0',
 			]));
 		}
-		if (($this->getSnapshotData()['mobile_phone'] ?? null) != $this->mobilePhone) {
+		if (($this->getSnapshotData()['mobilePhone'] ?? null) != $this->mobilePhone) {
 			$validator->add('mobilePhone', new Uniqueness([
 				'message' => 'nomor HP sudah terdaftar',
 			]));

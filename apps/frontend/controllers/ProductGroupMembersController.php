@@ -20,7 +20,7 @@ class ProductGroupMembersController extends ControllerBase {
 		$productCategories = [];
 		$productGroups     = [];
 		if ($this->request->isGet()) {
-			$result = $this->db->query("SELECT a.id, a.name, COUNT(b.product_id) AS total_products FROM product_groups a LEFT JOIN product_group_member b ON a.id = b.product_group_id WHERE a.user_id = {$this->currentUser->id} GROUP BY a.id ORDER BY a.name");
+			$result = $this->db->query("SELECT a.id, a.name, COUNT(b.product_id) AS \"totalProducts\" FROM product_groups a LEFT JOIN product_group_member b ON a.id = b.product_group_id WHERE a.user_id = {$this->currentUser->id} GROUP BY a.id ORDER BY a.name");
 			$result->setFetchMode(Db::FETCH_OBJ);
 			while ($item = $result->fetch()) {
 				$productGroups[] = $item;
@@ -37,7 +37,7 @@ class ProductGroupMembersController extends ControllerBase {
 		if (!$this->_productGroup) {
 			$this->_productGroup = ProductGroup::findFirst(['userId = ?0 AND id = ?1', 'bind' => [$this->currentUser->id, $productGroups[0]->id]]);
 		}
-		$result = $this->db->query("SELECT a.id, a.name, COUNT(b.id) AS total_products FROM product_categories a LEFT JOIN products b ON a.id = b.product_category_id WHERE a.user_id = {$this->currentUser->id} GROUP BY a.id ORDER BY a.name");
+		$result = $this->db->query("SELECT a.id, a.name, COUNT(b.id) AS \"totalProducts\" FROM product_categories a LEFT JOIN products b ON a.id = b.product_category_id WHERE a.user_id = {$this->currentUser->id} GROUP BY a.id ORDER BY a.name");
 		$result->setFetchMode(Db::FETCH_OBJ);
 		while ($item = $result->fetch()) {
 			$productCategories[] = $item;
@@ -107,7 +107,7 @@ class ProductGroupMembersController extends ControllerBase {
 				}
 			}
 			$productGroups = [];
-			$result        = $this->db->query("SELECT a.id, a.name, COUNT(b.product_id) AS total_products FROM product_groups a LEFT JOIN product_group_member b ON a.id = b.product_group_id WHERE a.user_id = {$this->currentUser->id} GROUP BY a.id ORDER BY a.name");
+			$result        = $this->db->query("SELECT a.id, a.name, COUNT(b.product_id) AS \"totalProducts\" FROM product_groups a LEFT JOIN product_group_member b ON a.id = b.product_group_id WHERE a.user_id = {$this->currentUser->id} GROUP BY a.id ORDER BY a.name");
 			$result->setFetchMode(Db::FETCH_OBJ);
 			while ($item = $result->fetch()) {
 				$productGroups[] = $item;

@@ -57,14 +57,14 @@ QUERY;
 			a.id,
 			a.company,
 			a.address,
-			a.open_on_{$today} AS open_today,
-			a.open_on_{$tomorrow} AS open_tomorrow,
-			a.business_opening_hour,
-			a.business_closing_hour,
-			a.delivery_hours,
-			a.minimum_purchase,
-			AVG(c.shipping_cost) AS shipping_cost,
-			a.merchant_note,
+			a.open_on_{$today} AS "openToday",
+			a.open_on_{$tomorrow} AS "openTomorrow",
+			a.business_opening_hour AS "businessOpeningHour",
+			a.business_closing_hour AS "businessClosingHour",
+			a.delivery_hours AS "deliveryHours",
+			a.minimum_purchase AS "minimumPurchase",
+			AVG(c.shipping_cost) AS "shippingCost",
+			a.merchant_note AS "merchantNote",
 			SUM(TS_RANK(e.keywords, TO_TSQUERY('{$keywords}')) + TS_RANK(e.keywords, TO_TSQUERY('{$keywords}'))) AS relevancy
 QUERY
 			]) . " GROUP BY a.id ORDER BY a.company LIMIT {$limit} OFFSET {$offset}", $params);
@@ -72,19 +72,19 @@ QUERY
 		while ($item = $result->fetch()) {
 			unset($item->relevancy);
 			$availability = 'Hari ini ';
-			if ($item->open_today && $item->business_closing_hour > $this->currentDatetime->format('G')) {
+			if ($item->openToday && $item->businessClosingHour > $this->currentDatetime->format('G')) {
 				$availability .= 'buka';
 			} else {
 				$availability .= 'tutup';
 			}
 			$availability .= ', besok ';
-			if ($item->open_tomorrow) {
+			if ($item->openTomorrow) {
 				$availability .= 'buka';
 			} else {
 				$availability .= 'tutup';
 			}
-			$businessHours = range($item->business_opening_hour, $item->business_closing_hour);
-			$hours         = explode(',', (string) $item->delivery_hours);
+			$businessHours = range($item->businessOpeningHour, $item->businessClosingHour);
+			$hours         = explode(',', (string) $item->deliveryHours);
 			if ($hours) {
 				foreach ($businessHours as &$hour) {
 					if (!in_array($hour, $hours)) {
@@ -101,9 +101,9 @@ QUERY
 				'address'          => $item->address,
 				'availability'     => $availability,
 				'delivery_hours'   => $deliveryHours ? $deliveryHours . ' WIB' : '-',
-				'minimum_purchase' => $item->minimum_purchase,
-				'shipping_cost'    => $item->shipping_cost,
-				'merchant_note'    => $item->merchant_note,
+				'minimum_purchase' => $item->minimumPurchase,
+				'shipping_cost'    => $item->shippingCost,
+				'merchant_note'    => $item->merchantNote,
 			];
 		}
 		if (!$merchants) {

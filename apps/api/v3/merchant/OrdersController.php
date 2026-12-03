@@ -21,8 +21,8 @@ class OrdersController extends ControllerBase {
 				a.id,
 				a.code,
 				a.status,
-				a.final_bill,
-				a.scheduled_delivery
+				a.final_bill AS "finalBill",
+				a.scheduled_delivery AS "scheduledDelivery"
 			FROM
 				orders a
 				JOIN users b ON a.merchant_id = b.id
@@ -33,7 +33,7 @@ QUERY
 		);
 		$result->setFetchMode(Db::FETCH_OBJ);
 		while ($order = $result->fetch()) {
-			$schedule        = new DateTime($order->scheduled_delivery, $this->currentDatetime->getTimezone());
+			$schedule        = new DateTime($order->scheduledDelivery, $this->currentDatetime->getTimezone());
 			$order->delivery = new stdClass;
 			if ($order->status == 1) {
 				$order->delivery->status = 'Selesai';

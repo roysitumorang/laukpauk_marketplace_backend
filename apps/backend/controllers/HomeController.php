@@ -30,9 +30,9 @@ class HomeController extends ControllerBase {
 		foreach ($this->db->fetchAll("SELECT TO_CHAR(created_at, 'YYYY') AS year, COUNT(1) AS amount FROM orders WHERE status = 1 GROUP BY year ORDER BY year", Db::FETCH_OBJ) as $sale) {
 			$annualSales[] = [$sale->year, $sale->amount];
 		}
-		foreach ($this->db->fetchAll("SELECT c.id, c.name, c.stock_unit, SUM(b.quantity) AS quantity FROM orders a JOIN order_product b ON a.id = b.order_id JOIN products c ON b.product_id = c.id WHERE a.status = 1 AND a.created_at BETWEEN ? AND ? GROUP BY c.id ORDER BY quantity DESC LIMIT 10 OFFSET 0", Db::FETCH_OBJ, [$this->currentDatetime->format('Y') . '-01-01 00:00:00', $this->currentDatetime->format('Y-m-d H:i:s.u')]) as $product) {
+		foreach ($this->db->fetchAll("SELECT c.id, c.name, c.stock_unit AS \"stockUnit\", SUM(b.quantity) AS quantity FROM orders a JOIN order_product b ON a.id = b.order_id JOIN products c ON b.product_id = c.id WHERE a.status = 1 AND a.created_at BETWEEN ? AND ? GROUP BY c.id ORDER BY quantity DESC LIMIT 10 OFFSET 0", Db::FETCH_OBJ, [$this->currentDatetime->format('Y') . '-01-01 00:00:00', $this->currentDatetime->format('Y-m-d H:i:s.u')]) as $product) {
 			$sales = [
-				'label' => $product->name . ' (' . $product->stock_unit . ')',
+				'label' => $product->name . ' (' . $product->stockUnit . ')',
 				'color' => array_shift($colors),
 				'data'  => [],
 			];

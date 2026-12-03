@@ -45,7 +45,7 @@ QUERY;
 			b.name,
 			a.price,
 			a.stock,
-			b.stock_unit,
+			b.stock_unit AS "stockUnit",
 			a.published,
 			TS_RANK(b.keywords, TO_TSQUERY('{$keywords}')) AS relevancy
 QUERY

@@ -59,16 +59,16 @@ QUERY
 				$availableDays[$day] = $date;
 				$deliveryHours[$day] = [];
 			}
-			$result = $this->db->query(strtr($query, ['COUNT(DISTINCT a.id)' => "a.id, a.open_on_{$today} AS open_today, a.open_on_{$tomorrow} AS open_tomorrow, a.business_opening_hour, a.business_closing_hour, a.delivery_hours"]) . ' GROUP BY a.id');
+			$result = $this->db->query(strtr($query, ['COUNT(DISTINCT a.id)' => "a.id, a.open_on_{$today} AS \"openToday\", a.open_on_{$tomorrow} AS \"openTomorrow\", a.business_opening_hour AS \"businessOpeningHour\", a.business_closing_hour AS \"businessClosingHour\", a.delivery_hours AS \"deliveryHours\""]) . ' GROUP BY a.id');
 			$result->setFetchMode(Db::FETCH_OBJ);
 			while ($merchant = $result->fetch()) {
 				$merchantDeliveryDates = [];
-				$merchantDeliveryHours = $merchant->delivery_hours
-							? explode(',', $merchant->delivery_hours)
-							: range($merchant->business_opening_hour, $merchant->business_closing_hour);
+				$merchantDeliveryHours = $merchant->deliveryHours
+							? explode(',', $merchant->deliveryHours)
+							: range($merchant->businessOpeningHour, $merchant->businessClosingHour);
 				foreach ($availableDays as $label => $day) {
-					if (($day == $this->currentDatetime && (!$merchant->open_today || $currentHour >= max($merchantDeliveryHours))) ||
-						($day > $this->currentDatetime && !$merchant->open_tomorrow)) {
+					if (($day == $this->currentDatetime && (!$merchant->openToday || $currentHour >= max($merchantDeliveryHours))) ||
+						($day > $this->currentDatetime && !$merchant->openTomorrow)) {
 						$deliveryHours[$label][] = [];
 						continue;
 					}
@@ -148,17 +148,17 @@ QUERY
 			$minimumHour = $currentHour + ($currentHour < 16 && $this->currentDatetime->format('i') > 29 ? 2 : 1);
 			$today       = lcfirst($this->currentDatetime->format('l'));
 			$tomorrow    = lcfirst($this->currentDatetime->modify('+1 day')->format('l'));
-			$result      = $this->db->query(strtr($query, ['COUNT(DISTINCT a.id)' => "a.id, a.company, a.open_on_{$today} AS open_today, a.open_on_{$tomorrow} AS open_tomorrow, a.business_opening_hour, a.business_closing_hour, a.delivery_hours"]) . ' GROUP BY a.id');
+			$result      = $this->db->query(strtr($query, ['COUNT(DISTINCT a.id)' => "a.id, a.company, a.open_on_{$today} AS \"openToday\", a.open_on_{$tomorrow} AS \"openTomorrow\", a.business_opening_hour AS \"businessOpeningHour\", a.business_closing_hour AS \"businessClosingHour\", a.delivery_hours AS \"deliveryHours\""]) . ' GROUP BY a.id');
 
 			$result->setFetchMode(Db::FETCH_OBJ);
 			while ($item = $result->fetch()) {
-				if (($deliverySchedule->format('Y-m-d') === $this->currentDatetime->format('Y-m-d') && !$item->open_today) ||
-					($deliverySchedule > $this->currentDatetime && !$item->open_tomorrow)) {
+				if (($deliverySchedule->format('Y-m-d') === $this->currentDatetime->format('Y-m-d') && !$item->openToday) ||
+					($deliverySchedule > $this->currentDatetime && !$item->openTomorrow)) {
 					throw new \Exception("{$item->company} tutup pada tanggal tersebut, silahkan ganti tanggal atau hapus pesanan dari supplier tersebut!");
 				}
-				$deliveryHours = $item->delivery_hours
-						? explode(',', $item->delivery_hours)
-						: range($item->business_opening_hour, $item->business_closing_hour);
+				$deliveryHours = $item->deliveryHours
+						? explode(',', $item->deliveryHours)
+						: range($item->businessOpeningHour, $item->businessClosingHour);
 				if (($deliverySchedule->format('Y-m-d') === $this->currentDatetime->format('Y-m-d') && ($currentHour >= max($deliveryHours) || $deliveryHour < $minimumHour))
 					|| !in_array($deliveryHour, $deliveryHours)) {
 					throw new \Exception("{$item->company} tidak melayani pengantaran pada jam tersebut, silahkan ganti jam atau hapus pesanan dari supplier tersebut!");
