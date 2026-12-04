@@ -56,18 +56,9 @@ class ControllerBase extends Controller {
 				'icon'      => 'envelope',
 				'expanded'  => $expanded == 'Mailbox',
 				'sub_items' => [
-					['label' => 'Feedbacks',         'link' => 'feedbacks'],
 					['label' => 'Notifikasi Mobile', 'link' => 'mobile_notifications'],
 				],
-			], [
-				'label'     => 'Content',
-				'link'      => null,
-				'icon'      => 'copy',
-				'expanded'  => $expanded == 'Content',
-				'sub_items' => [
-					['label' => 'Content', 'link' => 'post_categories'],
-					['label' => 'Banner',  'link' => 'banner_categories'],
-				],
+
 			], [
 				'label'     => 'Members',
 				'link'      => null,
@@ -88,7 +79,6 @@ class ControllerBase extends Controller {
 					['label' => 'Daftar Produk',          'link' => 'products'],
 					['label' => 'Group Produk',           'link' => 'product_groups'],
 					['label' => 'Kupon Member',           'link' => 'coupons'],
-					['label' => 'Pembayaran Deposit',     'link' => 'payments'],
 				],
 			], [
 				'label'     => 'Order',
