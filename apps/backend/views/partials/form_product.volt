@@ -26,7 +26,7 @@
 		<tr>
 			<td>
 				<b><font color="#000099">Deskripsi Produk</font></b><br>
-				{{ tag.inputTextarea('description', product.description, ['class': 'summernote', 'data-plugin-summernote': true, 'data-plugin-options': "{'height':180,'codemirror':{'theme':'ambiance'}}", 'placeholder': 'Deskripsi produk']) }}
+				{{ tag.inputTextarea('description', product.description, ['class': 'summernote', 'placeholder': 'Deskripsi produk']) }}
 			</td>
 		</tr>
 		<tr>
@@ -37,7 +37,7 @@
 				{% if product.id and product.picture %}
 					<img src="/assets/image/{{ product.picture }}">
 					<a href="javascript:void(0)" class="delete" data-id="{{ product.id }}">
-						<i class="fa fa-trash-o fa-2x"></i>
+						<i class="fa-regular fa-trash-can fa-2x"></i>
 					</a>
 					<script>
 						document.querySelector('.delete').addEventListener('click', event => {

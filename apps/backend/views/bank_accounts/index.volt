@@ -1,86 +1,70 @@
-<section class="body">
-	<!-- start: header -->
-	{{ partial('partials/top_menu') }}
-	<!-- end: header -->
-	<div class="inner-wrapper">
-		<!-- start: sidebar -->
-		{{ partial('partials/left_side') }}
-		<!-- end: sidebar -->
-		<section role="main" class="content-body">
-			<header class="page-header">
-				<a href="/admin/bank_accounts{% if pagination.current > 1%}/index/page:{{ pagination.current }}{% endif %}"><h2>Daftar Rekening Bank</h2></a>
-				<div class="right-wrapper pull-right">
-					<ol class="breadcrumbs">
-						<li><a href="/admin"><i class="fa fa-home"></i></a></li>
-						<li><span>Daftar Rekening Bank</span></li>
-					</ol>
-					<a class="sidebar-right-toggle" data-open="sidebar-right"><i class="fa fa-chevron-left"></i></a>
-				</div>
-			</header>
-			<!-- start: page -->
-			<header class="panel-heading">
-				<h2 class="panel-title">Daftar Rekening Bank</h2>
-			</header>
-			<div class="panel-body">
-				<!-- Content //-->
-				{{ flashSession.output() }}
-				<p style="margin-left:5px"><i class="fa fa-plus-square"></i>&nbsp;<a href="/admin/bank_accounts/create" class="new">Tambah Rekening Bank</a></p>
-				<table class="table table-striped">
-					<thead>
-						<tr>
-							<th class="text-center" width="5%"><b>No</b></th>
-							<th class="text-center"><b>Bank</b></th>
-							<th class="text-center"><b>Nomor Rekening</b></th>
-							<th class="text-center"><b>Atas Nama</b></th>
-							<th class="text-center"><b>#</b></th>
-						</tr>
-					</thead>
-					<tbody>
-					{% for bankAccount in bankAccounts %}
-						<tr id="{{ bankAccount.id }}">
-							<td class="text-right">{{ bankAccount.rank }}</td>
-							<td>{{ bankAccount.bank }}</td>
-							<td>{{ bankAccount.number }}</td>
-							<td>{{ bankAccount.holder }}</td>
-							<td class="text-center">
-								<a href="javascript:void(0)" class="published" data-id="{{ bankAccount.id }}">
-									{% if bankAccount.published %}
-										<i class="fa fa-eye fa-2x"></i>
-									{% else %}
-										<font color="#FF0000"><i class="fa fa-eye-slash fa-2x"></i></font>
-									{% endif %}
-								</a>
-								<a href="/admin/bank_accounts/{{ bankAccount.id }}/update" title="Update"><i class="fa fa-pencil fa-2x"></i></a>
-							</td>
-						</tr>
-					{% elsefor %}
-						<tr>
-							<td colspan="5"><i>Belum ada nomor rekening</i></td>
-						</tr>
-					{% endfor %}
-					</tbody>
-				</table>
-				{% if pagination.last > 1 %}
-				<div class="weepaging">
-					<p>
-						<b>Halaman:</b>&nbsp;&nbsp;
-						{% for i in pages %}
-							{% if i == pagination.current %}
-								<b>{{ i }}</b>
-							{% else %}
-								<a href="/admin/bank_accounts{% if i > 1 %}/index/page:{{ i }}{% endif %}">{{ i }}</a>
-							{% endif %}
-						{% endfor %}
-					</p>
-				</div>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+	<h1 class="page-title mb-0"><a href="/admin/bank_accounts{% if pagination.current > 1%}/index/page:{{ pagination.current }}{% endif %}">Daftar Rekening Bank</a></h1>
+	<nav aria-label="breadcrumb">
+		<ol class="breadcrumb">
+			<li class="breadcrumb-item"><a aria-label="Dashboard" href="/admin"><i class="fa-solid fa-house"></i></a></li>
+			<li class="breadcrumb-item active" aria-current="page">Daftar Rekening Bank</li>
+		</ol>
+	</nav>
+</div>
+<div class="card">
+<div class="card-header">
+	<h2 class="card-title h6 mb-0">Daftar Rekening Bank</h2>
+</div>
+<div class="card-body">
+		{{ flashSession.output() }}
+	<p style="margin-left:5px"><i class="fa-solid fa-square-plus"></i>&nbsp;<a href="/admin/bank_accounts/create" class="new">Tambah Rekening Bank</a></p>
+	<table class="table table-striped">
+		<thead>
+			<tr>
+				<th class="text-center" width="5%"><b>No</b></th>
+				<th class="text-center"><b>Bank</b></th>
+				<th class="text-center"><b>Nomor Rekening</b></th>
+				<th class="text-center"><b>Atas Nama</b></th>
+				<th class="text-center"><b>#</b></th>
+			</tr>
+		</thead>
+		<tbody>
+		{% for bankAccount in bankAccounts %}
+			<tr id="{{ bankAccount.id }}">
+				<td class="text-end">{{ bankAccount.rank }}</td>
+				<td>{{ bankAccount.bank }}</td>
+				<td>{{ bankAccount.number }}</td>
+				<td>{{ bankAccount.holder }}</td>
+				<td class="text-center">
+					<a href="javascript:void(0)" class="published" data-id="{{ bankAccount.id }}">
+						{% if bankAccount.published %}
+							<i class="fa-solid fa-eye fa-2x"></i>
+						{% else %}
+							<font color="#FF0000"><i class="fa-solid fa-eye-slash fa-2x"></i></font>
+						{% endif %}
+					</a>
+					<a href="/admin/bank_accounts/{{ bankAccount.id }}/update" title="Update"><i class="fa-solid fa-pencil fa-2x"></i></a>
+				</td>
+			</tr>
+		{% elsefor %}
+			<tr>
+				<td colspan="5"><i>Belum ada nomor rekening</i></td>
+			</tr>
+		{% endfor %}
+		</tbody>
+	</table>
+	{% if pagination.last > 1 %}
+	<div class="weepaging">
+		<p>
+			<b>Halaman:</b>&nbsp;&nbsp;
+			{% for i in pages %}
+				{% if i == pagination.current %}
+					<b>{{ i }}</b>
+				{% else %}
+					<a href="/admin/bank_accounts{% if i > 1 %}/index/page:{{ i }}{% endif %}">{{ i }}</a>
 				{% endif %}
-				<!-- eof Content //-->
-			</div>
-			<!-- end: page -->
-		</section>
+			{% endfor %}
+		</p>
 	</div>
-	{{ partial('partials/right_side') }}
-</section>
+	{% endif %}
+	</div>
+</div>
 <script>
 	document.querySelectorAll('.published').forEach(item => {
 		item.addEventListener('click', event => {

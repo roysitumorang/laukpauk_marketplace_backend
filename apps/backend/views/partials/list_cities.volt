@@ -9,10 +9,10 @@
 	<tbody>
 	{% for city in cities %}
 		<tr>
-			<td class="text-right">{{ city.rank }}</td>
+			<td class="text-end">{{ city.rank }}</td>
 			<td><a href="/admin/subdistricts/index/city_id:{{ city.id }}">{{ city.type }} {{ city.name }}</a></td>
 			<td class="text-center">
-				<a href="/admin/cities/update/{{ city.id }}/province_id:{{ province.id }}{% if pagination.current > 1 %}/page:{{ pagination.current }}{% endif %}" title="Update"><i class="fa fa-pencil fa-2x"></i></a>
+				<a href="/admin/cities/update/{{ city.id }}/province_id:{{ province.id }}{% if pagination.current > 1 %}/page:{{ pagination.current }}{% endif %}" title="Update"><i class="fa-solid fa-pencil fa-2x"></i></a>
 			</td>
 		</tr>
 	{% elsefor %}

@@ -25,7 +25,7 @@
 				</a>
 				<br>
 				<a href="javascript:void(0)" class="delete" data-id="{{ category.id }}">
-					<i class="fa fa-trash-o fa-2x"></i>
+					<i class="fa-regular fa-trash-can fa-2x"></i>
 				</a>
 				<script>
 					let removal_link = document.querySelector('.delete');
@@ -71,7 +71,7 @@
 		</tr>
 		<tr>
 			<td>&nbsp;</td>
-			<td><button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> SIMPAN</button></td>
+			<td><button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> SIMPAN</button></td>
 		</tr>
 	</table>
 </form>

@@ -30,8 +30,8 @@
 		</tr>
 		<tr>
 			<td>
-				<a type="button" href="/admin/bank_accounts" class="btn btn-default"><i class="fa fa-chevron-left"></i> KEMBALI</a>
-				<button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> SIMPAN</button>
+				<a type="button" href="/admin/bank_accounts" class="btn btn-outline-secondary"><i class="fa-solid fa-chevron-left"></i> KEMBALI</a>
+				<button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> SIMPAN</button>
 			</td>
 		</tr>
 	</table>

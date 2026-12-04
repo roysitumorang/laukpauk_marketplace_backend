@@ -18,7 +18,7 @@
 		</tr>
 		<tr>
 			<td colspan="2">
-				<a type="button" href="/admin/product_groups" class="btn btn-default"><i class="fa fa-chevron-left"></i> Kembali</a>
+				<a type="button" href="/admin/product_groups" class="btn btn-outline-secondary"><i class="fa-solid fa-chevron-left"></i> Kembali</a>
 				<button type="submit" class="btn btn-primary">SIMPAN</button>
 			</td>
 		</tr>

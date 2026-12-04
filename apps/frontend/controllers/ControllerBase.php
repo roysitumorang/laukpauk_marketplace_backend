@@ -54,7 +54,7 @@ class ControllerBase extends Controller {
 		return [[
 				'label' => 'Dashboard',
 				'link'  => 'home',
-				'icon'  => 'home',
+				'icon'  => 'house',
 			], [
 				'label'     => 'Mailbox',
 				'link'      => null,
@@ -85,7 +85,7 @@ class ControllerBase extends Controller {
 			], [
 				'label'     => 'Products',
 				'link'      => null,
-				'icon'      => 'coffee',
+				'icon'      => 'mug-hot',
 				'expanded'  => $expanded == 'Products',
 				'sub_items' => [
 					['label' => 'Daftar Kategori Produk', 'link' => 'product_categories'],
@@ -98,7 +98,7 @@ class ControllerBase extends Controller {
 			], [
 				'label'     => 'Order',
 				'link'      => null,
-				'icon'      => 'shopping-cart',
+				'icon'      => 'cart-shopping',
 				'expanded'  => $expanded == 'Order',
 				'sub_items' => [
 					['label' => 'Order List', 'link' => 'orders'],
@@ -118,7 +118,7 @@ class ControllerBase extends Controller {
 			], [
 				'label' => 'Logout',
 				'link'  => 'sessions/delete',
-				'icon'  => 'sign-out',
+				'icon'  => 'right-from-bracket',
 			],
 		];
 	}

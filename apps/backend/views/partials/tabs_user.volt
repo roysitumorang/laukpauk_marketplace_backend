@@ -1,13 +1,13 @@
 <ul class="nav nav-tabs">
-	<li{% if expand == 'users' %} class="active"{% endif %}><a href="/admin/users">Daftar Member</a></li>
-	<li{% if expand == 'create_user' %} class="active"{% endif %}><a href="/admin/users/create">Tambah Member</a></li>
+	<li class="nav-item"><a class="nav-link{% if expand == 'users' %} active{% endif %}" href="/admin/users">Daftar Member</a></li>
+	<li class="nav-item"><a class="nav-link{% if expand == 'create_user' %} active{% endif %}" href="/admin/users/create">Tambah Member</a></li>
 	{% if user.id is not empty %}
-		<li{% if expand == 'show_user' %} class="active"{% endif %}><a href="/admin/users/{{ user.id }}">Profil</a></li>
-		<li{% if expand == 'update_user' %} class="active"{% endif %}><a href="/admin/users/{{ user.id }}/update">Edit Profil</a></li>
+		<li class="nav-item"><a class="nav-link{% if expand == 'show_user' %} active{% endif %}" href="/admin/users/{{ user.id }}">Profil</a></li>
+		<li class="nav-item"><a class="nav-link{% if expand == 'update_user' %} active{% endif %}" href="/admin/users/{{ user.id }}/update">Edit Profil</a></li>
 		{% if user.role.name == 'Merchant' %}
-			<li{% if expand == 'areas' %} class="active"{% endif %}><a href="/admin/users/{{ user.id }}/coverage_areas">Area Operasional</a></li>
-			<li{% if expand == 'products' %} class="active"{% endif %}><a href="/admin/users/{{ user.id }}/products">Daftar Produk</a></li>
-			<li{% if expand == 'sale_packages' %} class="active"{% endif %}><a href="/admin/users/{{ user.id }}/sale_packages">Daftar Paket Belanja</a></li>
+			<li class="nav-item"><a class="nav-link{% if expand == 'areas' %} active{% endif %}" href="/admin/users/{{ user.id }}/coverage_areas">Area Operasional</a></li>
+			<li class="nav-item"><a class="nav-link{% if expand == 'products' %} active{% endif %}" href="/admin/users/{{ user.id }}/products">Daftar Produk</a></li>
+			<li class="nav-item"><a class="nav-link{% if expand == 'sale_packages' %} active{% endif %}" href="/admin/users/{{ user.id }}/sale_packages">Daftar Paket Belanja</a></li>
 		{% endif %}
 	{% endif %}
 </ul>

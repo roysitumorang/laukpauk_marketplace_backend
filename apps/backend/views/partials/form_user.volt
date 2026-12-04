@@ -106,7 +106,7 @@
 		<tr>
 			<td>
 				Tanggal Lahir :<br>
-				{{ tag.inputText('date_of_birth', user.dateOfBirth, ['size': 10, 'data-plugin-datepicker': true, 'data-date-format': 'yyyy-mm-dd', 'placeholder': 'Tanggal lahir']) }}
+				{{ tag.inputDate('date_of_birth', user.dateOfBirth, ['class': 'form-control form-30']) }}
 			</td>
 		</tr>
 		<tr>

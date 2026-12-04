@@ -28,7 +28,7 @@
 				</a>
 				<br>
 				<a href="javascript:void(0)" class="delete" data-user-id="{{ user.id }}" data-id="{{ category.id }}">
-					<i class="fa fa-trash-o fa-2x"></i>
+					<i class="fa-regular fa-trash-can fa-2x"></i>
 				</a>
 				<script>
 					let removal_link = document.querySelector('.delete');

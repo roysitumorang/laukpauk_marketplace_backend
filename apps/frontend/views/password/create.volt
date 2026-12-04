@@ -1,85 +1,69 @@
-<section class="body">
-	<!-- start: header -->
-	{{ partial('partials/top_menu') }}
-	<!-- end: header -->
-	<div class="inner-wrapper">
-		<!-- start: sidebar -->
-		{{ partial('partials/left_side') }}
-		<!-- end: sidebar -->
-		<section role="main" class="content-body">
-			<header class="page-header">
-				<a href="/password/create"><h2>My Account</h2></a>
-				<div class="right-wrapper pull-right">
-					<ol class="breadcrumbs">
-						<li><a href="/"><i class="fa fa-home"></i></a></li>
-						<li><span>My Account</span></li>
-					</ol>
-					<a class="sidebar-right-toggle" data-open="sidebar-right"><i class="fa fa-chevron-left"></i></a>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+	<h1 class="page-title mb-0"><a href="/password/create">My Account</a></h1>
+	<nav aria-label="breadcrumb">
+		<ol class="breadcrumb">
+			<li class="breadcrumb-item"><a aria-label="Dashboard" href="/"><i class="fa-solid fa-house"></i></a></li>
+			<li class="breadcrumb-item active" aria-current="page">My Account</li>
+		</ol>
+	</nav>
+</div>
+<div class="card">
+<div class="card-header">
+	<h2 class="card-title h6 mb-0">My Account</h2>
+</div>
+<div class="card-body">
+		{{ flashSession.output() }}
+	<form method="POST" action="/password/create">
+		<div class="mb-3">
+			<label class="col-md-3 form-label" for="name">Nama</label>
+			<div class="col-md-6">
+				<div class="input-group">
+					<span class="input-group-text">
+						<span><i class="fa-solid fa-user"></i></span>
+					</span>
+					<input type="text" class="form-control" name="name" value="{{ currentUser.name }}" id="name" disabled>
 				</div>
-			</header>
-			<!-- start: page -->
-			<header class="panel-heading">
-				<h2 class="panel-title">My Account</h2>
-			</header>
-			<div class="panel-body">
-				<!-- Content //-->
-				{{ flashSession.output() }}
-				<form method="POST" action="/password/create">
-					<div class="form-group">
-						<label class="col-md-3 control-label" for="name">Nama</label>
-						<div class="col-md-6">
-							<div class="input-group input-group-icon">
-								<span class="input-group-addon">
-									<span class="icon"><i class="fa fa-user"></i></span>
-								</span>
-								<input type="text" class="form-control" name="name" value="{{ currentUser.name }}" id="name" disabled>
-							</div>
-						</div>
-					</div>
-					<div class="form-group">
-						<label class="col-md-3 control-label" for="password">Password Lama</label>
-						<div class="col-md-6">
-							<div class="input-group input-group-icon">
-								<span class="input-group-addon">
-									<span class="icon"><i class="fa fa-key"></i></span>
-								</span>
-								<input class="form-control" type="password" name="password" id="password" placeholder="Password Lama">
-							</div>
-						</div>
-					</div>
-					<div class="form-group">
-						<label class="col-md-3 control-label" for="new_password">Password Baru</label>
-						<div class="col-md-6">
-							<div class="input-group input-group-icon">
-								<span class="input-group-addon">
-									<span class="icon"><i class="fa fa-key"></i></span>
-								</span>
-								<input class="form-control" type="password" name="new_password" id="new_password" placeholder="Password Baru">
-							</div>
-						</div>
-					</div>
-					<div class="form-group">
-						<label class="col-md-3 control-label" for="new_password_confirmation">Ulangi Password Baru</label>
-						<div class="col-md-6">
-							<div class="input-group input-group-icon">
-								<span class="input-group-addon">
-									<span class="icon"><i class="fa fa-key"></i></span>
-								</span>
-								<input class="form-control" type="password" name="new_password_confirmation" id="new_password_confirmation" placeholder="Ulangi Password Baru">
-							</div>
-						</div>
-					</div>
-					<div class="form-group">
-						<label class="col-md-3 control-label">&nbsp;</label>
-						<div class="col-md-6">
-							<button class="btn btn-primary">SIMPAN</button>
-						</div>
-					</div>
-				</form>
-				<!-- eof Content //-->
 			</div>
-			<!-- end: page -->
-		</section>
+		</div>
+		<div class="mb-3">
+			<label class="col-md-3 form-label" for="password">Password Lama</label>
+			<div class="col-md-6">
+				<div class="input-group">
+					<span class="input-group-text">
+						<span><i class="fa-solid fa-key"></i></span>
+					</span>
+					<input class="form-control" type="password" name="password" id="password" placeholder="Password Lama">
+				</div>
+			</div>
+		</div>
+		<div class="mb-3">
+			<label class="col-md-3 form-label" for="new_password">Password Baru</label>
+			<div class="col-md-6">
+				<div class="input-group">
+					<span class="input-group-text">
+						<span><i class="fa-solid fa-key"></i></span>
+					</span>
+					<input class="form-control" type="password" name="new_password" id="new_password" placeholder="Password Baru">
+				</div>
+			</div>
+		</div>
+		<div class="mb-3">
+			<label class="col-md-3 form-label" for="new_password_confirmation">Ulangi Password Baru</label>
+			<div class="col-md-6">
+				<div class="input-group">
+					<span class="input-group-text">
+						<span><i class="fa-solid fa-key"></i></span>
+					</span>
+					<input class="form-control" type="password" name="new_password_confirmation" id="new_password_confirmation" placeholder="Ulangi Password Baru">
+				</div>
+			</div>
+		</div>
+		<div class="mb-3">
+			<label class="col-md-3 form-label">&nbsp;</label>
+			<div class="col-md-6">
+				<button class="btn btn-primary">SIMPAN</button>
+			</div>
+		</div>
+	</form>
 	</div>
-	{{ partial('partials/right_side') }}
-</section>
+</div>

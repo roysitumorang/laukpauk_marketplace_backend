@@ -1,35 +1,19 @@
-<section class="body">
-	<!-- start: header -->
-	{{ partial('partials/top_menu') }}
-	<!-- end: header -->
-	<div class="inner-wrapper">
-		<!-- start: sidebar -->
-		{{ partial('partials/left_side') }}
-		<!-- end: sidebar -->
-		<section role="main" class="content-body">
-			<header class="page-header">
-				<a href="/coupons/{{ coupon.id }}/update"><h2>Update Kupon #{{ coupon.id }}</h2></a>
-				<div class="right-wrapper pull-right">
-					<ol class="breadcrumbs">
-						<li><a href="/"><i class="fa fa-home"></i></a></li>
-						<li><span><a href="/coupons">Kupon</a></span></li>
-						<li><span><a href="/coupons/{{ coupon.id }}">Detail Kupon #{{ coupon.id }}</a></span></li>
-						<li><span><a href="/coupons/{{ coupon.id }}/update">Update Kupon #{{ coupon.id }}</a></span></li>
-					</ol>
-					<a class="sidebar-right-toggle" data-open="sidebar-right"><i class="fa fa-chevron-left"></i></a>
-				</div>
-			</header>
-			<!-- start: page -->
-			<header class="panel-heading">
-				<h2 class="panel-title">Update Kupon #{{ coupon.id }}</h2>
-			</header>
-			<div class="panel-body">
-				<!-- Content //-->
-				{{ partial('partials/form_coupon', ['action': '/coupons/' ~ coupon.id ~ '/update', 'discountTypes': discountTypes, 'status': status, 'usageTypes': usageTypes]) }}
-				<!-- eof Content //-->
-			</div>
-			<!-- end: page -->
-		</section>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+	<h1 class="page-title mb-0"><a href="/coupons/{{ coupon.id }}/update">Update Kupon #{{ coupon.id }}</a></h1>
+	<nav aria-label="breadcrumb">
+		<ol class="breadcrumb">
+			<li class="breadcrumb-item"><a aria-label="Dashboard" href="/"><i class="fa-solid fa-house"></i></a></li>
+			<li class="breadcrumb-item"><a href="/coupons">Kupon</a></li>
+			<li class="breadcrumb-item"><a href="/coupons/{{ coupon.id }}">Detail Kupon #{{ coupon.id }}</a></li>
+			<li class="breadcrumb-item"><a href="/coupons/{{ coupon.id }}/update">Update Kupon #{{ coupon.id }}</a></li>
+		</ol>
+	</nav>
+</div>
+<div class="card">
+<div class="card-header">
+	<h2 class="card-title h6 mb-0">Update Kupon #{{ coupon.id }}</h2>
+</div>
+<div class="card-body">
+		{{ partial('partials/form_coupon', ['action': '/coupons/' ~ coupon.id ~ '/update', 'discountTypes': discountTypes, 'status': status, 'usageTypes': usageTypes]) }}
 	</div>
-	{{ partial('partials/right_side') }}
-</section>
+</div>

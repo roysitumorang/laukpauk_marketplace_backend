@@ -34,13 +34,13 @@
 				{% if salePackage.picture %}
 					<img src="/assets/image/{{ salePackage.picture | strtr(['.jpg': '300.jpg']) }}">
 					<br>
-					<a type="button" data-user-id="{{ salePackage.userId }}" data-id="{{ salePackage.id }}" class="btn btn-danger delete-picture"><i class="fa fa-trash"></i> Hapus Gambar</a>
+					<a type="button" data-user-id="{{ salePackage.userId }}" data-id="{{ salePackage.id }}" class="btn btn-danger delete-picture"><i class="fa-solid fa-trash"></i> Hapus Gambar</a>
 				{% endif %}
 			</td>
 		</tr>
 		<tr>
 			<td></td>
-			<td><button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> SIMPAN</button></td>
+			<td><button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> SIMPAN</button></td>
 		</tr>
 	</table>
 </form>
@@ -69,7 +69,7 @@
 					</td>
 					<td>
 						<br>
-						<button type="submit" class="btn btn-primary"><i class="fa fa-plus"></i> TAMBAH</button>
+						<button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> TAMBAH</button>
 					</td>
 				</tr>
 			</table>
@@ -96,7 +96,7 @@
 					{% endfor %}
 					</select>
 				</td>
-				<td><a data-user-id="{{ user.id }}" data-sale-package-id="{{ salePackage.id }}" data-id="{{ product.id }}" class="delete"><i class="fa fa-trash fa-2x"></i></a></td>
+				<td><a data-user-id="{{ user.id }}" data-sale-package-id="{{ salePackage.id }}" data-id="{{ product.id }}" class="delete"><i class="fa-solid fa-trash fa-2x"></i></a></td>
 			</tr>
 			{% endfor %}
 			<tr>
@@ -104,7 +104,7 @@
 				<td></td>
 				<td></td>
 				<td></td>
-				<td><button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> SIMPAN</button></td>
+				<td><button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> SIMPAN</button></td>
 			</tr>
 		</table>
 	</form>

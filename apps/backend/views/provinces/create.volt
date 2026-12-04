@@ -1,41 +1,25 @@
-<section class="body">
-	<!-- start: header -->
-	{{ partial('partials/top_menu') }}
-	<!-- end: header -->
-	<div class="inner-wrapper">
-		<!-- start: sidebar -->
-		{{ partial('partials/left_side') }}
-		<!-- end: sidebar -->
-		<section role="main" class="content-body">
-			<header class="page-header">
-				<a href="/admin/provinces/create{% if page.current > 1 %}/page:{{ page.current }}{% endif %}"><h2>Tambah Propinsi</h2></a>
-				<div class="right-wrapper pull-right">
-					<ol class="breadcrumbs">
-						<li><a href="/admin"><i class="fa fa-home"></i></a></li>
-						<li><span><a href="/admin/provinces{% if page.current > 1 %}/index/page:{{ page.current }}{% endif %}">Daftar Propinsi</a></span></li>
-						<li><span>Tambah Propinsi</span></li>
-					</ol>
-					<a class="sidebar-right-toggle" data-open="sidebar-right"><i class="fa fa-chevron-left"></i></a>
-				</div>
-			</header>
-			<!-- start: page -->
-			<header class="panel-heading">
-				<h2 class="panel-title">Tambah Propinsi</h2>
-			</header>
-			<div class="panel-body">
-				<!-- Content //-->
-				<div class="tabs">
-					{{ partial('partials/tabs_province', ['activeTab': activeTab]) }}
-					<div class="tab-content">
-						<div id="provinces" class="tab-pane active">
-							{{ partial('partials/form_province', ['action': '/admin/provinces/create', 'province': province, 'pages': pages, 'page': page, 'provinces': provinces]) }}
-						</div>
-					</div>
-				</div>
-				<!-- eof Content //-->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+	<h1 class="page-title mb-0"><a href="/admin/provinces/create{% if page.current > 1 %}/page:{{ page.current }}{% endif %}">Tambah Propinsi</a></h1>
+	<nav aria-label="breadcrumb">
+		<ol class="breadcrumb">
+			<li class="breadcrumb-item"><a aria-label="Dashboard" href="/admin"><i class="fa-solid fa-house"></i></a></li>
+			<li class="breadcrumb-item"><a href="/admin/provinces{% if page.current > 1 %}/index/page:{{ page.current }}{% endif %}">Daftar Propinsi</a></li>
+			<li class="breadcrumb-item active" aria-current="page">Tambah Propinsi</li>
+		</ol>
+	</nav>
+</div>
+<div class="card">
+<div class="card-header">
+	<h2 class="card-title h6 mb-0">Tambah Propinsi</h2>
+</div>
+<div class="card-body">
+		<div>
+		{{ partial('partials/tabs_province', ['activeTab': activeTab]) }}
+		<div class="tab-content">
+			<div id="provinces" class="tab-pane active">
+				{{ partial('partials/form_province', ['action': '/admin/provinces/create', 'province': province, 'pages': pages, 'page': page, 'provinces': provinces]) }}
 			</div>
-			<!-- end: page -->
-		</section>
+		</div>
 	</div>
-	{{ partial('partials/right_side') }}
-</section>
+	</div>
+</div>

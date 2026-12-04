@@ -1,72 +1,56 @@
-<section class="body">
-	<!-- start: header -->
-	{{ partial('partials/top_menu') }}
-	<!-- end: header -->
-	<div class="inner-wrapper">
-		<!-- start: sidebar -->
-		{{ partial('partials/left_side') }}
-		<!-- end: sidebar -->
-		<section role="main" class="content-body">
-			<header class="page-header">
-				<a href="/admin/feedbacks"><h2>Feedbacks</h2></a>
-				<div class="right-wrapper pull-right">
-					<ol class="breadcrumbs">
-						<li><a href="/admin"><i class="fa fa-home"></i></a></li>
-						<li><span>Feedbacks</span></li>
-					</ol>
-					<a class="sidebar-right-toggle" data-open="sidebar-right"><i class="fa fa-chevron-left"></i></a>
-				</div>
-			</header>
-			<!-- start: page -->
-			<header class="panel-heading">
-				<h2 class="panel-title">Feedbacks</h2>
-			</header>
-			<div class="panel-body">
-				<!-- Content //-->
-				{{ flashSession.output() }}
-				<!-- Main Content //-->
-				<table class="table table-striped">
-					<thead>
-						<tr>
-							<th width="5%"><b>No</b></th>
-							<th><b>Dari</b></th>
-							<th><b>Tanggal</b></th>
-							<th><b>Subject</b></th>
-						</tr>
-					</thead>
-					<tbody>
-					{% for feedback in feedbacks %}
-						<tr>
-							<td>{{ feedback.rank }}</td>
-							<td>{{ feedback.user.mobilePhone }} / {{ feedback.user.name }}</td>
-							<td>{{ feedback.createdAt }}</td>
-							<td>{{ feedback.content }}</td>
-						</tr>
-					{% elsefor %}
-					<tr>
-						<td colspan="4">Belum ada data</td>
-					</tr>
-					{% endfor %}
-					</tbody>
-				</table>
-				{% if page.last > 1 %}
-				<div class="weepaging">
-					<p>
-						<b>Halaman:</b>&nbsp;&nbsp;
-						{% for i in pages %}
-							{% if i == page.current %}
-							<b>{{ i }}</b>
-							{% else %}
-							<a href="/admin/feedbacks/index/page:{{ i }}">{{ i }}</a>
-							{% endif %}
-						{% endfor %}
-					</p>
-				</div>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+	<h1 class="page-title mb-0"><a href="/admin/feedbacks">Feedbacks</a></h1>
+	<nav aria-label="breadcrumb">
+		<ol class="breadcrumb">
+			<li class="breadcrumb-item"><a aria-label="Dashboard" href="/admin"><i class="fa-solid fa-house"></i></a></li>
+			<li class="breadcrumb-item active" aria-current="page">Feedbacks</li>
+		</ol>
+	</nav>
+</div>
+<div class="card">
+<div class="card-header">
+	<h2 class="card-title h6 mb-0">Feedbacks</h2>
+</div>
+<div class="card-body">
+		{{ flashSession.output() }}
+	<!-- Main Content //-->
+	<table class="table table-striped">
+		<thead>
+			<tr>
+				<th width="5%"><b>No</b></th>
+				<th><b>Dari</b></th>
+				<th><b>Tanggal</b></th>
+				<th><b>Subject</b></th>
+			</tr>
+		</thead>
+		<tbody>
+		{% for feedback in feedbacks %}
+			<tr>
+				<td>{{ feedback.rank }}</td>
+				<td>{{ feedback.user.mobilePhone }} / {{ feedback.user.name }}</td>
+				<td>{{ feedback.createdAt }}</td>
+				<td>{{ feedback.content }}</td>
+			</tr>
+		{% elsefor %}
+		<tr>
+			<td colspan="4">Belum ada data</td>
+		</tr>
+		{% endfor %}
+		</tbody>
+	</table>
+	{% if page.last > 1 %}
+	<div class="weepaging">
+		<p>
+			<b>Halaman:</b>&nbsp;&nbsp;
+			{% for i in pages %}
+				{% if i == page.current %}
+				<b>{{ i }}</b>
+				{% else %}
+				<a href="/admin/feedbacks/index/page:{{ i }}">{{ i }}</a>
 				{% endif %}
-				<!-- eof Content //-->
-			</div>
-			<!-- end: page -->
-		</section>
+			{% endfor %}
+		</p>
 	</div>
-	{{ partial('partials/right_side') }}
-</section>
+	{% endif %}
+	</div>
+</div>

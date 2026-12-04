@@ -9,10 +9,10 @@
 	<tbody>
 	{% for village in villages %}
 		<tr>
-			<td class="text-right">{{ village.rank }}</td>
+			<td class="text-end">{{ village.rank }}</td>
 			<td>{{ village.name }}</td>
 			<td class="text-center">
-				<a href="/admin/villages/update/{{ village.id }}/subdistrict_id:{{ subdistrict.id }}{% if page.current > 1 %}/page:{{ page.current }}{% endif %}" title="Update"><i class="fa fa-pencil fa-2x"></i></a>
+				<a href="/admin/villages/update/{{ village.id }}/subdistrict_id:{{ subdistrict.id }}{% if page.current > 1 %}/page:{{ page.current }}{% endif %}" title="Update"><i class="fa-solid fa-pencil fa-2x"></i></a>
 			</td>
 		</tr>
 	{% elsefor %}

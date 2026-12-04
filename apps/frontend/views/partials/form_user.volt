@@ -42,7 +42,7 @@
 		<tr>
 			<td>
 				Tanggal Lahir :<br>
-				<input type="text" name="date_of_birth" value="{{ user.dateOfBirth }}" data-plugin-datepicker data-date-format="yyyy-mm-dd" size="10" placeholder="Tanggal lahir">
+				<input type="date" name="date_of_birth" value="{{ user.dateOfBirth }}" class="form-control form-30">
 			</td>
 		</tr>
 		<tr>
