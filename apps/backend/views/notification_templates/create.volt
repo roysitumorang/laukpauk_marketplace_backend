@@ -1,34 +1,18 @@
-<section class="body">
-	<!-- start: header -->
-	{{ partial('partials/top_menu') }}
-	<!-- end: header -->
-	<div class="inner-wrapper">
-		<!-- start: sidebar -->
-		{{ partial('partials/left_side') }}
-		<!-- end: sidebar -->
-		<section role="main" class="content-body">
-			<header class="page-header">
-				<a href="/admin/notification_templates/create"><h2>Tambah Template Notifikasi</h2></a>
-				<div class="right-wrapper pull-right">
-					<ol class="breadcrumbs">
-						<li><a href="/admin"><i class="fa fa-home"></i></a></li>
-						<li><span><a href="/admin/notification_templates">Daftar Template Notifikasi</a></span></li>
-						<li><span>Tambah</span></li>
-					</ol>
-					<a class="sidebar-right-toggle" data-open="sidebar-right"><i class="fa fa-chevron-left"></i></a>
-				</div>
-			</header>
-			<!-- start: page -->
-			<header class="panel-heading">
-				<h2 class="panel-title">Tambah Template Notifikasi</h2>
-			</header>
-			<div class="panel-body">
-				<!-- Content //-->
-				{{ partial('partials/form_notification_template', ['action': '/admin/notification_templates/create', 'notificationTemplate': notificationTemplate]) }}
-				<!-- eof Content //-->
-			</div>
-			<!-- end: page -->
-		</section>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+	<h1 class="page-title mb-0"><a href="/admin/notification_templates/create">Tambah Template Notifikasi</a></h1>
+	<nav aria-label="breadcrumb">
+		<ol class="breadcrumb">
+			<li class="breadcrumb-item"><a aria-label="Dashboard" href="/admin"><i class="fa-solid fa-house"></i></a></li>
+			<li class="breadcrumb-item"><a href="/admin/notification_templates">Daftar Template Notifikasi</a></li>
+			<li class="breadcrumb-item active" aria-current="page">Tambah</li>
+		</ol>
+	</nav>
+</div>
+<div class="card">
+<div class="card-header">
+	<h2 class="card-title h6 mb-0">Tambah Template Notifikasi</h2>
+</div>
+<div class="card-body">
+		{{ partial('partials/form_notification_template', ['action': '/admin/notification_templates/create', 'notificationTemplate': notificationTemplate]) }}
 	</div>
-	{{ partial('partials/right_side') }}
-</section>
+</div>

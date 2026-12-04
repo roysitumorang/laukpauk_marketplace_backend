@@ -1,44 +1,30 @@
-<section class="body">
-	<!-- start: header -->
-	{{ partial('partials/top_menu') }}
-	<!-- end: header -->
-	<div class="inner-wrapper">
-		<!-- start: sidebar -->
-		{{ partial('partials/left_side') }}
-		<!-- end: sidebar -->
-		<section role="main" class="content-body">
-			<header class="page-header">
-				<a href="/admin/posts"><h2>Konten</h2></a>
-				<div class="right-wrapper pull-right">
-					<ol class="breadcrumbs">
-						<li><a href="/admin"><i class="fa fa-home"></i></a></li>
-						<li><span>Konten</span></li>
-					</ol>
-					<a class="sidebar-right-toggle" data-open="sidebar-right"><i class="fa fa-chevron-left"></i></a>
-				</div>
-			</header>
-			<!-- start: page -->
-			<header class="panel-heading">
-				<h2 class="panel-title">Konten</h2>
-			</header>
-			<div class="panel-body">
-				<!-- Content //-->
-				{{ flashSession.output() }}
-				<form method="POST" action="/admin/posts" enctype="multipart/form-data">
-					<table class="table table-striped">
-						{% for post in posts %}
-						<tr>
-							<td>{{ post.subject }} :</td>
-							<td><textarea name="body[{{ post.id }}]" cols="70" rows="10" placeholder="{{ post.subject }}">{{ post.body }}</textarea></td>
-						</tr>
-						{% endfor %}
-					</table>
-					<button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> SIMPAN</button>
-				</form>
-				<!-- eof Content //-->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+	<h1 class="page-title mb-0"><a href="/admin/posts">Konten</a></h1>
+	<nav aria-label="breadcrumb">
+		<ol class="breadcrumb">
+			<li class="breadcrumb-item"><a aria-label="Dashboard" href="/admin"><i class="fa-solid fa-house"></i></a></li>
+			<li class="breadcrumb-item active" aria-current="page">Konten</li>
+		</ol>
+	</nav>
+</div>
+<div class="card">
+<div class="card-header">
+	<h2 class="card-title h6 mb-0">Konten</h2>
+</div>
+<div class="card-body">
+		{{ flashSession.output() }}
+	<form method="POST" action="/admin/posts" enctype="multipart/form-data">
+		{% for post in posts %}
+		<div class="row g-2 align-items-end mb-3">
+			<div class="col-sm-6 col-lg">
+				{{ post.subject }} :
 			</div>
-			<!-- end: page -->
-		</section>
+			<div class="col-sm-6 col-lg">
+				<textarea class="form-control" name="body[{{ post.id }}]" rows="10" placeholder="{{ post.subject }}">{{ post.body }}</textarea>
+			</div>
+		</div>
+		{% endfor %}
+		<button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> SIMPAN</button>
+	</form>
 	</div>
-	{{ partial('partials/right_side') }}
-</section>
+</div>

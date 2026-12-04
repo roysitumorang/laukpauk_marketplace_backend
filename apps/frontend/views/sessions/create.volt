@@ -1,52 +1,30 @@
-<!-- start: page -->
-<section class="body-sign">
-	<div class="center-sign">
-		<a href="/" class="logo pull-left">
-			<img src="/backend/images/logo.png" height="54" alt="LaukPauk.id-Home Admin">
-		</a>
-		<div class="panel panel-sign">
-			<div class="panel-title-sign mt-xl text-right">
-				<h2 class="title text-uppercase text-weight-bold m-none"><i class="fa fa-user mr-xs"></i> Login Merchant</h2>
+<main class="container d-flex flex-column justify-content-center align-items-center min-vh-100 py-4">
+	<div class="card shadow-sm w-100 login-card">
+		<div class="card-body p-4">
+			<div class="text-center mb-4">
+				<img src="/assets/image/logo.png" height="54" alt="LaukPauk.id">
+				<h1 class="h5 mt-3 mb-0"><i class="fa-solid fa-store me-2 text-success"></i>Login Merchant</h1>
 			</div>
-			<div class="panel-body">
-				{{ flashSession.output() }}
-				<form method="POST" action="/sessions/create{% if nextUrl %}?next={{ nextUrl }}{% endif %}">
-					<input type="hidden" name="{{ tokenKey }}" value="{{ token }}">
-					<div class="form-group mb-lg">
-						<label>Nomor HP</label>
-						<div class="input-group input-group-icon">
-							<input type="text" name="mobile_phone" value="{{ mobilePhone }}" class="form-control input-lg">
-							<span class="input-group-addon">
-								<span class="icon icon-lg">
-									<i class="fa fa-user"></i>
-								</span>
-							</span>
-						</div>
+			{{ flashSession.output() }}
+			<form method="POST" action="/sessions/create{% if nextUrl %}?next={{ nextUrl }}{% endif %}">
+				<input type="hidden" name="{{ tokenKey }}" value="{{ token }}">
+				<div class="mb-3">
+					<label class="form-label" for="mobile_phone">Nomor HP</label>
+					<div class="input-group">
+						<span class="input-group-text"><i class="fa-solid fa-mobile-screen fa-fw"></i></span>
+						<input type="tel" id="mobile_phone" name="mobile_phone" value="{{ mobilePhone }}" class="form-control" autocomplete="username" autofocus>
 					</div>
-					<div class="form-group mb-lg">
-						<div class="clearfix">
-							<label class="pull-left">Password</label>
-						</div>
-						<div class="input-group input-group-icon">
-							<input type="password" name="password" class="form-control input-lg">
-							<span class="input-group-addon">
-								<span class="icon icon-lg">
-									<i class="fa fa-lock"></i>
-								</span>
-							</span>
-						</div>
+				</div>
+				<div class="mb-4">
+					<label class="form-label" for="password">Password</label>
+					<div class="input-group">
+						<span class="input-group-text"><i class="fa-solid fa-lock fa-fw"></i></span>
+						<input type="password" id="password" name="password" class="form-control" autocomplete="current-password">
 					</div>
-					<div class="row">
-						<div class="col-sm-8"></div>
-						<div class="col-sm-4 text-right">
-							<button type="submit" class="btn btn-primary hidden-xs">LOGIN</button>
-						</div>
-					</div>
-				</form>
-				<br>
-			</div>
+				</div>
+				<button type="submit" class="btn btn-success w-100"><i class="fa-solid fa-right-to-bracket me-2"></i>Masuk</button>
+			</form>
 		</div>
-		<p class="text-center text-muted mt-md mb-md">&copy; Copyright 2016. All Rights Reserved.</p>
 	</div>
-</section>
-<!-- end: page -->
+	<p class="text-center text-body-secondary small mt-3 mb-0">&copy; LaukPauk.id. All Rights Reserved.</p>
+</main>

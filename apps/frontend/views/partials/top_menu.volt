@@ -1,41 +1,25 @@
-<header class="header">
-	<div class="logo-container">
-		<a href="/" class="logo">
-			<img src="/backend/images/logo.png" height="35" alt="Laukpauk.id Admin">
-		</a>
-		<div class="visible-xs toggle-sidebar-left" data-toggle-class="sidebar-left-opened" data-target="html" data-fire-event="sidebar-left-opened">
-			<i class="fa fa-bars" aria-label="Toggle sidebar"></i>
+<nav class="navbar navbar-dark bg-success sticky-top app-topbar" aria-label="Menu utama">
+	<div class="container-fluid flex-nowrap">
+		<button class="btn btn-success d-lg-none me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Buka menu">
+			<i class="fa-solid fa-bars"></i>
+		</button>
+		<a class="navbar-brand fw-semibold me-auto text-truncate" href="/"><i class="fa-solid fa-store me-2"></i>LaukPauk.id <span class="fw-normal opacity-75">Merchant</span></a>
+		<div class="d-flex align-items-center gap-1" id="inbox">
+			{{ partial('partials/inbox', ['unreadNotifications': unreadNotifications]) }}
+		</div>
+		<div class="dropdown ms-2">
+			<button class="btn btn-success dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+				<i class="fa-solid fa-circle-user fa-lg"></i>
+				<span class="d-none d-md-inline text-start lh-sm">
+					<span class="d-block small fw-semibold">{{ currentUser.name }}</span>
+					<span class="d-block small opacity-75">{{ currentUser.role.name }}</span>
+				</span>
+			</button>
+			<ul class="dropdown-menu dropdown-menu-end">
+				<li><a class="dropdown-item" href="/password/create"><i class="fa-solid fa-key fa-fw me-2"></i>Ganti Password</a></li>
+				<li><hr class="dropdown-divider"></li>
+				<li><a class="dropdown-item" href="/sessions/delete"><i class="fa-solid fa-right-from-bracket fa-fw me-2"></i>Keluar</a></li>
+			</ul>
 		</div>
 	</div>
-	<!-- start: search & user box -->
-	<div class="header-right">
-		<span id="inbox">
-			{{ partial('partials/inbox', ['unreadNotifications': unreadNotifications, 'unreadMessages': unreadMessages]) }}
-		</span>
-		<span class="separator"></span>
-		<div id="userbox" class="userbox">
-			<a href="#" data-toggle="dropdown">
-				<figure class="profile-picture">
-					<img src="/backend/images/!logged-user.jpg" alt="{{ currentUser.name }}" class="img-circle" data-lock-picture="/backend/images/!logged-user.jpg">
-				</figure>
-				<div class="profile-info" data-lock-name="{{ currentUser.name }}" data-lock-email="{{ currentUser.email }}">
-					<span class="name">{{ currentUser.name }}</span>
-					<span class="role">{{ currentUser.role.name }}</span>
-				</div>
-				<i class="fa custom-caret"></i>
-			</a>
-			<div class="dropdown-menu">
-				<ul class="list-unstyled">
-					<li class="divider"></li>
-					<li>
-						<a role="menuitem" tabindex="-1" href="/password/create"><i class="fa fa-user"></i> My Account</a>
-					</li>
-					<li>
-						<a role="menuitem" tabindex="-1" href="/sessions/delete"><i class="fa fa-power-off"></i> Logout</a>
-					</li>
-				</ul>
-			</div>
-		</div>
-	</div>
-	<!-- end: search & user box -->
-</header>
+</nav>

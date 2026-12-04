@@ -1,118 +1,114 @@
-<section class="body">
-	<!-- start: header -->
-	{{ partial('partials/top_menu') }}
-	<!-- end: header -->
-	<div class="inner-wrapper">
-		<!-- start: sidebar -->
-		{{ partial('partials/left_side') }}
-		<!-- end: sidebar -->
-		<section role="main" class="content-body">
-			<header class="page-header">
-				<a href="/admin/coupons/{{ coupon.id }}"><h2>Detail Kupon #{{ coupon.id }}</h2></a>
-				<div class="right-wrapper pull-right">
-					<ol class="breadcrumbs">
-						<li><a href="/admin"><i class="fa fa-home"></i></a></li>
-						<li><span><a href="/admin/coupons">Kupon</a></span></li>
-						<li><span>Detail Kupon #{{ coupon.id }}</span></li>
-					</ol>
-					<a class="sidebar-right-toggle" data-open="sidebar-right"><i class="fa fa-chevron-left"></i></a>
-				</div>
-			</header>
-			<!-- start: page -->
-			<header class="panel-heading">
-				<h2 class="panel-title">
-					Kode Kupon: <strong>{{ coupon.code }}</strong>&nbsp;
-					<img src="/assets/image/bullet-{% if coupon.status == 1 %}green{% else %}red{% endif %}.png" border="0">
-				</h2>
-			</header>
-			<div class="panel-body">
-				<!-- Content //-->
-				{{ flashSession.output() }}
-				{{ partial('partials/tabs_coupon', ['coupon': coupon, 'expand': 'detail']) }}
-				<table class="table table-striped">
-					<thead>
-						<tr>
-							<th><b>Discount</b></th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr>
-							<td>
-								<font size="6">
-								{% if coupon.discountType == 1 %}
-									Rp. {{ coupon.priceDiscount | number_format }}
-								{% else %}
-									{{ coupon.priceDiscount }} %
-								{% endif %}
-								</font>
-							</td>
-						</tr>
-					</tbody>
-				</table>
-				<table class="table table-striped">
-					<thead>
-						<tr>
-							<th><b>Minimum Pembelian</b></th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr>
-							<td>Rp. {{ coupon.minimumPurchase | number_format }}</td>
-						</tr>
-					</tbody>
-				</table>
-				<table class="table table-striped">
-					<thead>
-						<tr>
-							<th><b>Masa Berlaku</b></th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr>
-							<td>{{ coupon.effectiveDateStart }} s/d {{ coupon.effectiveDateEnd }}</td>
-						</tr>
-					</tbody>
-				</table>
-				<table class="table table-striped">
-					<thead>
-						<tr>
-							<th><b>Cara Penggunaan</b></th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr>
-							<td>{{ coupon.usageType }}</td>
-						</tr>
-					</tbody>
-				</table>
-				<table class="table table-striped">
-					<thead>
-						<tr>
-							<th><b>Pemakaian Maksimal</b></th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr>
-							<td>{{ coupon.maximumUsage }} order</td>
-						</tr>
-					</tbody>
-				</table>
-				<table class="table table-striped">
-					<thead>
-						<tr>
-							<th><b>Deskripsi</b></th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr>
-							<td>{{ coupon.description | orElse('-') }}</td>
-						</tr>
-					</tbody>
-				</table>
-				<!-- eof Content //-->
-			</div>
-			<!-- end: page -->
-		</section>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+	<h1 class="page-title mb-0"><a href="/admin/coupons/{{ coupon.id }}">Detail Kupon #{{ coupon.id }}</a></h1>
+	<nav aria-label="breadcrumb">
+		<ol class="breadcrumb">
+			<li class="breadcrumb-item"><a aria-label="Dashboard" href="/admin"><i class="fa-solid fa-house"></i></a></li>
+			<li class="breadcrumb-item"><a href="/admin/coupons">Kupon</a></li>
+			<li class="breadcrumb-item active" aria-current="page">Detail Kupon #{{ coupon.id }}</li>
+		</ol>
+	</nav>
+</div>
+<div class="card">
+<div class="card-header">
+	<h2 class="card-title h6 mb-0">
+		Kode Kupon: <strong>{{ coupon.code }}</strong>&nbsp;
+		<img src="/assets/image/bullet-{% if coupon.status == 1 %}green{% else %}red{% endif %}.png">
+	</h2>
+</div>
+<div class="card-body">
+		{{ flashSession.output() }}
+	{{ partial('partials/tabs_coupon', ['coupon': coupon, 'expand': 'detail']) }}
+	<div class="table-responsive">
+		<table class="table table-striped align-middle">
+			<thead>
+				<tr>
+					<th><b>Discount</b></th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>
+						
+						{% if coupon.discountType == 1 %}
+							Rp. {{ coupon.priceDiscount | number_format }}
+						{% else %}
+							{{ coupon.priceDiscount }} %
+						{% endif %}
+						
+					</td>
+				</tr>
+			</tbody>
+		</table>
 	</div>
-	{{ partial('partials/right_side') }}
-</section>
+	<div class="table-responsive">
+		<table class="table table-striped align-middle">
+			<thead>
+				<tr>
+					<th><b>Minimum Pembelian</b></th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>Rp. {{ coupon.minimumPurchase | number_format }}</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<div class="table-responsive">
+		<table class="table table-striped align-middle">
+			<thead>
+				<tr>
+					<th><b>Masa Berlaku</b></th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>{{ coupon.effectiveDateStart }} s/d {{ coupon.effectiveDateEnd }}</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<div class="table-responsive">
+		<table class="table table-striped align-middle">
+			<thead>
+				<tr>
+					<th><b>Cara Penggunaan</b></th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>{{ coupon.usageType }}</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<div class="table-responsive">
+		<table class="table table-striped align-middle">
+			<thead>
+				<tr>
+					<th><b>Pemakaian Maksimal</b></th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>{{ coupon.maximumUsage }} order</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<div class="table-responsive">
+		<table class="table table-striped align-middle">
+			<thead>
+				<tr>
+					<th><b>Deskripsi</b></th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td>{{ coupon.description | orElse('-') }}</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	</div>
+</div>

@@ -1,76 +1,27 @@
-<ul class="notifications">
-	<li>
-		<a href="#" class="dropdown-toggle notification-icon" data-toggle="dropdown">
-			<i class="fa fa-envelope"></i>
-			{% if count(unreadMessages) %}
-			<span class="badge">{{ count(unreadMessages) }}</span>
-			{% endif %}
-		</a>
-		<div class="dropdown-menu notification-menu">
-			<div class="notification-title">
-				<span class="pull-right label label-default">{{ count(unreadMessages) }}</span>
-				Messages
-			</div>
-			<div class="content">
-				<ul>
-				{% for message in unreadMessages %}
-					<li>
-						<a href="/messages/{{ message.id }}" class="clearfix">
-							<span class="title">{{ message.subject }}</span>
-							<span class="message truncate">{{ message.body }}</span>
-						</a>
-					</li>
-				{% elsefor %}
-					<li>
-						<a href="/messages" class="clearfix">
-							<span class="title">Maaf</span>
-							<span class="message">Belum ada pesan baru</span>
-						</a>
-					</li>
-				{% endfor %}
-				</ul>
-				<hr>
-				<div class="text-right">
-					<a href="/messages" class="view-more">Tampilkan Semua</a>
-				</div>
-			</div>
+<div class="dropdown">
+	<button class="btn btn-success position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifikasi">
+		<i class="fa-solid fa-bell"></i>
+		{% if count(unreadNotifications) %}
+		<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill text-bg-danger">{{ count(unreadNotifications) }}</span>
+		{% endif %}
+	</button>
+	<div class="dropdown-menu dropdown-menu-end inbox-menu p-0">
+		<div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+			<span class="fw-semibold">Notifikasi</span>
+			<span class="badge text-bg-secondary">{{ count(unreadNotifications) }}</span>
 		</div>
-	</li>
-	<li>
-		<a href="#" class="dropdown-toggle notification-icon" data-toggle="dropdown">
-			<i class="fa fa-bell"></i>
-			{% if count(unreadNotifications) %}
-			<span class="badge">{{ count(unreadNotifications) }}</span>
-			{% endif %}
-		</a>
-		<div class="dropdown-menu notification-menu">
-			<div class="notification-title">
-				<span class="pull-right label label-default">{{ count(unreadNotifications) }}</span>
-				Notifikasi
-			</div>
-			<div class="content">
-				<ul>
-				{% for notification in unreadNotifications %}
-					<li>
-						<a href="javascript:void(0)" data-id="{{ notification.id }}" data-target-url="{{ notification.merchantTargetUrl }}" class="clearfix notification">
-							<span class="title">{{ notification.createdAt }}</span>
-							<span class="message">{{ notification.title }}</span>
-						</a>
-					</li>
-				{% elsefor %}
-					<li>
-						<a href="/web_notifications" class="clearfix">
-							<span class="title">Maaf</span>
-							<span class="message">Belum ada notifikasi</span>
-						</a>
-					</li>
-				{% endfor %}
-				</ul>
-				<hr>
-				<div class="text-right">
-					<a href="/web_notifications" class="view-more">Tampilkan Semua</a>
-				</div>
-			</div>
+		<div class="list-group list-group-flush">
+		{% for notification in unreadNotifications %}
+			<button type="button" class="list-group-item list-group-item-action notification" data-id="{{ notification.id }}" data-target-url="{{ notification.merchantTargetUrl }}">
+				<div class="small text-body-secondary">{{ notification.createdAt }}</div>
+				<div class="text-truncate">{{ notification.title }}</div>
+			</button>
+		{% elsefor %}
+			<div class="list-group-item small text-body-secondary">Belum ada notifikasi</div>
+		{% endfor %}
 		</div>
-	</li>
-</ul>
+		<div class="text-end px-3 py-2 border-top">
+			<a href="/web_notifications" class="small">Tampilkan Semua</a>
+		</div>
+	</div>
+</div>

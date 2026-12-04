@@ -1,230 +1,211 @@
-<section class="body">
-	<!-- start: header -->
-	{{ partial('partials/top_menu') }}
-	<!-- end: header -->
-	<div class="inner-wrapper">
-		<!-- start: sidebar -->
-		{{ partial('partials/left_side') }}
-		<!-- end: sidebar -->
-		<section role="main" class="content-body">
-			<header class="page-header">
-				<a href="/admin/orders/create"><h2>Tambah Order</h2></a>
-				<div class="right-wrapper pull-right">
-					<ol class="breadcrumbs">
-						<li><a href="/admin"><i class="fa fa-home"></i></a></li>
-						<li><span><a href="/admin/orders">Order List</a></span></li>
-						<li><span><a href="/admin/orders/create/buyer_id:{{ buyer.id }}">Tambah</a></span></li>
-					</ol>
-					<a class="sidebar-right-toggle" data-open="sidebar-right"><i class="fa fa-chevron-left"></i></a>
-				</div>
-			</header>
-			<!-- start: page -->
-			<header class="panel-heading">
-				<h2 class="panel-title">Tambah Order</h2>
-			</header>
-			<div class="panel-body">
-				<!-- Content //-->
-				{{ flashSession.output() }}
-				{{ tag.form(['action': '/admin/orders/create/buyer_id:' ~ buyer.id ~ (productCategoryId ? '/product_category_id:' ~ productCategoryId : '') ~ (keyword ? '/keyword:' ~ keyword : '') ~ (pagination.current > 1 ? '/page:' ~ pagination.current : '')]) }}
-					<table class="table table-striped">
-						<tr>
-							<td>
-								<b><font color="#000099"><i class="fa fa-user"></i> Pembeli :</font></b>
-							</td>
-							<td>
-								{{ tag.inputText('name', buyer.name, ['placeholder': 'Nama', 'class': 'form-control']) }}
-							</td>
-							<td>
-								<b><font color="#000099"><i class="fa fa-mobile"></i> Nomor HP :</font></b>
-							</td>
-							<td>
-								{{ buyer.mobilePhone }}
-							</td>
-						</tr>
-						<tr>
-							<td>
-								<b><font color="#000099"><i class="fa fa-map-marker"></i> Alamat :</font></b>
-							</td>
-							<td colspan="3">
-								{{ tag.inputText('address', buyer.address, ['placeholder': 'Alamat', 'class': 'form-control']) }}
-							</td>
-						</tr>
-						<tr>
-							<td>
-								<b><font color="#000099"><i class="fa fa-home"></i> Kelurahan :</font></b>
-							</td>
-							<td>
-								{{ buyer.village.name }}
-							</td>
-							<td>
-								<b><font color="#000099"><i class="fa fa-map"></i> Kecamatan :</font></b>
-							</td>
-							<td>
-								{{ buyer.village.subdistrict.name }}
-							</td>
-						</tr>
-						{% if orderProducts %}
-						<tr>
-							<td class="text-nowrap">
-								<b><font color="#000099"><i class="fa fa-calendar"></i> Pengantaran :</font></b>
-							</td>
-							<td>
-								{{ tag.selectField('scheduled_delivery', deliveryDatetimes, order.scheduledDelivery, []) }}
-							</td>
-							<td>
-								{% if coupons %}
-									<b><font color="#000099"><i class="fa fa-tag"></i> Voucher :</font></b>
-								{% endif %}
-							</td>
-							<td>
-								{% if coupons %}
-									{{ tag.selectField('coupon_id', coupons, order.couponId, [], null, '-') }}
-								{% endif %}
-							</td>
-						</tr>
-						<tr>
-							<td>
-								<b><font color="#000099"><i class="fa fa-shopping-cart"></i> Produk :</font></b>
-							</td>
-							<td></td>
-							<td></td>
-							<td></td>
-						</tr>
-						{% for item in orderProducts %}
-						<tr>
-							<td class="text-nowrap">
-								<b>{{ item.name }}</b>
-								{% if !buyer.merchantId %}
-									<br>
-									<i class="fa fa-user"></i> {{ item.company }}
-									<br>
-									<i class="fa fa-mobile"></i> {{ item.mobile_phone }}
-									<br>
-									<i class="fa fa-map-marker"></i> {{ item.address }}
-								{% endif %}
-							</td>
-							<td class="text-nowrap">
-								{{ tag.selectField('quantity[' ~ item.id ~ ']', item.quantities, item.quantity, ['id': 'quantity_' ~ item.id, 'class': 'quantity', 'data-id': item.id]) }}
-								x Rp. {{ item.price | number_format }} @ {{ item.stock_unit }}
-							</td>
-							<td><b>Rp. {{ (item.quantity * item.price) | number_format }}</b></td>
-							<td>
-								<a type="button" class="remove btn btn-danger btn-sm" data-id="{{ item.id }}"><i class="fa fa-cart-arrow-down"></i></a>
-							</td>
-						</tr>
-						{% endfor %}
-						<tr>
-							<td>
-								<b><font color="#000099"><i class="fa fa-shopping-basket"></i> Subtotal :</font></b>
-								<br>
-								<b>Rp. {{ order.originalBill | number_format }}</b>
-							</td>
-							<td>
-								<b><font color="#000099"><i class="fa fa-paper-plane"></i> Ongkos Kirim :</font></b>
-								<br>
-								<b>
-								{% if order.shippingCost %}
-									Rp. {{ order.shippingCost | number_format }}
-								{% else %}
-									-
-								{% endif %}
-								</b>
-							</td>
-							<td>
-								<b><font color="#000099"><i class="fa fa-minus-square"></i> Diskon :</font></b>
-								<br>
-								<b>
-								{% if order.discount %}
-									Rp. {{ order.discount | number_format }}
-								{% else %}
-									-
-								{% endif %}
-								</b>
-							</td>
-							<td>
-								<b><font color="#000099"><i class="fa fa-shopping-bag"></i> Total :</font></b>
-								<br>
-								<b>Rp. {{ order.finalBill | number_format }}</b>
-							</td>
-						</tr>
-						<tr>
-							<td colspan="4"><button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> SIMPAN</button></td>
-						</tr>
-						{% else %}
-						<tr>
-							<td colspan="4">Keranjang belanja kosong, silahkan isi dengan produk yang terdaftar di bawah.</td>
-						</tr>
-						{% endif %}
-					</table>
-				{{ tag.close('form') }}
-				{{ tag.form(['action': '/admin/orders/create/buyer_id:' ~ buyer.id, 'method': 'GET', 'id': 'search']) }}
-					<table class="table table-striped">
-						<tr>
-							<td bgcolor="#e0ebeb">
-								<strong>Kategori Produk</strong>
-								{{ tag.selectField('product_category_id', productCategories, productCategoryId, [], ['id', 'name'], '- semua kategori -') }}
-								<strong>Nama Produk</strong>
-								{{ tag.inputText('keyword', keyword, ['placeholder': 'Nama produk']) }}
-								<button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-search"></i> Cari</button>
-							</td>
-						</tr>
-					</table>
-				{{ tag.close('form') }}
-				{% if products %}
-					<div class="row">
-					{% for product in products %}
-						<div class="col-md-4 panel">
-							<div class="panel-body panel-featured text-center">
-								{{ tag.form(['action': '/admin/orders/add_product/buyer_id:' ~ buyer.id ~ (productCategoryId ? '/product_category_id:' ~ productCategoryId : '') ~ (keyword ? '/keyword:' ~ keyword : '') ~ (pagination.current > 1 ? '/page:' ~ pagination.current : '')]) }}
-									<img src="/assets/image/{% if product.picture %}{{ product.thumbnails[0] }}{% else %}no_picture_120.png{% endif %}" border="0" width="150" height="150">
-									<br>
-									<strong>{{ product.name }}</strong>
-									<br>
-									Rp. {{ product.price | number_format }} @ {{ product.stockUnit }}
-									<br>
-									<strong><i class="fa fa-user"></i> {{ product.company }}</strong>
-									<br>
-									<strong><i class="fa fa-mobile"></i> {{ product.mobilePhone }}</strong>
-									<br>
-									<strong><i class="fa fa-map-marker"></i> {{ product.address }}</strong>
-									<br>
-									{{ tag.inputHidden('user_product_id', product.id) }}
-									{{ tag.selectField('quantity', product.quantities, null, []) }}
-									<button type="submit" class="btn btn-primary"><i class="fa fa-cart-plus"></i></button>
-								{{ tag.close('form') }}
-							</div>
-						</div>
-					{% endfor %}
-					</div>
-				{% else %}
-					<div class="panel panel-default">
-						<div class="panel-body">Belum ada produk</div>
-					</div>
-				{% endif %}
-				{% if pagination.last > 1 %}
-				<div class="weepaging">
-					<p>
-						<b>Halaman:</b>&nbsp;&nbsp;
-						{% for i in pages %}
-							{% if i == pagination.current %}
-								<b>{{ i }}</b>
-							{% else %}
-								<a href="/admin/orders/create/buyer_id:{{ buyer.id }}{% if productCategoryId %}/product_category_id:{{ productCategoryId }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}/page:{{ i }}">{{ i }}</a>
-							{% endif %}
-						{% endfor %}
-					</p>
-				</div>
-				{% endif %}
-				<!-- eof Content //-->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+	<h1 class="page-title mb-0"><a href="/admin/orders/create">Tambah Order</a></h1>
+	<nav aria-label="breadcrumb">
+		<ol class="breadcrumb">
+			<li class="breadcrumb-item"><a aria-label="Dashboard" href="/admin"><i class="fa-solid fa-house"></i></a></li>
+			<li class="breadcrumb-item"><a href="/admin/orders">Order List</a></li>
+			<li class="breadcrumb-item"><a href="/admin/orders/create/buyer_id:{{ buyer.id }}">Tambah</a></li>
+		</ol>
+	</nav>
+</div>
+<div class="card">
+<div class="card-header">
+	<h2 class="card-title h6 mb-0">Tambah Order</h2>
+</div>
+<div class="card-body">
+		{{ flashSession.output() }}
+	{{ tag.form(['action': '/admin/orders/create/buyer_id:' ~ buyer.id ~ (productCategoryId ? '/product_category_id:' ~ productCategoryId : '') ~ (keyword ? '/keyword:' ~ keyword : '') ~ (pagination.current > 1 ? '/page:' ~ pagination.current : '')]) }}
+		<div class="row g-2 align-items-end mb-3">
+			<div class="col-sm-6 col-lg">
+				<b><i class="fa-solid fa-user"></i> Pembeli :</b>
 			</div>
-			<!-- end: page -->
-		</section>
+			<div class="col-sm-6 col-lg">
+				{{ tag.inputText('name', buyer.name, ['placeholder': 'Nama', 'class': 'form-control']) }}
+			</div>
+			<div class="col-sm-6 col-lg">
+				<b><i class="fa-solid fa-mobile-screen-button"></i> Nomor HP :</b>
+			</div>
+			<div class="col-sm-6 col-lg">
+				{{ buyer.mobilePhone }}
+			</div>
+		</div>
+		<div class="row g-2 align-items-end mb-3">
+			<div class="col-sm-6 col-lg">
+				<b><i class="fa-solid fa-location-dot"></i> Alamat :</b>
+			</div>
+			<div class="col-sm-6 col-lg">
+				{{ tag.inputText('address', buyer.address, ['placeholder': 'Alamat', 'class': 'form-control']) }}
+			</div>
+		</div>
+		<div class="row g-2 align-items-end mb-3">
+			<div class="col-sm-6 col-lg">
+				<b><i class="fa-solid fa-house"></i> Kelurahan :</b>
+			</div>
+			<div class="col-sm-6 col-lg">
+				{{ buyer.village.name }}
+			</div>
+			<div class="col-sm-6 col-lg">
+				<b><i class="fa-solid fa-map"></i> Kecamatan :</b>
+			</div>
+			<div class="col-sm-6 col-lg">
+				{{ buyer.village.subdistrict.name }}
+			</div>
+		</div>
+		{% if orderProducts %}
+		<div class="row g-2 align-items-end mb-3">
+			<div class="col-sm-6 col-lg">
+				<b><i class="fa-solid fa-calendar-days"></i> Pengantaran :</b>
+			</div>
+			<div class="col-sm-6 col-lg">
+				{{ tag.selectField('scheduled_delivery', deliveryDatetimes, order.scheduledDelivery, ['class': 'form-select']) }}
+			</div>
+			<div class="col-sm-6 col-lg">
+				{% if coupons %}
+					<b><i class="fa-solid fa-tag"></i> Voucher :</b>
+				{% endif %}
+			</div>
+			<div class="col-sm-6 col-lg">
+				{% if coupons %}
+					{{ tag.selectField('coupon_id', coupons, order.couponId, ['class': 'form-select'], null, '-') }}
+				{% endif %}
+			</div>
+		</div>
+		<div class="row g-2 align-items-end mb-3">
+			<div class="col-sm-6 col-lg">
+				<b><i class="fa-solid fa-cart-shopping"></i> Produk :</b>
+			</div>
+			<div class="col-sm-6 col-lg">
+				
+			</div>
+			<div class="col-sm-6 col-lg">
+				
+			</div>
+			<div class="col-sm-6 col-lg">
+				
+			</div>
+		</div>
+		{% for item in orderProducts %}
+		<div class="row g-2 align-items-end mb-3">
+			<div class="col-sm-6 col-lg">
+				<b>{{ item.name }}</b>
+				{% if !buyer.merchantId %}
+					<br>
+					<i class="fa-solid fa-user"></i> {{ item.company }}
+					<br>
+					<i class="fa-solid fa-mobile-screen-button"></i> {{ item.mobile_phone }}
+					<br>
+					<i class="fa-solid fa-location-dot"></i> {{ item.address }}
+				{% endif %}
+			</div>
+			<div class="col-sm-6 col-lg">
+				{{ tag.selectField('quantity[' ~ item.id ~ ']', item.quantities, item.quantity, ['id': 'quantity_' ~ item.id, 'class': 'form-select quantity', 'data-id': item.id]) }}
+				x Rp. {{ item.price | number_format }} @ {{ item.stock_unit }}
+			</div>
+			<div class="col-sm-6 col-lg">
+				<b>Rp. {{ (item.quantity * item.price) | number_format }}</b>
+			</div>
+			<div class="col-sm-6 col-lg">
+				<a type="button" class="remove btn btn-danger btn-sm" data-id="{{ item.id }}"><i class="fa-solid fa-cart-arrow-down"></i></a>
+			</div>
+		</div>
+		{% endfor %}
+		<div class="row g-2 align-items-end mb-3">
+			<div class="col-sm-6 col-lg">
+				<label class="form-label fw-semibold"><i class="fa-solid fa-basket-shopping"></i> Subtotal</label>
+				<b>Rp. {{ order.originalBill | number_format }}</b>
+			</div>
+			<div class="col-sm-6 col-lg">
+				<label class="form-label fw-semibold"><i class="fa-solid fa-paper-plane"></i> Ongkos Kirim</label>
+				<b>
+				{% if order.shippingCost %}
+					Rp. {{ order.shippingCost | number_format }}
+				{% else %}
+					-
+				{% endif %}
+				</b>
+			</div>
+			<div class="col-sm-6 col-lg">
+				<label class="form-label fw-semibold"><i class="fa-solid fa-square-minus"></i> Diskon</label>
+				<b>
+				{% if order.discount %}
+					Rp. {{ order.discount | number_format }}
+				{% else %}
+					-
+				{% endif %}
+				</b>
+			</div>
+			<div class="col-sm-6 col-lg">
+				<label class="form-label fw-semibold"><i class="fa-solid fa-bag-shopping"></i> Total</label>
+				<b>Rp. {{ order.finalBill | number_format }}</b>
+			</div>
+		</div>
+		<div class="mb-3">
+			<button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> SIMPAN</button>
+		</div>
+		{% else %}
+		<div class="mb-3">
+			Keranjang belanja kosong, silahkan isi dengan produk yang terdaftar di bawah.
+		</div>
+		{% endif %}
+	{{ tag.close('form') }}
+	{{ tag.form(['action': '/admin/orders/create/buyer_id:' ~ buyer.id, 'method': 'GET', 'id': 'search']) }}
+		<div class="mb-3">
+			<strong>Kategori Produk</strong>
+			{{ tag.selectField('product_category_id', productCategories, productCategoryId, ['class': 'form-select'], ['id', 'name'], '- semua kategori -') }}
+			<strong>Nama Produk</strong>
+			{{ tag.inputText('keyword', keyword, ['class': 'form-control', 'placeholder': 'Nama produk']) }}
+			<button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-magnifying-glass"></i> Cari</button>
+		</div>
+	{{ tag.close('form') }}
+	{% if products %}
+		<div class="row">
+		{% for product in products %}
+			<div class="col-md-4 card">
+				<div class="card-body text-center">
+					{{ tag.form(['action': '/admin/orders/add_product/buyer_id:' ~ buyer.id ~ (productCategoryId ? '/product_category_id:' ~ productCategoryId : '') ~ (keyword ? '/keyword:' ~ keyword : '') ~ (pagination.current > 1 ? '/page:' ~ pagination.current : '')]) }}
+						<img src="/assets/image/{% if product.picture %}{{ product.thumbnails[0] }}{% else %}no_picture_120.png{% endif %}" width="150" height="150">
+						<br>
+						<strong>{{ product.name }}</strong>
+						<br>
+						Rp. {{ product.price | number_format }} @ {{ product.stockUnit }}
+						<br>
+						<strong><i class="fa-solid fa-user"></i> {{ product.company }}</strong>
+						<br>
+						<strong><i class="fa-solid fa-mobile-screen-button"></i> {{ product.mobilePhone }}</strong>
+						<br>
+						<strong><i class="fa-solid fa-location-dot"></i> {{ product.address }}</strong>
+						<br>
+						{{ tag.inputHidden('user_product_id', product.id) }}
+						{{ tag.selectField('quantity', product.quantities, null, ['class': 'form-select']) }}
+						<button type="submit" class="btn btn-primary"><i class="fa-solid fa-cart-plus"></i></button>
+					{{ tag.close('form') }}
+				</div>
+			</div>
+		{% endfor %}
+		</div>
+	{% else %}
+		<div class="card">
+			<div class="card-body">Belum ada produk</div>
+		</div>
+	{% endif %}
+	{% if pagination.last > 1 %}
+	<nav aria-label="Halaman">
+		<ul class="pagination pagination-sm flex-wrap mb-0">
+			{% for i in pages %}
+			{% if i == pagination.current %}
+			<li class="page-item active" aria-current="page"><span class="page-link">{{ i }}</span></li>
+			{% else %}
+			<li class="page-item"><a class="page-link" href="/admin/orders/create/buyer_id:{{ buyer.id }}{% if productCategoryId %}/product_category_id:{{ productCategoryId }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}/page:{{ i }}">{{ i }}</a></li>
+			{% endif %}
+			{% endfor %}
+		</ul>
+	</nav>
+	{% endif %}
 	</div>
-	{{ partial('partials/right_side') }}
-</section>
+</div>
 <script>
 	let coupon = document.querySelector('#coupon_id'), scheduled_delivery = document.querySelector('#scheduled_delivery');
-	document.querySelector('#search').addEventListener('submit', event => {
+	document.querySelector('#search')?.addEventListener('submit', event => {
 		let url = event.target.action, replacement = {' ': '+', ':': '', '\/': ''};
 		event.preventDefault(),
 		event.target.product_category_id.value && (url += '/product_category_id:' + event.target.product_category_id.value),

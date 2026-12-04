@@ -42,11 +42,6 @@ class ControllerBase extends Controller {
 		}
 		$this->view->currentUser         = $this->currentUser;
 		$this->view->unreadNotifications = $unreadNotifications;
-		$this->view->unreadMessages      = $this->currentUser->getRelated('messages', [
-			'conditions' => 'Application\Models\MessageRecipient.readAt IS NULL',
-			'columns'    => 'Application\Models\Message.id, Application\Models\Message.subject, Application\Models\Message.body',
-			'order'      => 'Application\Models\Message.id DESC',
-		]);
 		$this->currentUser->assign(['lastSeen' => $this->currentDatetime->format('Y-m-d H:i:s')])->update();
 	}
 
@@ -54,25 +49,16 @@ class ControllerBase extends Controller {
 		return [[
 				'label' => 'Dashboard',
 				'link'  => 'home',
-				'icon'  => 'home',
+				'icon'  => 'house',
 			], [
 				'label'     => 'Mailbox',
 				'link'      => null,
 				'icon'      => 'envelope',
 				'expanded'  => $expanded == 'Mailbox',
 				'sub_items' => [
-					['label' => 'Feedbacks',         'link' => 'feedbacks'],
 					['label' => 'Notifikasi Mobile', 'link' => 'mobile_notifications'],
 				],
-			], [
-				'label'     => 'Content',
-				'link'      => null,
-				'icon'      => 'copy',
-				'expanded'  => $expanded == 'Content',
-				'sub_items' => [
-					['label' => 'Content', 'link' => 'post_categories'],
-					['label' => 'Banner',  'link' => 'banner_categories'],
-				],
+
 			], [
 				'label'     => 'Members',
 				'link'      => null,
@@ -85,7 +71,7 @@ class ControllerBase extends Controller {
 			], [
 				'label'     => 'Products',
 				'link'      => null,
-				'icon'      => 'coffee',
+				'icon'      => 'mug-hot',
 				'expanded'  => $expanded == 'Products',
 				'sub_items' => [
 					['label' => 'Daftar Kategori Produk', 'link' => 'product_categories'],
@@ -93,12 +79,11 @@ class ControllerBase extends Controller {
 					['label' => 'Daftar Produk',          'link' => 'products'],
 					['label' => 'Group Produk',           'link' => 'product_groups'],
 					['label' => 'Kupon Member',           'link' => 'coupons'],
-					['label' => 'Pembayaran Deposit',     'link' => 'payments'],
 				],
 			], [
 				'label'     => 'Order',
 				'link'      => null,
-				'icon'      => 'shopping-cart',
+				'icon'      => 'cart-shopping',
 				'expanded'  => $expanded == 'Order',
 				'sub_items' => [
 					['label' => 'Order List', 'link' => 'orders'],
@@ -118,7 +103,7 @@ class ControllerBase extends Controller {
 			], [
 				'label' => 'Logout',
 				'link'  => 'sessions/delete',
-				'icon'  => 'sign-out',
+				'icon'  => 'right-from-bracket',
 			],
 		];
 	}
