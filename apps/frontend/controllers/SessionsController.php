@@ -27,7 +27,7 @@ class SessionsController extends ControllerBase {
 				$errors[] = 'Password harus diisi';
 			}
 			if (!$errors) {
-				$user = User::findFirst(['status = 1 AND premiumMerchant = 1 AND mobilePhone = ?0 AND roleId = ?1', 'bind' => [
+				$user = User::findFirst(['status = 1 AND mobilePhone = ?0 AND roleId = ?1', 'bind' => [
 					$mobilePhone,
 					Role::MERCHANT,
 				]]);

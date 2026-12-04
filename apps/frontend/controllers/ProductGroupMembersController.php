@@ -67,8 +67,7 @@ class ProductGroupMembersController extends ControllerBase {
 			->join(UserProduct::class, 'a.id = b.productId', 'b')
 			->join(User::class, 'b.userId = c.id', 'c')
 			->join(ProductGroupMember::class, 'a.id = d.productId AND d.productGroupId = ' . $this->_productGroup->id, 'd')
-			->where('c.premiumMerchant = 1')
-			->andWhere("d.productGroupId = {$this->_productGroup->id}")
+			->where("d.productGroupId = {$this->_productGroup->id}")
 			->groupBy('a.id')
 			->orderBy('a.name ASC, a.stockUnit ASC');
 		if ($productCategoryId) {
@@ -101,7 +100,7 @@ class ProductGroupMembersController extends ControllerBase {
 		$productIds = [];
 		if ($this->request->isPost() && ($productIds = $this->request->getPost('product_ids'))) {
 			foreach ($productIds as $productId) {
-				if ($this->db->fetchColumn('SELECT COUNT(1) FROM products a JOIN user_product b ON a.id = b.product_id JOIN users c ON b.user_id = c.id WHERE a.id = ? AND c.id = ? AND c.premium_merchant = 1', [$productId, $this->currentUser->id]) && !$this->db->fetchColumn('SELECT COUNT(1) FROM product_group_member WHERE product_group_id = ? AND product_id = ?', [$this->_productGroup->id, $productId])) {
+				if ($this->db->fetchColumn('SELECT COUNT(1) FROM products a JOIN user_product b ON a.id = b.product_id JOIN users c ON b.user_id = c.id WHERE a.id = ? AND c.id = ?', [$productId, $this->currentUser->id]) && !$this->db->fetchColumn('SELECT COUNT(1) FROM product_group_member WHERE product_group_id = ? AND product_id = ?', [$this->_productGroup->id, $productId])) {
 					$link = new ProductGroupMember;
 					$link->assign(['productGroupId' => $this->_productGroup->id, 'productId' => $productId])->create();
 				}
@@ -134,7 +133,6 @@ class ProductGroupMembersController extends ControllerBase {
 			->join(User::class, 'b.userId = c.id', 'c')
 			->leftJoin(ProductGroupMember::class, 'a.id = d.productId' . ($this->_productGroupId ? ' AND d.productGroupId = ' . $this->_productGroup->id : ''), 'd')
 			->where("c.id = {$this->currentUser->id}")
-			->andWhere('c.premiumMerchant = 1')
 			->andWhere('d.productId IS NULL')
 			->groupBy('a.id')
 			->orderBy('a.name ASC, a.stockUnit ASC');
