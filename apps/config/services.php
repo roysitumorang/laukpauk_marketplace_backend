@@ -75,7 +75,13 @@ $di->set('url', function() {
  */
 $di->set('db', function() {
 	$descriptor = $this->getConfig()->database->toArray();
-	unset($descriptor['adapter']);
+	// Phalcon 5 copies "persistent" into PDO::ATTR_PERSISTENT but leaves it in the
+	// descriptor, so it ends up in the DSN and libpq rejects it
+	// ("invalid connection option"). Pass it only as the PDO option.
+	if (!empty($descriptor['persistent'])) {
+		$descriptor['options'][PDO::ATTR_PERSISTENT] = true;
+	}
+	unset($descriptor['adapter'], $descriptor['persistent']);
 	return new Postgresql($descriptor);
 });
 
