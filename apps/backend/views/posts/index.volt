@@ -8,7 +8,7 @@
 		<!-- end: sidebar -->
 		<section role="main" class="content-body">
 			<header class="page-header">
-				<a href="/admin/posts{% if page.current > 1 %}/index/page:{{ page.current }}{% endif %}"><h2>Konten</h2></a>
+				<a href="/admin/posts"><h2>Konten</h2></a>
 				<div class="right-wrapper pull-right">
 					<ol class="breadcrumbs">
 						<li><a href="/admin"><i class="fa fa-home"></i></a></li>

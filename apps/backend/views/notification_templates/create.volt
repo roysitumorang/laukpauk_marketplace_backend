@@ -24,7 +24,7 @@
 			</header>
 			<div class="panel-body">
 				<!-- Content //-->
-				{{ partial('partials/form_notification_template', ['action': '/admin/notification_templates/create', 'notification_template': notification_template]) }}
+				{{ partial('partials/form_notification_template', ['action': '/admin/notification_templates/create', 'notificationTemplate': notificationTemplate]) }}
 				<!-- eof Content //-->
 			</div>
 			<!-- end: page -->

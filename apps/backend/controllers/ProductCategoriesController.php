@@ -2,41 +2,43 @@
 
 namespace Application\Backend\Controllers;
 
+use Application\Models\Product;
 use Application\Models\ProductCategory;
 use Ds\Set;
 use Exception;
 use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class ProductCategoriesController extends ControllerBase {
+	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
 		$this->view->menu = $this->_menu('Products');
 	}
 
 	function indexAction() {
-		$limit        = $this->config->per_page;
-		$current_page = $this->dispatcher->getParam('page', 'int') ?: 1;
-		$offset       = ($current_page - 1) * $limit;
-		$keyword      = $this->dispatcher->getParam('keyword');
-		$builder      = $this->modelsManager->createBuilder()
+		$limit       = $this->config->perPage;
+		$currentPage = $this->dispatcher->getParam('page', 'int') ?: 1;
+		$offset      = ($currentPage - 1) * $limit;
+		$keyword     = $this->dispatcher->getParam('keyword');
+		$builder     = $this->modelsManager->createBuilder()
 			->columns([
 				'a.id',
 				'a.name',
-				'permalink'      => 'a.permalink',
-				'picture'        => 'a.picture',
-				'published'      => 'a.published',
-				'description'    => 'a.description',
-				'meta_title'     => 'a.meta_title',
-				'meta_desc'      => 'a.meta_desc',
-				'meta_keyword'   => 'a.meta_keyword',
-				'created_by'     => 'a.created_by',
-				'created_at'     => 'a.created_at',
-				'updated_by'     => 'a.updated_by',
-				'updated_at'     => 'a.updated_at',
-				'total_products' => 'COUNT(DISTINCT b.id)',
+				'permalink'     => 'a.permalink',
+				'picture'       => 'a.picture',
+				'published'     => 'a.published',
+				'description'   => 'a.description',
+				'metaTitle'     => 'a.metaTitle',
+				'metaDesc'      => 'a.metaDesc',
+				'metaKeyword'   => 'a.metaKeyword',
+				'createdBy'     => 'a.createdBy',
+				'createdAt'     => 'a.createdAt',
+				'updatedBy'     => 'a.updatedBy',
+				'updatedAt'     => 'a.updatedAt',
+				'totalProducts' => 'COUNT(DISTINCT b.id)',
 			])
-			->from(['a' => 'Application\Models\ProductCategory'])
-			->leftJoin('Application\Models\Product', 'a.id = b.product_category_id', 'b')
+			->from(['a' => ProductCategory::class])
+			->leftJoin(Product::class, 'a.id = b.productCategoryId', 'b')
 			->groupBy('a.id')
 			->orderBy('a.name ASC');
 		if ($keyword) {
@@ -45,7 +47,7 @@ class ProductCategoriesController extends ControllerBase {
 		$paginator = new QueryBuilder([
 			'builder' => $builder,
 			'limit'   => $limit,
-			'page'    => $current_page,
+			'page'    => $currentPage,
 		]);
 		$page       = $paginator->paginate();
 		$pages      = $this->_setPaginationRange($page);
@@ -60,13 +62,13 @@ class ProductCategoriesController extends ControllerBase {
 		$this->view->page       = $page;
 		$this->view->pages      = $pages;
 		$this->view->categories = $categories;
-		$this->_prepare_datas();
+		$this->_prepareDatas();
 	}
 
 	function createAction() {
 		$category = new ProductCategory;
 		if ($this->request->isPost()) {
-			$this->_set_model_attributes($category);
+			$this->_setModelAttributes($category);
 			if ($category->validation() && $category->create()) {
 				$this->flashSession->success('Penambahan kategori berhasil.');
 				return $this->response->redirect('/admin/product_categories');
@@ -76,7 +78,7 @@ class ProductCategoriesController extends ControllerBase {
 				$this->flashSession->error($error);
 			}
 		}
-		$this->_prepare_datas($category);
+		$this->_prepareDatas($category);
 	}
 
 	function updateAction($id) {
@@ -85,12 +87,12 @@ class ProductCategoriesController extends ControllerBase {
 			$this->flashSession->error('Kategori tidak ditemukan.');
 			return $this->dispatcher->forward(['controller' => 'product_categories', 'action' => 'index']);
 		}
-		$old_name = $category->name;
+		$oldName = $category->name;
 		$category->thumbnail = $category->thumbnail(120);
 		if ($this->request->isPost()) {
-			$this->_set_model_attributes($category);
+			$this->_setModelAttributes($category);
 			if ($category->validation() && $category->update()) {
-				$old_name != $category->name && $this->db->execute("UPDATE products a SET keywords = TO_TSVECTOR('simple', b.name || ' ' || a.name) FROM product_categories b WHERE a.product_category_id = b.id AND b.id = ?", [$category->id]);
+				$oldName != $category->name && $this->db->execute("UPDATE products a SET keywords = TO_TSVECTOR('simple', b.name || ' ' || a.name) FROM product_categories b WHERE a.product_category_id = b.id AND b.id = ?", [$category->id]);
 				$this->flashSession->success('Update kategori berhasil.');
 				return $this->response->redirect("/admin/product_categories/{$category->id}/update");
 			}
@@ -99,7 +101,7 @@ class ProductCategoriesController extends ControllerBase {
 				$this->flashSession->error($error);
 			}
 		}
-		$this->_prepare_datas($category);
+		$this->_prepareDatas($category);
 	}
 
 	function toggleStatusAction($id) {
@@ -131,16 +133,15 @@ class ProductCategoriesController extends ControllerBase {
 			$this->flashSession->success('Kategori berhasil dihapus');
 		} catch (Exception $e) {
 			$this->flashSession->error($e->getMessage());
-		} finally {
-			return $this->response->redirect('/admin/product_categories');
 		}
+		return $this->response->redirect('/admin/product_categories');
 	}
 
-	private function _prepare_datas(?ProductCategory $category = null) {
+	private function _prepareDatas(?ProductCategory $category = null) {
 		$this->view->category = $category;
 	}
 
-	private function _set_model_attributes(&$category) {
+	private function _setModelAttributes(&$category) {
 		$category->setName($this->request->getPost('name'));
 		$category->setNewPermalink($this->request->getPost('new_permalink'));
 		$category->setPublished($this->request->getPost('published'));
@@ -148,6 +149,6 @@ class ProductCategoriesController extends ControllerBase {
 		$category->setMetaTitle($this->request->getPost('meta_title'));
 		$category->setMetaDesc($this->request->getPost('meta_desc'));
 		$category->setMetaKeyword($this->request->getPost('meta_keyword'));
-		$category->setNewPicture($_FILES['picture']);
+		$category->setNewPicture($_FILES['picture'] ?? null);
 	}
 }

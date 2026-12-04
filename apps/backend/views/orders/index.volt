@@ -8,11 +8,11 @@
 		<!-- end: sidebar -->
 		<section role="main" class="content-body">
 			<header class="page-header">
-				<a href="/admin/orders/index{% if from %}/from:{{ from }}{% endif %}{% if to %}/to:{{ to }}{% endif %}{% if code %}/code:{{ code }}{% endif %}{% if current_status %}/status:{{ current_status }}{% endif %}{% if mobile_phone %}/mobile_phone:{{ mobile_phone }}{% endif %}{% if pagination.current > 1 %}/page:{{ pagination.current }}{% endif %}"><h2>Order List</h2></a>
+				<a href="/admin/orders/index{% if from %}/from:{{ from }}{% endif %}{% if to %}/to:{{ to }}{% endif %}{% if code %}/code:{{ code }}{% endif %}{% if currentStatus %}/status:{{ currentStatus }}{% endif %}{% if mobilePhone %}/mobile_phone:{{ mobilePhone }}{% endif %}{% if pagination.current > 1 %}/page:{{ pagination.current }}{% endif %}"><h2>Order List</h2></a>
 				<div class="right-wrapper pull-right">
 					<ol class="breadcrumbs">
 						<li><a href="/admin"><i class="fa fa-home"></i></a></li>
-						<li><span><a href="/admin/orders/index{% if from %}/from:{{ from }}{% endif %}{% if to %}/to:{{ to }}{% endif %}{% if code %}/code:{{ code }}{% endif %}{% if current_status %}/status:{{ current_status }}{% endif %}{% if mobile_phone %}/mobile_phone:{{ mobile_phone }}{% endif %}{% if pagination.current > 1 %}/page:{{ pagination.current }}{% endif %}"">Order List</a></span></li>
+						<li><span><a href="/admin/orders/index{% if from %}/from:{{ from }}{% endif %}{% if to %}/to:{{ to }}{% endif %}{% if code %}/code:{{ code }}{% endif %}{% if currentStatus %}/status:{{ currentStatus }}{% endif %}{% if mobilePhone %}/mobile_phone:{{ mobilePhone }}{% endif %}{% if pagination.current > 1 %}/page:{{ pagination.current }}{% endif %}"">Order List</a></span></li>
 					</ol>
 					<a class="sidebar-right-toggle" data-open="sidebar-right"><i class="fa fa-chevron-left"></i></a>
 				</div>
@@ -24,28 +24,28 @@
 			<div class="panel-body">
 				<!-- Content //-->
 				{{ flashSession.output() }}
-				{{ form_legacy('/admin/orders/index', 'method': 'GET', 'id': 'search') }}
+				{{ tag.form(['action': '/admin/orders/index', 'method': 'GET', 'id': 'search']) }}
 					<table class="table table-striped">
 						<tr>
 							<td>
 								<i class="fa fa-calendar"></i> Dari Tanggal :<br>
-								{{ text_field('from', 'value': from, 'data-plugin-datepicker': true, 'data-date-format': 'yyyy-mm-dd', 'class': 'form form-control text-center date', 'size': '10', 'placeholder': 'Dari Tanggal') }}
+								{{ tag.inputText('from', from, ['data-plugin-datepicker': true, 'data-date-format': 'yyyy-mm-dd', 'class': 'form form-control text-center date', 'size': '10', 'placeholder': 'Dari Tanggal']) }}
 							</td>
 							<td>
 								<i class="fa fa-calendar"></i> Sampai Tanggal :<br>
-								{{ text_field('to', 'value': to, 'data-plugin-datepicker': true, 'data-date-format': 'yyyy-mm-dd', 'class': 'form form-control text-center date', 'size': '10', 'placeholder': 'Sampai Tanggal') }}
+								{{ tag.inputText('to', to, ['data-plugin-datepicker': true, 'data-date-format': 'yyyy-mm-dd', 'class': 'form form-control text-center date', 'size': '10', 'placeholder': 'Sampai Tanggal']) }}
 							</td>
 							<td>
 								<i class="fa fa-id-badge"></i> Nomor Order :<br>
-								{{ text_field('code', 'value': code, 'class': 'form form-control text-center', 'size': 6, 'placeholder': 'Nomor Order') }}
+								{{ tag.inputText('code', code, ['class': 'form form-control text-center', 'size': 6, 'placeholder': 'Nomor Order']) }}
 							</td>
 							<td>
 								<i class="fa fa-tag"></i> Status :<br>
-								{{ select_static(['status', order_status, 'value': current_status, 'useEmpty': true, 'emptyText': '- Semua -', 'emptyValue': '']) }}
+								{{ tag.selectField('status', orderStatus, currentStatus, [], null, '- Semua -') }}
 							</td>
 							<td>
 								<i class="fa fa-mobile"></i> HP Merchant :<br>
-								{{ text_field('mobile_phone', 'value': mobile_phone, 'class': 'form form-control text-center', 'size': 6, 'placeholder': 'HP Merchant') }}
+								{{ tag.inputText('mobile_phone', mobilePhone, ['class': 'form form-control text-center', 'size': 6, 'placeholder': 'HP Merchant']) }}
 							</td>
 							<td>
 								<br>
@@ -53,12 +53,12 @@
 							</td>
 						</tr>
 					</table>
-				{{ endForm() }}
+				{{ tag.close('form') }}
 				<table class="table table-striped">
 					<tr>
-						<td class="text-center"><b>Total Order : {{ pagination.total_items }}</b></td>
-						<td class="text-center"><b>Total Tagihan : Rp. {{ total_final_bill | number_format }}</b></td>
-						<td class="text-center"><b>Total Biaya Admin : Rp. {{ total_admin_fee | number_format }}</b></td>
+						<td class="text-center"><b>Total Order : {{ pagination.totalItems }}</b></td>
+						<td class="text-center"><b>Total Tagihan : Rp. {{ totalFinalBill | number_format }}</b></td>
+						<td class="text-center"><b>Total Biaya Admin : Rp. {{ totalAdminFee | number_format }}</b></td>
 					</tr>
 				</table>
 				<table class="table table-striped">
@@ -80,7 +80,7 @@
 							<td class="text-nowrap" style="background:#{% if order.status == 0 %}FFCCCC{% elseif order.status == 1 %}CCFFCC{% elseif order.status == -1 %}FF0000;color:#FFFFFF{% endif %}">
 								<strong>
 									#{{ order.code }}<br>
-									<i class="fa fa-calendar"></i> {{ order.created_at | datetime }}
+									<i class="fa fa-calendar"></i> {{ order.createdAt | datetime }}
 								</strong>
 							</td>
 							<td class="text-nowrap">
@@ -95,23 +95,23 @@
 								</strong>
 								<br>
 								<strong><i class="fa fa-calendar-o"></i> </strong>
-								{{ order.scheduled_delivery | datetime }}
+								{{ order.scheduledDelivery | datetime }}
 								<br>
 								<strong><i class="fa fa-calendar-check-o"></i> </strong>
-								{% if order.status == 1 %}{{ order.actual_delivery | datetime }}{% else %}-{% endif %}
+								{% if order.status == 1 %}{{ order.actualDelivery | datetime }}{% else %}-{% endif %}
 							</td>
 							<td>
 								<i class="fa fa-user"></i> {{ order.name }}<br>
-								<i class="fa fa-mobile"></i>&nbsp;{{ order.buyer_phone }}
+								<i class="fa fa-mobile"></i>&nbsp;{{ order.buyerPhone }}
 							</td>
 							<td>
-								<i class="fa fa-user"></i> {% if order.merchant_company %}{{ order.merchant_company }}{% else %}{{ order.merchant_name }}{% endif %}<br>
-								<i class="fa fa-mobile"></i>&nbsp;{{ order.merchant_phone }}
+								<i class="fa fa-user"></i> {% if order.merchantCompany %}{{ order.merchantCompany }}{% else %}{{ order.merchantName }}{% endif %}<br>
+								<i class="fa fa-mobile"></i>&nbsp;{{ order.merchantPhone }}
 							</td>
 							<td>
-								<i class="fa fa-shopping-bag"></i> Rp. {{ order.final_bill | number_format }}
+								<i class="fa fa-shopping-bag"></i> Rp. {{ order.finalBill | number_format }}
 								<br>
-								<i class="fa fa-check-square"></i> {% if order.admin_fee %}Rp. {{ order.admin_fee | number_format }}{% else %}-{% endif %}
+								<i class="fa fa-check-square"></i> {% if order.adminFee %}Rp. {{ order.adminFee | number_format }}{% else %}-{% endif %}
 							</td>
 							<td>
 								<a href="/admin/orders/{{ order.code }}" title="Detail"><i class="fa fa-external-link fa-2x"></i></a>
@@ -132,7 +132,7 @@
 							{% if i == pagination.current %}
 								<b>{{ i }}</b>
 							{% else %}
-								<a href="/admin/orders/index{% if from %}/from:{{ from }}{% endif %}{% if to %}/to:{{ to }}{% endif %}{% if code %}/code:{{ code }}{% endif %}{% if current_status %}/status:{{ current_status }}{% endif %}{% if mobile_phone %}/mobile_phone:{{ mobile_phone }}{% endif %}{% if i > 1 %}/page:{{ i }}{% endif %}">{{ i }}</a>
+								<a href="/admin/orders/index{% if from %}/from:{{ from }}{% endif %}{% if to %}/to:{{ to }}{% endif %}{% if code %}/code:{{ code }}{% endif %}{% if currentStatus %}/status:{{ currentStatus }}{% endif %}{% if mobilePhone %}/mobile_phone:{{ mobilePhone }}{% endif %}{% if i > 1 %}/page:{{ i }}{% endif %}">{{ i }}</a>
 							{% endif %}
 						{% endfor %}
 					</p>

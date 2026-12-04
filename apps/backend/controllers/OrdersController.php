@@ -12,49 +12,50 @@ use Phalcon\Db\Enum as Db;
 use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class OrdersController extends ControllerBase {
+	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
 		$this->view->menu = $this->_menu('Order');
 	}
 
 	function indexAction() {
-		$orders         = [];
-		$limit          = $this->config->per_page;
-		$current_page   = $this->dispatcher->getParam('page', 'int', 1);
-		$offset         = ($current_page - 1) * $limit;
-		$parameters     = [];
-		$conditions     = [];
-		$from           = null;
-		$to             = null;
-		$order_status   = Order::STATUS;
-		$current_status = filter_var($this->dispatcher->getParam('status'), FILTER_VALIDATE_INT);
+		$orders        = [];
+		$limit         = $this->config->perPage;
+		$currentPage   = $this->dispatcher->getParam('page', 'int', 1);
+		$offset        = ($currentPage - 1) * $limit;
+		$parameters    = [];
+		$conditions    = [];
+		$from          = null;
+		$to            = null;
+		$orderStatus   = Order::STATUS;
+		$currentStatus = filter_var($this->dispatcher->getParam('status'), FILTER_VALIDATE_INT);
 		if ($date = $this->dispatcher->getParam('from')) {
 			try {
-				$from         = (new DateTimeImmutable($date))->format('Y-m-d');
-				$conditions[] = "DATE(a.created_at) >= '{$from}'";
-			} catch (\Exception $e) {
+				$from         = new DateTimeImmutable($date)->format('Y-m-d');
+				$conditions[] = "DATE(a.createdAt) >= '{$from}'";
+			} catch (\Exception) {
 				$from = null;
 			}
 		}
 		if ($date = $this->dispatcher->getParam('to')) {
 			try {
-				$to           = (new DateTimeImmutable($date))->format('Y-m-d');
-				$conditions[] = "DATE(a.created_at) <= '{$to}'";
-			} catch (\Exception $e) {
+				$to           = new DateTimeImmutable($date)->format('Y-m-d');
+				$conditions[] = "DATE(a.createdAt) <= '{$to}'";
+			} catch (\Exception) {
 				$to = null;
 			}
 		}
 		if ($code = $this->dispatcher->getParam('code', 'int')) {
 			$conditions[] = "a.code = '{$code}'";
 		}
-		if (is_int($current_status) && array_key_exists($current_status, $order_status)) {
-			$conditions[] = "a.status = {$current_status}";
+		if (is_int($currentStatus) && array_key_exists($currentStatus, $orderStatus)) {
+			$conditions[] = "a.status = {$currentStatus}";
 		}
 		if ($conditions) {
 			$parameters[] = implode(' AND ', $conditions);
 		}
-		if ($mobile_phone = $this->dispatcher->getParam('mobile_phone')) {
-			$conditions[] = "b.mobile_phone = '{$mobile_phone}'";
+		if ($mobilePhone = $this->dispatcher->getParam('mobile_phone')) {
+			$conditions[] = "b.mobilePhone = '{$mobilePhone}'";
 		}
 		$parameters['order'] = 'a.id DESC';
 		$builder             = $this->modelsManager->createBuilder()
@@ -64,55 +65,61 @@ class OrdersController extends ControllerBase {
 				'a.name',
 				'a.email',
 				'a.address',
-				'a.village_id',
-				'buyer_phone'      => 'a.mobile_phone',
-				'merchant_name'    => 'b.name',
-				'merchant_company' => 'b.company',
-				'merchant_phone'   => 'b.mobile_phone',
+				'a.villageId',
+				'buyerPhone'      => 'a.mobilePhone',
+				'merchantName'    => 'b.name',
+				'merchantCompany' => 'b.company',
+				'merchantPhone'   => 'b.mobilePhone',
 				'a.status',
-				'a.final_bill',
-				'a.merchant_id',
-				'a.buyer_id',
-				'a.admin_fee',
-				'a.original_bill',
-				'a.ip_address',
-				'a.coupon_id',
-				'a.scheduled_delivery',
-				'a.actual_delivery',
+				'a.finalBill',
+				'a.merchantId',
+				'a.buyerId',
+				'a.adminFee',
+				'a.originalBill',
+				'a.ipAddress',
+				'a.couponId',
+				'a.scheduledDelivery',
+				'a.actualDelivery',
 				'a.note',
-				'a.created_at',
+				'a.createdAt',
 			])
 			->addFrom(Order::class, 'a')
-			->join(User::class, 'a.merchant_id = b.id', 'b')
+			->join(User::class, 'a.merchantId = b.id', 'b')
 			->orderBy($parameters['order']);
 		if ($conditions) {
 			$builder->where(implode(' AND ', $conditions));
 		}
-		$pagination = (new QueryBuilder([
+		$pagination = new QueryBuilder([
 			'builder' => $builder,
 			'limit'   => $limit,
-			'page'    => $current_page,
-		]))->paginate();
+			'page'    => $currentPage,
+		])->paginate();
 		foreach ($pagination->items as $item) {
 			$item->writeAttribute('rank', ++$offset);
 			$orders[] = $item;
 		}
+		$totals = $this->modelsManager->createBuilder()
+			->columns(['finalBill' => 'SUM(a.finalBill)', 'adminFee' => 'SUM(a.adminFee)'])
+			->from(['a' => Order::class])
+			->where($parameters[0] ?? '')
+			->getQuery()
+			->getSingleResult();
 		$this->view->setVars([
-			'orders'                 => $orders,
-			'pages'                  => $this->_setPaginationRange($pagination),
-			'pagination'             => $pagination,
-			'from'                   => $from,
-			'to'                     => $to,
-			'order_status'           => $order_status,
-			'current_status'         => $current_status,
-			'code'                   => $code,
-			'mobile_phone'           => $mobile_phone,
-			'total_final_bill'       => $this->db->fetchColumn('SELECT SUM(a.final_bill) FROM orders a' . (isset($parameters[0]) ? " WHERE {$parameters[0]}" : '')) ?? 0,
-			'total_admin_fee'        => $this->db->fetchColumn('SELECT SUM(a.admin_fee) FROM orders a' . (isset($parameters[0]) ? " WHERE {$parameters[0]}" : '')) ?? 0,
-			'total_orders'           => $this->db->fetchColumn('SELECT COUNT(1) FROM orders'),
-			'pending_orders'         => $this->db->fetchOne('SELECT COUNT(1) AS total, COALESCE(SUM(final_bill), 0) AS bill FROM orders WHERE status = 0'),
-			'completed_orders'       => $this->db->fetchOne('SELECT COUNT(1) AS total, COALESCE(SUM(final_bill), 0) AS bill FROM orders WHERE status = 1'),
-			'total_cancelled_orders' => $this->db->fetchColumn('SELECT COUNT(1) FROM orders WHERE status = -1'),
+			'orders'               => $orders,
+			'pages'                => $this->_setPaginationRange($pagination),
+			'pagination'           => $pagination,
+			'from'                 => $from,
+			'to'                   => $to,
+			'orderStatus'          => $orderStatus,
+			'currentStatus'        => $currentStatus,
+			'code'                 => $code,
+			'mobilePhone'          => $mobilePhone,
+			'totalFinalBill'       => $totals->finalBill ?? 0,
+			'totalAdminFee'        => $totals->adminFee ?? 0,
+			'totalOrders'          => $this->db->fetchColumn('SELECT COUNT(1) FROM orders'),
+			'pendingOrders'        => $this->db->fetchOne('SELECT COUNT(1) AS total, COALESCE(SUM(final_bill), 0) AS bill FROM orders WHERE status = 0'),
+			'completedOrders'      => $this->db->fetchOne('SELECT COUNT(1) AS total, COALESCE(SUM(final_bill), 0) AS bill FROM orders WHERE status = 1'),
+			'totalCancelledOrders' => $this->db->fetchColumn('SELECT COUNT(1) FROM orders WHERE status = -1'),
 		]);
 	}
 
@@ -124,7 +131,7 @@ class OrdersController extends ControllerBase {
 		$order->writeAttribute('status', Order::STATUS[$order->status]);
 		$this->view->setVars([
 			'order'   => $order,
-			'village' => Village::findFirst($order->village_id),
+			'village' => Village::findFirst($order->villageId),
 		]);
 	}
 
@@ -161,36 +168,37 @@ class OrdersController extends ControllerBase {
 	}
 
 	function createAction() {
-		if (!($buyer_id = $this->dispatcher->getParam('buyer_id', 'int')) || !($buyer = User::findFirst(['status = 1 AND role_id = ?0 AND id = ?1', 'bind' => [Role::BUYER, $buyer_id]]))) {
+		if (!($buyerId = $this->dispatcher->getParam('buyer_id', 'int')) || !($buyer = User::findFirst(['status = 1 AND roleId = ?0 AND id = ?1', 'bind' => [Role::BUYER, $buyerId]]))) {
 			$this->flashSession->error('Pembeli tidak ditemukan.');
 			return $this->response->redirect('/admin/orders');
 		}
 		if ($this->session->has('order')) {
-			$new_order = unserialize($this->session->get('order'));
-			if ($new_order->hasKey('buyer_id') && $new_order->get('buyer_id') != $buyer->id) {
-				$new_order->get('cart')->clear();
+			$newOrder = unserialize($this->session->get('order'));
+			if ($newOrder->hasKey('buyer_id') && $newOrder->get('buyer_id') != $buyer->id) {
+				$newOrder->get('cart')->clear();
 			}
 		} else {
-			$new_order = new Map;
-			$new_order->put('buyer_id', $buyer->id);
-			$new_order->put('cart', new Map);
+			$newOrder = new Map;
+			$newOrder->put('buyer_id', $buyer->id);
+			$newOrder->put('cart', new Map);
 		}
 		if ($this->request->isPost()) {
+			$transaction = null;
 			try {
-				if ($new_order->get('cart')->isEmpty()) {
+				if ($newOrder->get('cart')->isEmpty()) {
 					throw new \Exception('Keranjang belanja masih kosong!');
 				}
-				$orders           = [];
-				$total            = 0;
-				$coupon           = null;
-				$discount         = 0;
-				$minimum_purchase = Setting::findFirstByName('minimum_purchase')->value;
+				$orders          = [];
+				$total           = 0;
+				$coupon          = null;
+				$discount        = 0;
+				$minimumPurchase = Setting::findFirstByName('minimum_purchase')->value;
 				try {
-					$scheduled_delivery = new DateTime($new_order->get('scheduled_delivery'), $this->currentDatetime->getTimezone());
-				} catch (\Exception $ex) {
+					$scheduledDelivery = new DateTime($newOrder->get('scheduled_delivery'), $this->currentDatetime->getTimezone());
+				} catch (\Exception) {
 					throw new \Exception('Tanggal/jam pengantaran tidak valid!');
 				}
-				if ($new_order->hasKey('coupon_id')) {
+				if ($newOrder->hasKey('coupon_id')) {
 					$params = [<<<QUERY
 						SELECT
 							a.id,
@@ -219,7 +227,7 @@ QUERY
 						$buyer->id,
 						$this->currentDatetime->format('Y-m-d'),
 						$this->currentDatetime->format('Y-m-d'),
-						$new_order->get('coupon_id'),
+						$newOrder->get('coupon_id'),
 					];
 					$coupon = $this->db->fetchOne(array_shift($params), Db::FETCH_OBJ, $params);
 					if (!$coupon) {
@@ -230,7 +238,7 @@ QUERY
 						throw new \Exception('Voucher cuma berlaku untuk sekali pemakaian!');
 					}
 				}
-				foreach ($new_order->get('cart') as $merchant_id => $items) {
+				foreach ($newOrder->get('cart') as $merchantId => $items) {
 					$params = [<<<QUERY
 						SELECT
 							a.id,
@@ -246,58 +254,59 @@ QUERY
 							a.id = ? AND
 							b.village_id = ?
 QUERY
-						, Role::MERCHANT, $merchant_id, $buyer->village_id];
+						, Role::MERCHANT, $merchantId, $buyer->villageId];
 					$merchant = $this->db->fetchOne(array_shift($params), Db::FETCH_OBJ, $params);
 					if (!$merchant) {
 						throw new \Exception('Merchant tidak valid!');
 					}
-					$order                     = new Order;
-					$order_products            = [];
-					$order->merchant_id        = $merchant->id;
-					$order->name               = $buyer->name;
-					$order->mobile_phone       = $buyer->mobile_phone;
-					$order->address            = $this->request->getPost('address');
-					$order->village_id         = $buyer->village_id;
-					$order->subdistrict_id     = $buyer->subdistrict_id;
-					$order->original_bill      = 0;
-					$order->scheduled_delivery = $scheduled_delivery->format('Y-m-d H:i:s');
-					$order->note               = null;
-					$order->buyer_id           = $buyer->id;
-					$order->created_by         = $this->currentUser->id;
-					$order->setTransaction($this->transactionManager->get());
-					foreach ($items as $user_product_id => $quantity) {
-						$product = $this->db->fetchOne('SELECT b.id, b.name, b.stock_unit, a.price, a.stock FROM user_product a JOIN products b ON a.product_id = b.id WHERE a.published = 1 AND b.published = 1 AND a.price > 0 AND a.stock > 0 AND a.user_id = ? AND a.id = ?', Db::FETCH_OBJ, [$merchant->id, $user_product_id]);
+					$order                      = new Order;
+					$orderProducts              = [];
+					$order->merchantId          = $merchant->id;
+					$order->name                = $buyer->name;
+					$order->mobilePhone         = $buyer->mobilePhone;
+					$order->address             = $this->request->getPost('address');
+					$order->villageId           = $buyer->villageId;
+					$order->subdistrictId       = $buyer->subdistrictId;
+					$order->originalBill        = 0;
+					$order->scheduledDelivery   = $scheduledDelivery->format('Y-m-d H:i:s');
+					$order->note                = null;
+					$order->buyerId             = $buyer->id;
+					$order->createdBy           = $this->currentUser->id;
+					$transaction              ??= $this->transactionManager->get();
+					$order->setTransaction($transaction);
+					foreach ($items as $userProductId => $quantity) {
+						$product = $this->db->fetchOne('SELECT b.id, b.name, b.stock_unit, a.price, a.stock FROM user_product a JOIN products b ON a.product_id = b.id WHERE a.published = 1 AND b.published = 1 AND a.price > 0 AND a.stock > 0 AND a.user_id = ? AND a.id = ?', Db::FETCH_OBJ, [$merchant->id, $userProductId]);
 						if (!$product) {
 							throw new \Exception('Produk tidak valid!');
 						}
-						$order_product             = new OrderProduct;
-						$order_product->product_id = $product->id;
-						$order_product->name       = $product->name;
-						$order_product->price      = $product->price;
-						$order_product->stock_unit = $product->stock_unit;
-						$order_product->quantity   = min(max($quantity, 0), $product->stock);
-						$order_product->created_by = $this->currentUser->id;
-						$order->original_bill     += $order_product->quantity * $product->price;
-						$order_products[]          = $order_product;
+						$orderProduct             = new OrderProduct;
+						$orderProduct->productId  = $product->id;
+						$orderProduct->name       = $product->name;
+						$orderProduct->price      = $product->price;
+						$orderProduct->stockUnit  = $product->stock_unit;
+						$orderProduct->quantity   = min(max($quantity, 0), $product->stock);
+						$orderProduct->createdBy  = $this->currentUser->id;
+						$order->originalBill     += $orderProduct->quantity * $product->price;
+						$orderProducts[]          = $orderProduct;
 					}
-					if ($order->original_bill < $merchant->minimum_purchase) {
+					if ($order->originalBill < $merchant->minimum_purchase) {
 						throw new \Exception('Belanja di ' . $merchant->company . ' minimal Rp. ' . number_format($merchant->minimum_purchase) . ' untuk dapat diproses!');
 					}
-					$order->final_bill    = $order->original_bill;
+					$order->finalBill     = $order->originalBill;
 					$order->discount      = 0;
-					$order->shipping_cost = $merchant->shipping_cost;
-					$order->orderProducts = $order_products;
+					$order->shippingCost  = $merchant->shipping_cost;
+					$order->orderProducts = $orderProducts;
 					if (!$order->validation()) {
 						foreach ($order->getMessages() as $error) {
 							$this->flashSession->error($error);
 						}
 						throw new \Exception('Order tidak valid!');
 					}
-					$total   += $order->final_bill;
-					$orders[] = $order;
+					$total    += $order->finalBill;
+					$orders[]  = $order;
 				}
-				if ($total < $minimum_purchase) {
-					throw new \Exception('Belanja minimal Rp. ' . number_format($minimum_purchase) . ' untuk dapat diproses!');
+				if ($total < $minimumPurchase) {
+					throw new \Exception('Belanja minimal Rp. ' . number_format($minimumPurchase) . ' untuk dapat diproses!');
 				}
 				if ($coupon) {
 					if ($total < $coupon->minimum_purchase) {
@@ -307,12 +316,14 @@ QUERY
 				}
 				foreach ($orders as $order) {
 					if ($discount) {
-						$order->coupon_id = $coupon->id;
+						$order->couponId = $coupon->id;
 					}
-					$order->discount   = min($order->final_bill, $discount);
-					$order->final_bill = $order->final_bill - $order->discount + $order->shipping_cost;
-					$discount          = max($discount - $order->discount, 0);
-					$order->create();
+					$order->discount  = min($order->finalBill, $discount);
+					$order->finalBill = $order->finalBill - $order->discount + $order->shippingCost;
+					$discount         = max($discount - $order->discount, 0);
+					if (!$order->create()) {
+						throw new \Exception(implode(' ', array_map(strval(...), $order->getMessages())) ?: 'Order gagal disimpan!');
+					}
 				}
 				$params = [];
 				if ($buyer->name != $this->request->getPost('name')) {
@@ -324,69 +335,74 @@ QUERY
 				if ($params) {
 					$buyer->assign($params)->update();
 				}
+				// the orders were saved in one transaction; without a commit it is rolled back when the request ends
+				$transaction?->commit();
 				$this->flashSession->success('Order berhasil ditambah!');
 				return $this->response->redirect('/admin/orders');
 			} catch (\Exception $e) {
+				if ($transaction?->isValid()) {
+					$transaction->rollback();
+				}
 				$this->flashSession->error($e->getMessage());
 			}
 		}
-		$order                = new Order;
-		$order->original_bill = 0;
-		$order->shipping_cost = 0;
-		$order->discount      = 0;
-		$order->final_bill    = 0;
-		$order_products       = [];
-		$delivery_datetimes   = [];
-		$coupons              = [];
-		$product_categories   = [];
-		$product_category_id  = $this->dispatcher->getParam('product_category_id', 'int');
-		$keyword              = $this->dispatcher->getParam('keyword');
-		$current_page         = $this->dispatcher->getParam('page', 'int', 1);
-		$limit                = 15;
-		$products             = [];
-		$result               = $this->db->query("SELECT a.id, a.name, COUNT(b.id) AS total_products FROM product_categories a LEFT JOIN products b ON a.id = b.product_category_id GROUP BY a.id ORDER BY a.name");
+		$order               = new Order;
+		$order->originalBill = 0;
+		$order->shippingCost = 0;
+		$order->discount     = 0;
+		$order->finalBill    = 0;
+		$orderProducts       = [];
+		$deliveryDatetimes   = [];
+		$coupons             = [];
+		$productCategories   = [];
+		$productCategoryId   = $this->dispatcher->getParam('product_category_id', 'int');
+		$keyword             = $this->dispatcher->getParam('keyword');
+		$currentPage         = $this->dispatcher->getParam('page', 'int', 1);
+		$limit               = 15;
+		$products            = [];
+		$result              = $this->db->query("SELECT a.id, a.name, COUNT(b.id) AS total_products FROM product_categories a LEFT JOIN products b ON a.id = b.product_category_id GROUP BY a.id ORDER BY a.name");
 		$builder             = $this->modelsManager->createBuilder()
 			->columns([
 				'b.id',
 				'a.name',
-				'a.stock_unit',
+				'a.stockUnit',
 				'a.picture',
 				'a.thumbnails',
 				'b.price',
 				'b.stock',
 				'c.company',
-				'c.mobile_phone',
+				'c.mobilePhone',
 				'c.address',
 			])
 			->from(['a' => Product::class])
-			->join(UserProduct::class, 'a.id = b.product_id', 'b')
-			->join(User::class, 'b.user_id = c.id', 'c')
-			->join(CoverageArea::class, 'c.id = d.user_id', 'd')
-			->where("d.village_id = {$buyer->village_id}")
+			->join(UserProduct::class, 'a.id = b.productId', 'b')
+			->join(User::class, 'b.userId = c.id', 'c')
+			->join(CoverageArea::class, 'c.id = d.userId', 'd')
+			->where("d.villageId = {$buyer->villageId}")
 			->andWhere('a.published = 1')
 			->andWhere('b.published = 1')
 			->andWhere('b.price > 0')
 			->andWhere('b.stock > 0')
 			->andWhere('c.status = 1')
-			->orderBy('a.name, a.stock_unit, c.company');
+			->orderBy('a.name, a.stockUnit, c.company');
 		$result->setFetchMode(Db::FETCH_OBJ);
 		while ($row = $result->fetch()) {
-			$product_categories[$row->id] = $row->name . ' (' . $row->total_products . ')';
+			$productCategories[$row->id] = $row->name . ' (' . $row->total_products . ')';
 		}
-		if ($product_category_id) {
-			$builder->andWhere("a.product_category_id = {$product_category_id}");
+		if ($productCategoryId) {
+			$builder->andWhere("a.productCategoryId = {$productCategoryId}");
 		}
 		if ($keyword) {
 			$builder->andWhere("a.name ILIKE '%{$keyword}%'");
 		}
-		if (!$new_order->get('cart')->isEmpty()) {
-			$shipping_costs   = [];
-			$current_datetime = new DateTime($this->currentDatetime->format('c'));
-			$current_hour     = $current_datetime->format('G');
-			$minimum_hour     = $current_hour + ($current_datetime->format('i') > 29 ? 2 : 1);
-			$periods          = new DatePeriod($current_datetime, new DateInterval('P1D'), 1);
-			foreach ($new_order->get('cart') as $merchant_id => $items) {
-				foreach ($items as $user_product_id => $quantity) {
+		if (!$newOrder->get('cart')->isEmpty()) {
+			$shippingCosts   = [];
+			$currentDatetime = new DateTime($this->currentDatetime->format('c'));
+			$currentHour     = $currentDatetime->format('G');
+			$minimumHour     = $currentHour + ($currentDatetime->format('i') > 29 ? 2 : 1);
+			$periods         = new DatePeriod($currentDatetime, new DateInterval('P1D'), 1);
+			foreach ($newOrder->get('cart') as $merchantId => $items) {
+				foreach ($items as $userProductId => $quantity) {
 					$product = $this->db->fetchOne(<<<QUERY
 						SELECT
 							b.id,
@@ -404,31 +420,29 @@ QUERY
 							JOIN users c ON b.user_id = c.id
 							JOIN coverage_area d ON c.id = d.user_id
 						WHERE
-							d.village_id = {$buyer->village_id}
+							d.village_id = {$buyer->villageId}
 							AND a.published = 1
 							AND b.published = 1
 							AND b.price > 0
 							AND b.stock > 0
 							AND c.status = 1
-							AND b.user_id = {$merchant_id}
-							AND b.id = {$user_product_id}
+							AND b.user_id = {$merchantId}
+							AND b.id = {$userProductId}
 QUERY
 						, Db::FETCH_OBJ
 					);
-					$range                 = range(1, min($product->stock, 10));
-					$product->quantities   = array_combine($range, $range);
-					$product->quantity     = min($quantity, $product->stock);
-					$order->original_bill += $product->price * $product->quantity;
-					$order_products[]      = $product;
-					if (!isset($shipping_costs[$merchant_id])) {
-						$shipping_costs[$merchant_id] = $product->shipping_cost;
-					}
+					$range                        = range(1, min($product->stock, 10));
+					$product->quantities          = array_combine($range, $range);
+					$product->quantity            = min($quantity, $product->stock);
+					$order->originalBill         += $product->price * $product->quantity;
+					$orderProducts[]              = $product;
+					$shippingCosts[$merchantId] ??= $product->shipping_cost;
 				}
 				$builder->andWhere('b.id NOT IN(' . $items->keys()->join(',') . ')');
 			}
-			$order->shipping_cost += array_sum(array_values($shipping_costs));
-			$order->final_bill     = $order->original_bill + $order->shipping_cost;
-			if ($new_order->hasKey('coupon_id')) {
+			$order->shippingCost += array_sum(array_values($shippingCosts));
+			$order->finalBill     = $order->originalBill + $order->shippingCost;
+			if ($newOrder->hasKey('coupon_id')) {
 				$params = [<<<QUERY
 					SELECT
 						a.id,
@@ -455,16 +469,16 @@ QUERY
 					$buyer->id,
 					$this->currentDatetime->format('Y-m-d'),
 					$this->currentDatetime->format('Y-m-d'),
-					$new_order->get('coupon_id'),
+					$newOrder->get('coupon_id'),
 				];
 				$coupon = $this->db->fetchOne(array_shift($params), Db::FETCH_OBJ, $params);
 				if ($coupon &&
 					(($coupon->maximum_usage && $coupon->total_usage < $coupon->maximum_usage) &&
 					($coupon->multiple_use || !$coupon->personal_usage < 1) &&
-					($coupon->minimum_purchase && $order->original_bill >= $coupon->minimum_purchase))) {
-					$order->coupon_id   = $coupon->id;
-					$order->discount   += $coupon->discount_type ? $coupon->price_discount : ceil($coupon->price_discount * $order->original_bill / 100.0);
-					$order->final_bill -= $order->discount;
+					($coupon->minimum_purchase && $order->originalBill >= $coupon->minimum_purchase))) {
+					$order->couponId   = $coupon->id;
+					$order->discount  += $coupon->discount_type ? $coupon->price_discount : ceil($coupon->price_discount * $order->originalBill / 100.0);
+					$order->finalBill -= $order->discount;
 				}
 			}
 			$query = <<<QUERY
@@ -491,40 +505,40 @@ QUERY
 					b.name = 'Merchant' AND
 					c.village_id = {$buyer->village->id}
 QUERY
-					. ' AND a.id IN(' . $new_order->get('cart')->keys()->join(',') . ') GROUP BY a.id';
+					. ' AND a.id IN(' . $newOrder->get('cart')->keys()->join(',') . ') GROUP BY a.id';
 			$result = $this->db->query($query);
 			$result->setFetchMode(Db::FETCH_OBJ);
 			while ($item = $result->fetch()) {
-				$delivery_hours = preg_split('/,/', (string) $item->delivery_hours, -1, PREG_SPLIT_NO_EMPTY);
-				if (!$delivery_hours) {
+				$deliveryHours = preg_split('/,/', (string) $item->delivery_hours, -1, PREG_SPLIT_NO_EMPTY);
+				if (!$deliveryHours) {
 					continue;
 				}
-				$delivery_datetimes[$item->id] = [];
+				$deliveryDatetimes[$item->id] = [];
 				foreach ($periods as $date) {
-					if ($date == $current_datetime && $current_hour >= max($delivery_hours)) {
+					if ($date == $currentDatetime && $currentHour >= max($deliveryHours)) {
 						continue;
 					}
-					foreach ($delivery_hours as $hour) {
-						if ($date == $current_datetime && $hour < $minimum_hour) {
+					foreach ($deliveryHours as $hour) {
+						if ($date == $currentDatetime && $hour < $minimumHour) {
 							continue;
 						}
 						$date->setTime($hour, 0);
 						$datetime = $date->format('Y-m-d H:i:s');
-						$delivery_datetimes[$item->id][$datetime] = $datetime;
+						$deliveryDatetimes[$item->id][$datetime] = $datetime;
 					}
 				}
 			}
-			$total_merchants = count(array_keys($delivery_datetimes));
-			if ($total_merchants > 1) {
-				$delivery_datetimes = call_user_func_array('array_intersect', array_values($delivery_datetimes));
+			$totalMerchants = count(array_keys($deliveryDatetimes));
+			if ($totalMerchants > 1) {
+				$deliveryDatetimes = array_intersect(...array_values($deliveryDatetimes));
 			} else {
-				$delivery_datetimes = array_shift($delivery_datetimes) ?? [];
+				$deliveryDatetimes = array_shift($deliveryDatetimes) ?? [];
 			}
-			if (!$new_order->hasKey('scheduled_delivery') || !in_array($new_order->get('scheduled_delivery'), $delivery_datetimes)) {
-				$new_order->put('scheduled_delivery', $delivery_datetimes[0] ?? null);
-				$this->session->set('order', serialize($new_order));
+			if (!$newOrder->hasKey('scheduled_delivery') || !in_array($newOrder->get('scheduled_delivery'), $deliveryDatetimes)) {
+				$newOrder->put('scheduled_delivery', $deliveryDatetimes[0] ?? null);
+				$this->session->set('order', serialize($newOrder));
 			}
-			$order->scheduled_delivery = $new_order->get('scheduled_delivery');
+			$order->scheduledDelivery = $newOrder->get('scheduled_delivery');
 		}
 		$params = [<<<QUERY
 			SELECT
@@ -562,11 +576,11 @@ QUERY
 			}
 			$coupons[$row->id] = $row->code . ' / diskon ' . ($row->discount_type ? number_format($row->price_discount) : $row->price_discount . ' %') . ($row->minimum_purchase ? ' / min. order ' . number_format($row->minimum_purchase) : '');
 		}
-		$pagination = (new QueryBuilder([
+		$pagination = new QueryBuilder([
 			'builder' => $builder,
 			'limit'   => $limit,
-			'page'    => $current_page,
-		]))->paginate();
+			'page'    => $currentPage,
+		])->paginate();
 		foreach ($pagination->items as $item) {
 			if ($item->picture) {
 				$item->thumbnails = array_filter(explode(',', $item->thumbnails));
@@ -576,32 +590,32 @@ QUERY
 			$products[]       = $item;
 		}
 		$this->view->setVars([
-			'order'               => $order,
-			'order_products'      => $order_products,
-			'buyer'               => $buyer,
-			'product_categories'  => $product_categories,
-			'delivery_datetimes'  => $delivery_datetimes,
-			'coupons'             => $coupons,
-			'products'            => $products,
-			'product_category_id' => $product_category_id,
-			'keyword'             => $keyword,
-			'pagination'          => $pagination,
-			'pages'               => $this->_setPaginationRange($pagination),
+			'order'             => $order,
+			'orderProducts'     => $orderProducts,
+			'buyer'             => $buyer,
+			'productCategories' => $productCategories,
+			'deliveryDatetimes' => $deliveryDatetimes,
+			'coupons'           => $coupons,
+			'products'          => $products,
+			'productCategoryId' => $productCategoryId,
+			'keyword'           => $keyword,
+			'pagination'        => $pagination,
+			'pages'             => $this->_setPaginationRange($pagination),
 		]);
 	}
 
 	function addProductAction() {
-		if (!$this->request->isPost() || !($buyer_id = $this->dispatcher->getParam('buyer_id', 'int')) || !($buyer = User::findFirst(['status = 1 AND role_id = ?0 AND id = ?1', 'bind' => [Role::BUYER, $buyer_id]]))) {
+		if (!$this->request->isPost() || !($buyerId = $this->dispatcher->getParam('buyer_id', 'int')) || !($buyer = User::findFirst(['status = 1 AND roleId = ?0 AND id = ?1', 'bind' => [Role::BUYER, $buyerId]]))) {
 			$this->flashSession->error('Pembeli tidak ditemukan.');
 			return $this->response->redirect('/admin/orders');
 		}
+		$productCategoryId = $this->dispatcher->getParam('product_category_id', 'int');
+		$keyword           = $this->dispatcher->getParam('keyword');
+		$page              = $this->dispatcher->getParam('page', 'int');
 		try {
-			$product_category_id = $this->dispatcher->getParam('product_category_id', 'int');
-			$keyword             = $this->dispatcher->getParam('keyword');
-			$page                = $this->dispatcher->getParam('page', 'int');
-			$user_product_id     = $this->request->getPost('user_product_id', 'int');
-			$quantity            = max($this->request->getPost('quantity', 'int'), 0);
-			if ($user_product_id && $quantity) {
+			$userProductId = $this->request->getPost('user_product_id', 'int');
+			$quantity      = max($this->request->getPost('quantity', 'int'), 0);
+			if ($userProductId && $quantity) {
 				$query = <<<QUERY
 					SELECT
 						b.user_id,
@@ -613,60 +627,59 @@ QUERY
 						JOIN users c ON b.user_id = c.id
 						JOIN coverage_area d ON c.id = d.user_id
 					WHERE
-						d.village_id = {$buyer->village_id}
+						d.village_id = {$buyer->villageId}
 						AND a.published = 1
 						AND b.published = 1
 						AND b.price > 0
 						AND b.stock > 0
 						AND c.status = 1
-						AND b.id = {$user_product_id}
+						AND b.id = {$userProductId}
 QUERY;
-				if ($product_category_id) {
-					$query .= " AND a.product_category_id = {$product_category_id}";
+				if ($productCategoryId) {
+					$query .= " AND a.product_category_id = {$productCategoryId}";
 				}
 				if ($keyword) {
 					$query .= " AND a.name ILIKE '%{$keyword}%'";
 				}
 				$query .= ' LIMIT 1 OFFSET 0';
-				if (!$user_product = $this->db->fetchOne($query, Db::FETCH_OBJ)) {
+				if (!$userProduct = $this->db->fetchOne($query, Db::FETCH_OBJ)) {
 					throw new \Exception('Produk tidak ditemukan.');
 				}
 				if ($this->session->has('order')) {
-					$new_order = unserialize($this->session->get('order'));
-					if ($new_order->hasKey('buyer_id') && $new_order->get('buyer_id') != $buyer->id) {
-						$new_order->get('cart')->clear();
+					$newOrder = unserialize($this->session->get('order'));
+					if ($newOrder->hasKey('buyer_id') && $newOrder->get('buyer_id') != $buyer->id) {
+						$newOrder->get('cart')->clear();
 					}
 				} else {
-					$new_order = new Map;
-					$new_order->put('cart', new Map);
+					$newOrder = new Map;
+					$newOrder->put('cart', new Map);
 				}
-				if (!$new_order->get('cart')->hasKey($user_product->user_id)) {
-					$new_order->get('cart')->put($user_product->user_id, new Map);
+				if (!$newOrder->get('cart')->hasKey($userProduct->user_id)) {
+					$newOrder->get('cart')->put($userProduct->user_id, new Map);
 				}
-				$new_order->get('cart')->get($user_product->user_id)->put($user_product_id, min($quantity, $user_product->stock));
-				$new_order->put('buyer_id', $buyer->id);
-				$this->session->set('order', serialize($new_order));
+				$newOrder->get('cart')->get($userProduct->user_id)->put($userProductId, min($quantity, $userProduct->stock));
+				$newOrder->put('buyer_id', $buyer->id);
+				$this->session->set('order', serialize($newOrder));
 				$this->flashSession->success('Produk berhasil ditambahkan.');
 			}
 		} catch (\Exception $e) {
 			$this->flashSession->error($e->getMessage());
-		} finally {
-			return $this->response->redirect("/admin/orders/create/buyer_id:{$buyer->id}" . ($product_category_id ? "/product_category_id:{$product_category_id}" : '') . ($keyword ? "/keyword:{$keyword}" : '') . ($page && $page > 1 ? "/page:{$page}" : ''));
 		}
+		return $this->response->redirect("/admin/orders/create/buyer_id:{$buyer->id}" . ($productCategoryId ? "/product_category_id:{$productCategoryId}" : '') . ($keyword ? "/keyword:{$keyword}" : '') . ($page && $page > 1 ? "/page:{$page}" : ''));
 	}
 
 	function removeProductAction() {
-		if (!$this->request->isPost() || !($buyer_id = $this->dispatcher->getParam('buyer_id', 'int')) || !($buyer = User::findFirst(['status = 1 AND role_id = ?0 AND id = ?1', 'bind' => [Role::BUYER, $buyer_id]]))) {
+		if (!$this->request->isPost() || !($buyerId = $this->dispatcher->getParam('buyer_id', 'int')) || !($buyer = User::findFirst(['status = 1 AND roleId = ?0 AND id = ?1', 'bind' => [Role::BUYER, $buyerId]]))) {
 			$this->flashSession->error('Pembeli tidak ditemukan.');
 			return $this->response->redirect('/admin/orders');
 		}
-		$product_category_id = $this->dispatcher->getParam('product_category_id', 'int');
-		$keyword             = $this->dispatcher->getParam('keyword');
-		$page                = $this->dispatcher->getParam('page', 'int');
-		$user_product_id     = $this->request->getPost('user_product_id', 'int');
-		if ($this->session->has('order') && $user_product_id) {
-			$new_order = unserialize($this->session->get('order'));
-			$query     = <<<QUERY
+		$productCategoryId = $this->dispatcher->getParam('product_category_id', 'int');
+		$keyword           = $this->dispatcher->getParam('keyword');
+		$page              = $this->dispatcher->getParam('page', 'int');
+		$userProductId     = $this->request->getPost('user_product_id', 'int');
+		if ($this->session->has('order') && $userProductId) {
+			$newOrder = unserialize($this->session->get('order'));
+			$query    = <<<QUERY
 				SELECT
 					b.id,
 					b.user_id,
@@ -678,57 +691,57 @@ QUERY;
 					JOIN users c ON b.user_id = c.id
 					JOIN coverage_area d ON c.id = d.user_id
 				WHERE
-					d.village_id = {$buyer->village_id}
+					d.village_id = {$buyer->villageId}
 					AND a.published = 1
 					AND b.published = 1
 					AND b.price > 0
 					AND b.stock > 0
 					AND c.status = 1
-					AND b.id = {$user_product_id}
+					AND b.id = {$userProductId}
 QUERY;
-			if ($product_category_id) {
-				$query .= " AND a.product_category_id = {$product_category_id}";
+			if ($productCategoryId) {
+				$query .= " AND a.product_category_id = {$productCategoryId}";
 			}
 			if ($keyword) {
 				$query .= " AND a.name ILIKE '%{$keyword}%'";
 			}
 			$query .= ' LIMIT 1 OFFSET 0';
-			if ($user_product = $this->db->fetchOne($query, Db::FETCH_OBJ)) {
-				if ($new_order->get('buyer_id') != $buyer->id) {
-					$new_order->put('buyer_id', $buyer->id);
-					$new_order->get('cart')->clear();
-				} else if ($new_order->get('cart')->hasKey($user_product->user_id) && $new_order->get('cart')->get($user_product->user_id)->hasKey(strval($user_product->id))) {
-					$new_order->get('cart')->get($user_product->user_id)->remove(strval($user_product->id));
-					if ($new_order->get('cart')->get($user_product->user_id)->isEmpty()) {
-						$new_order->get('cart')->remove($user_product->user_id);
+			if ($userProduct = $this->db->fetchOne($query, Db::FETCH_OBJ)) {
+				if ($newOrder->get('buyer_id') != $buyer->id) {
+					$newOrder->put('buyer_id', $buyer->id);
+					$newOrder->get('cart')->clear();
+				} else if ($newOrder->get('cart')->hasKey($userProduct->user_id) && $newOrder->get('cart')->get($userProduct->user_id)->hasKey(strval($userProduct->id))) {
+					$newOrder->get('cart')->get($userProduct->user_id)->remove(strval($userProduct->id));
+					if ($newOrder->get('cart')->get($userProduct->user_id)->isEmpty()) {
+						$newOrder->get('cart')->remove($userProduct->user_id);
 					}
-					if ($new_order->get('cart')->isEmpty() && $new_order->hasKey('coupon_id')) {
-						$new_order->remove('coupon_id');
+					if ($newOrder->get('cart')->isEmpty() && $newOrder->hasKey('coupon_id')) {
+						$newOrder->remove('coupon_id');
 					}
 				}
 			}
-			$this->session->set('order', serialize($new_order));
+			$this->session->set('order', serialize($newOrder));
 		}
-		return $this->response->redirect("/admin/orders/create/buyer_id:{$buyer->id}" . ($product_category_id ? "/product_category_id:{$product_category_id}" : '') . ($keyword ? "/keyword:{$keyword}" : '') . ($page && $page > 1 ? "/page:{$page}" : ''));
+		return $this->response->redirect("/admin/orders/create/buyer_id:{$buyer->id}" . ($productCategoryId ? "/product_category_id:{$productCategoryId}" : '') . ($keyword ? "/keyword:{$keyword}" : '') . ($page && $page > 1 ? "/page:{$page}" : ''));
 	}
 
 	function applyCouponAction() {
-		if (!$this->request->isPost() || !($buyer_id = $this->dispatcher->getParam('buyer_id', 'int')) || !($buyer = User::findFirst(['status = 1 AND role_id = ?0 AND id = ?1', 'bind' => [Role::BUYER, $buyer_id]]))) {
+		if (!$this->request->isPost() || !($buyerId = $this->dispatcher->getParam('buyer_id', 'int')) || !($buyer = User::findFirst(['status = 1 AND roleId = ?0 AND id = ?1', 'bind' => [Role::BUYER, $buyerId]]))) {
 			$this->flashSession->error('Pembeli tidak ditemukan.');
 			return $this->response->redirect('/admin/orders');
 		}
-		$product_category_id = $this->dispatcher->getParam('product_category_id', 'int');
-		$keyword             = $this->dispatcher->getParam('keyword');
-		$page                = $this->dispatcher->getParam('page', 'int');
-		$coupon_id           = $this->request->getPost('coupon_id', 'int');
+		$productCategoryId = $this->dispatcher->getParam('product_category_id', 'int');
+		$keyword           = $this->dispatcher->getParam('keyword');
+		$page              = $this->dispatcher->getParam('page', 'int');
+		$couponId          = $this->request->getPost('coupon_id', 'int');
 		if ($this->session->has('order')) {
-			$new_order = unserialize($this->session->get('order'));
-			if ($new_order->get('buyer_id') != $buyer->id) {
-				$new_order->put('buyer_id', $buyer->id);
-				$new_order->get('cart')->clear();
+			$newOrder = unserialize($this->session->get('order'));
+			if ($newOrder->get('buyer_id') != $buyer->id) {
+				$newOrder->put('buyer_id', $buyer->id);
+				$newOrder->get('cart')->clear();
 			} else {
 				$total = 0;
-				foreach ($new_order->get('cart') as $merchant_id => $items) {
+				foreach ($newOrder->get('cart') as $merchantId => $items) {
 					if ($this->db->fetchColumn(<<<QUERY
 						SELECT
 							COUNT(1)
@@ -741,16 +754,16 @@ QUERY;
 							a.id = ? AND
 							b.village_id = ?
 QUERY
-						, [Role::MERCHANT, $merchant_id, $buyer->village_id])) {
-						foreach ($items as $user_product_id => $quantity) {
-							$product = $this->db->fetchOne('SELECT a.price, a.stock FROM user_product a JOIN products b ON a.product_id = b.id WHERE a.published = 1 AND b.published = 1 AND a.price > 0 AND a.stock > 0 AND a.user_id = ? AND a.id = ?', Db::FETCH_OBJ, [$merchant_id, $user_product_id]);
+						, [Role::MERCHANT, $merchantId, $buyer->villageId])) {
+						foreach ($items as $userProductId => $quantity) {
+							$product = $this->db->fetchOne('SELECT a.price, a.stock FROM user_product a JOIN products b ON a.product_id = b.id WHERE a.published = 1 AND b.published = 1 AND a.price > 0 AND a.stock > 0 AND a.user_id = ? AND a.id = ?', Db::FETCH_OBJ, [$merchantId, $userProductId]);
 							if ($product) {
 								$total += min(max($quantity, 0), $product->stock) * $product->price;
 							}
 						}
 					}
 				}
-				if ($coupon_id && ($coupon = $this->db->fetchOne(<<<QUERY
+				if ($couponId && ($coupon = $this->db->fetchOne(<<<QUERY
 					SELECT
 						a.id,
 						a.code,
@@ -777,41 +790,41 @@ QUERY
 						$buyer->id,
 						$this->currentDatetime->format('Y-m-d'),
 						$this->currentDatetime->format('Y-m-d'),
-						$coupon_id,
+						$couponId,
 					])) &&
 					(($coupon->maximum_usage && $coupon->total_usage < $coupon->maximum_usage) &&
 					($coupon->multiple_use || $coupon->personal_usage < 1) &&
 					$total >= $coupon->minimum_purchase)) {
-					$new_order->put('coupon_id', $coupon->id);
-				} else if ($new_order->hasKey('coupon_id')) {
-					$new_order->remove('coupon_id');
+					$newOrder->put('coupon_id', $coupon->id);
+				} else if ($newOrder->hasKey('coupon_id')) {
+					$newOrder->remove('coupon_id');
 				}
 			}
-			$this->session->set('order', serialize($new_order));
+			$this->session->set('order', serialize($newOrder));
 		}
-		return $this->response->redirect("/admin/orders/create/buyer_id:{$buyer->id}" . ($product_category_id ? "/product_category_id:{$product_category_id}" : '') . ($keyword ? "/keyword:{$keyword}" : '') . ($page && $page > 1 ? "/page:{$page}" : ''));
+		return $this->response->redirect("/admin/orders/create/buyer_id:{$buyer->id}" . ($productCategoryId ? "/product_category_id:{$productCategoryId}" : '') . ($keyword ? "/keyword:{$keyword}" : '') . ($page && $page > 1 ? "/page:{$page}" : ''));
 	}
 
 	function setDeliveryAction() {
-		if (!$this->request->isPost() || !($buyer_id = $this->dispatcher->getParam('buyer_id', 'int')) || !($buyer = User::findFirst(['status = 1 AND role_id = ?0 AND id = ?1', 'bind' => [Role::BUYER, $buyer_id]]))) {
+		if (!$this->request->isPost() || !($buyerId = $this->dispatcher->getParam('buyer_id', 'int')) || !($buyer = User::findFirst(['status = 1 AND roleId = ?0 AND id = ?1', 'bind' => [Role::BUYER, $buyerId]]))) {
 			$this->flashSession->error('Pembeli tidak ditemukan.');
 			return $this->response->redirect('/admin/orders');
 		}
-		$product_category_id = $this->dispatcher->getParam('product_category_id', 'int');
-		$keyword             = $this->dispatcher->getParam('keyword');
-		$page                = $this->dispatcher->getParam('page', 'int');
-		$scheduled_delivery  = $this->request->getPost('scheduled_delivery');
+		$productCategoryId = $this->dispatcher->getParam('product_category_id', 'int');
+		$keyword           = $this->dispatcher->getParam('keyword');
+		$page              = $this->dispatcher->getParam('page', 'int');
+		$scheduledDelivery = $this->request->getPost('scheduled_delivery');
 		if ($this->session->has('order')) {
-			$new_order = unserialize($this->session->get('order'));
-			if ($new_order->get('buyer_id') != $buyer->id) {
-				$new_order->put('buyer_id', $buyer->id);
-				$new_order->get('cart')->clear();
+			$newOrder = unserialize($this->session->get('order'));
+			if ($newOrder->get('buyer_id') != $buyer->id) {
+				$newOrder->put('buyer_id', $buyer->id);
+				$newOrder->get('cart')->clear();
 			}
-			if ($scheduled_delivery) {
-				$new_order->put('scheduled_delivery', $scheduled_delivery);
-				$this->session->set('order', serialize($new_order));
+			if ($scheduledDelivery) {
+				$newOrder->put('scheduled_delivery', $scheduledDelivery);
+				$this->session->set('order', serialize($newOrder));
 			}
 		}
-		return $this->response->redirect("/admin/orders/create/buyer_id:{$buyer->id}" . ($product_category_id ? "/product_category_id:{$product_category_id}" : '') . ($keyword ? "/keyword:{$keyword}" : '') . ($page && $page > 1 ? "/page:{$page}" : ''));
+		return $this->response->redirect("/admin/orders/create/buyer_id:{$buyer->id}" . ($productCategoryId ? "/product_category_id:{$productCategoryId}" : '') . ($keyword ? "/keyword:{$keyword}" : '') . ($page && $page > 1 ? "/page:{$page}" : ''));
 	}
 }

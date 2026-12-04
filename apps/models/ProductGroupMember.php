@@ -2,19 +2,21 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
+#[Source('product_group_member')]
 class ProductGroupMember extends ModelBase {
-	public $product_group_id;
-	public $product_id;
-	public $created_by;
-	public $created_at;
+	public $productGroupId;
+	public $productId;
+	public $createdBy;
+	public $createdAt;
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('product_group_member');
 		parent::initialize();
-		$this->belongsTo('product_group_id', ProductGroup::class, 'id', [
+		$this->belongsTo('productGroupId', ProductGroup::class, 'id', [
 			'foreignKey' => ['allowNulls' => false],
 		]);
-		$this->belongsTo('product_id', Product::class, 'id', [
+		$this->belongsTo('productId', Product::class, 'id', [
 			'foreignKey' => ['allowNulls' => false],
 		]);
 	}

@@ -9,10 +9,11 @@ class SessionsController extends ControllerBase {
 		if ($this->session->get('user_id')) {
 			return $this->response->redirect('/admin/home');
 		}
-		$next_url = $this->request->getQuery('next');
+		$nextUrl = $this->request->getQuery('next');
+		$email   = null;
 		if ($this->request->isPost()) {
 			$email    = $this->request->getPost('email', 'string');
-			$password = $this->request->getPost('password', 'string');
+			$password = $this->request->getPost('password');
 			$errors   = [];
 			if (!$this->security->checkToken()) {
 				$errors[] = 'Token form tidak valid';
@@ -24,28 +25,28 @@ class SessionsController extends ControllerBase {
 				$errors[] = 'Password harus diisi';
 			}
 			if (!$errors) {
-				$user = User::findFirst(['status = 1 AND email = :email: AND role_id IN ({role_ids:array})', 'bind' => [
+				$user = User::findFirst(['status = 1 AND email = :email: AND roleId IN ({role_ids:array})', 'bind' => [
 					'email'    => $email,
 					'role_ids' => [Role::SUPER_ADMIN, Role::ADMIN],
 				]]);
-				if ($user && $this->security->checkHash($password, $user->password)) {
-					$login_history          = new LoginHistory;
-					$login_history->user_id = $user->id;
-					$login_history->create();
+				if ($user && $user->verifyPassword($password)) {
+					$loginHistory         = new LoginHistory;
+					$loginHistory->userId = $user->id;
+					$loginHistory->create();
 					$this->session->set('user_id', $user->id);
-					return $this->response->redirect($next_url ?: '/admin/home');
+					return $this->response->redirect($nextUrl ?: '/admin/home');
 				}
 				$errors[] = 'Email dan/atau password salah';
 			}
 			foreach ($errors as $error) {
 				$this->flashSession->error($error);
 			}
-			$this->view->email = $email;
 		}
 		$this->view->setVars([
-			'token_key' => $this->security->getTokenKey(),
-			'token'     => $this->security->getToken(),
-			'next_url'  => $next_url,
+			'email'    => $email,
+			'tokenKey' => $this->security->getTokenKey(),
+			'token'    => $this->security->getToken(),
+			'nextUrl'  => $nextUrl,
 		]);
 	}
 

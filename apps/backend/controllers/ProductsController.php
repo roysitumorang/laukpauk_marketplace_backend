@@ -4,63 +4,63 @@ namespace Application\Backend\Controllers;
 
 use Application\Models\{Product, ProductCategory, User, UserProduct};
 use Phalcon\Db\Enum as Db;
-use Application\Library\Paginator\Adapter\Resultset as Model;
 use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class ProductsController extends ControllerBase {
+	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
 		$this->view->menu = $this->_menu('Products');
 	}
 
 	function indexAction() {
-		$products     = [];
-		$limit        = $this->config->per_page;
-		$current_page = $this->dispatcher->getParam('page', 'int', 1);
-		$offset       = ($current_page - 1) * $limit;
-		$category_id  = $this->dispatcher->getParam('category_id', 'int');
-		$published    = $this->dispatcher->getParam('published', 'int');
-		$keyword      = $this->dispatcher->getParam('keyword', 'string');
-		$next         = '/admin/products/index';
-		$conditions   = ['', 'bind' => [], 'order' => 'id DESC'];
+		$products    = [];
+		$limit       = $this->config->perPage;
+		$currentPage = $this->dispatcher->getParam('page', 'int', 1);
+		$offset      = ($currentPage - 1) * $limit;
+		$categoryId  = $this->dispatcher->getParam('category_id', 'int');
+		$published   = $this->dispatcher->getParam('published', 'int');
+		$keyword     = $this->dispatcher->getParam('keyword', 'string');
+		$next        = '/admin/products/index';
+		$conditions  = ['', 'bind' => [], 'order' => 'id DESC'];
 		$this->_prepareDatas();
-		if ($category_id) {
-			$conditions[0]                    .= ($conditions[0] ? ' AND' : '') . ' product_category_id = :category_id:';
-			$conditions['bind']['category_id'] = $category_id;
-			$next                             .= "/category_id:{$category_id}";
+		if ($categoryId) {
+			$conditions[0]                     .= ($conditions[0] ? ' AND' : '') . ' productCategoryId = :category_id:';
+			$conditions['bind']['category_id']  = $categoryId;
+			$next                              .= "/category_id:{$categoryId}";
 		}
 		if (ctype_digit((string) $published)) {
-			$conditions[0]                  .= ($conditions[0] ? ' AND' : '') . ' published = :published:';
-			$conditions['bind']['published'] = $published;
-			$next                           .= "/published:{$published}";
+			$conditions[0]                   .= ($conditions[0] ? ' AND' : '') . ' published = :published:';
+			$conditions['bind']['published']  = $published;
+			$next                            .= "/published:{$published}";
 		}
 		if ($keyword) {
 			if (ctype_digit((string) $keyword)) {
-				$conditions[0]           .= ($conditions[0] ? ' AND' : '') . ' id = :id:';
-				$conditions['bind']['id'] = $keyword;
+				$conditions[0]            .= ($conditions[0] ? ' AND' : '') . ' id = :id:';
+				$conditions['bind']['id']  = $keyword;
 			} else if ($keyword) {
-				$conditions[0]             .= ($conditions[0] ? ' AND' : '') . ' name LIKE :name:';
-				$conditions['bind']['name'] = '%' . $keyword . '%';
+				$conditions[0]              .= ($conditions[0] ? ' AND' : '') . ' name LIKE :name:';
+				$conditions['bind']['name']  = '%' . $keyword . '%';
 			}
 			$next .= "/keyword:{$keyword}";
 		}
-		$pagination = (new Model([
-			'data'  => Product::find($conditions),
-			'limit' => $limit,
-			'page'  => $current_page,
-		]))->paginate();
+		$pagination = new QueryBuilder([
+			'builder' => $this->modelsManager->createBuilder($conditions)->from(Product::class),
+			'limit'   => $limit,
+			'page'    => $currentPage,
+		])->paginate();
 		foreach ($pagination->items as $item) {
 			$item->writeAttribute('rank', ++$offset);
 			$products[] = $item;
 		}
 		$this->view->setVars([
-			'pagination'  => $pagination,
-			'pages'       => $this->_setPaginationRange($pagination),
-			'products'    => $products,
-			'keyword'     => $keyword,
-			'category_id' => $category_id,
-			'published'   => $published,
-			'next'        => $next,
+			'pagination' => $pagination,
+			'pages'      => $this->_setPaginationRange($pagination),
+			'products'   => $products,
+			'keyword'    => $keyword,
+			'categoryId' => $categoryId,
+			'published'  => $published,
+			'next'       => $next,
 		]);
 	}
 
@@ -103,9 +103,9 @@ class ProductsController extends ControllerBase {
 		}
 		$this->_prepareDatas();
 		$this->view->setVars([
-			'product'    => $product,
-			'active_tab' => 'product',
-			'next'       => $next,
+			'product'   => $product,
+			'activeTab' => 'product',
+			'next'      => $next,
 		]);
 	}
 
@@ -129,7 +129,7 @@ class ProductsController extends ControllerBase {
 				$this->flashSession->success('Gambar berhasil dihapus');
 			}
 		}
-		return $this->response->redirect("/admin/products/{$product->id}/update?next=" . $this->request->get('next'));
+		return $this->response->redirect("/admin/products/{$id}/update?next=" . $this->request->get('next'));
 	}
 
 	function deleteAction($id) {
@@ -149,24 +149,24 @@ class ProductsController extends ControllerBase {
 			$this->flashSession->error('Produk tidak ditemukan.');
 			return $this->dispatcher->forward(['controller' => 'products', 'action' => 'index']);
 		}
-		$users        = [];
-		$limit        = $this->config->per_page;
-		$current_page = $this->dispatcher->getParam('page', 'int', 1);
-		$offset       = ($current_page - 1) * $limit;
-		$keyword      = $this->dispatcher->getParam('keyword', 'string');
-		$builder      = $this->modelsManager->createBuilder()
+		$users       = [];
+		$limit       = $this->config->perPage;
+		$currentPage = $this->dispatcher->getParam('page', 'int', 1);
+		$offset      = ($currentPage - 1) * $limit;
+		$keyword     = $this->dispatcher->getParam('keyword', 'string');
+		$builder     = $this->modelsManager->createBuilder()
 			->columns(['c.company'])
 			->from(['a' => Product::class])
-			->join(UserProduct::class, 'a.id = b.product_id', 'b')
-			->join(User::class, 'b.user_id = c.id', 'c')
+			->join(UserProduct::class, 'a.id = b.productId', 'b')
+			->join(User::class, 'b.userId = c.id', 'c')
 			->where('a.id = ' . $product->id)
 			->andWhere('c.status = 1')
 			->orderBy('c.company');
-		$pagination = (new QueryBuilder([
+		$pagination = new QueryBuilder([
 			'builder' => $builder,
 			'limit'   => $limit,
-			'page'    => $current_page,
-		]))->paginate();
+			'page'    => $currentPage,
+		])->paginate();
 		foreach ($pagination->items as $item) {
 			$item->writeAttribute('rank', ++$offset);
 			$users[] = $item;
@@ -177,7 +177,7 @@ class ProductsController extends ControllerBase {
 			'product'    => $product,
 			'users'      => $users,
 			'keyword'    => $keyword,
-			'active_tab' => 'merchants',
+			'activeTab'  => 'merchants',
 		]);
 	}
 
@@ -192,19 +192,17 @@ class ProductsController extends ControllerBase {
 	}
 
 	private function _assignModelAttributes(Product &$product) {
-		if ($product_category_id = $this->request->getPost('product_category_id')) {
-			$product->category = ProductCategory::findFirst($product_category_id);
+		if ($productCategoryId = $this->request->getPost('product_category_id')) {
+			$product->category = ProductCategory::findFirst($productCategoryId);
 		}
-		$product->assign($this->request->getPost(), [
+		$product->assignColumns($this->request->getPost(), [
 			'name',
-			'stock_unit',
+			'stockUnit',
 			'description',
 			'published',
 		]);
 		if ($this->request->hasFiles()) {
-			$product->setNewPicture(current(array_filter($this->request->getUploadedFiles(), function($v, $k) {
-				return $v->getKey() == 'new_picture';
-			}, ARRAY_FILTER_USE_BOTH)));
+			$product->setNewPicture(array_find($this->request->getUploadedFiles(), fn($file) => $file->getKey() == 'new_picture'));
 		}
 	}
 }

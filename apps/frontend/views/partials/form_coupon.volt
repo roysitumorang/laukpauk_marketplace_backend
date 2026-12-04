@@ -10,10 +10,10 @@
 		<tr>
 			<td>
 				<b>Diskon :</b><br>
-				<input type="text" name="price_discount" value="{{ coupon.price_discount }}" size="40" class="form form-control form-30">
+				<input type="text" name="price_discount" value="{{ coupon.priceDiscount }}" size="40" class="form form-control form-30">
 				<select name="discount_type" class="form form-control form-20">
-				{% for key, value in discount_types %}
-					<option value="{{ key }}"{% if coupon.discount_type == key %} selected{% endif %}>{{ value }}</option>
+				{% for key, value in discountTypes %}
+					<option value="{{ key }}"{% if coupon.discountType == key %} selected{% endif %}>{{ value }}</option>
 				{% endfor %}
 				</select>
 			</td>
@@ -21,19 +21,19 @@
 		<tr>
 			<td>
 				<b>Tanggal Berlaku :</b><br>
-				<input type="text" name="effective_date" value="{{ coupon.effective_date }}" size="10" maxlength="10" placeholder="YYYY-mm-dd" data-plugin-datepicker data-plugin-options='{"format": "yyyy-mm-dd"}' class="form form-control form-30">
+				<input type="text" name="effective_date" value="{{ coupon.effectiveDate }}" size="10" maxlength="10" placeholder="YYYY-mm-dd" data-plugin-datepicker data-plugin-options='{"format": "yyyy-mm-dd"}' class="form form-control form-30">
 			</td>
 		</tr>
 		<tr>
 			<td>
 				<b>Tanggal Expired :</b><br>
-				<input type="text" name="expiry_date" value="{{ coupon.expiry_date }}" size="10" maxlength="10" placeholder="YYYY-mm-dd" data-plugin-datepicker data-plugin-options='{"format": "yyyy-mm-dd"}' class="form form-control form-30">
+				<input type="text" name="expiry_date" value="{{ coupon.expiryDate }}" size="10" maxlength="10" placeholder="YYYY-mm-dd" data-plugin-datepicker data-plugin-options='{"format": "yyyy-mm-dd"}' class="form form-control form-30">
 			</td>
 		</tr>
 		<tr>
 			<td>
 				<b>Minimum Pembelian (Rp) :</b><br>
-				<input type="text" name="minimum_purchase" value="{{ coupon.minimum_purchase }}" size="10" maxlength="10" placeholder="0" class="form form-control form-30"><br>
+				<input type="text" name="minimum_purchase" value="{{ coupon.minimumPurchase }}" size="10" maxlength="10" placeholder="0" class="form form-control form-30"><br>
 				Catatan: Nilai kupon akan dihitung dari nilai total belanja
 			</td>
 		</tr>
@@ -51,8 +51,8 @@
 			<td>
 				<b>Cara Penggunaan :</b><br>
 				<select name="multiple_use" class="form form-control form-30">
-				{% for key, value in usage_types %}
-					<option value="{{ key }}"{% if coupon.multiple_use == key %} selected{% endif %}>{{ value }}</option>
+				{% for key, value in usageTypes %}
+					<option value="{{ key }}"{% if coupon.multipleUse == key %} selected{% endif %}>{{ value }}</option>
 				{% endfor %}
 				</select>
 			</td>

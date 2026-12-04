@@ -22,40 +22,40 @@ class Module implements ModuleDefinitionInterface {
 	/**
 	 * Register a specific autoloader for the module.
 	 */
-	function registerAutoloaders(?DiInterface $di = null) {
+	#[\Override]
+	function registerAutoloaders(?DiInterface $di = null): void {
 		$application = $di->getConfig()->application;
-		$loader      = new Loader;
-		$loader->setNamespaces([
+		new Loader()->setNamespaces([
 			'Application\Api\V3\Buyer'    => APP_PATH . 'apps/api/v3/buyer/',
 			'Application\Api\V3\Merchant' => APP_PATH . 'apps/api/v3/merchant/',
 			'Application\Models'          => $application->modelsDir,
 			'Application\Plugins'         => $application->pluginsDir,
 			'Application\Library'         => $application->libraryDir,
-		]);
-		$loader->register();
+		])->register();
 	}
 
 	/**
 	 * Register specific services for the module.
 	 */
-	function registerServices(DiInterface $di) {
+	#[\Override]
+	function registerServices(DiInterface $di): void {
 		// Registering a dispatcher
 		$di->set('dispatcher', function() {
 			$dispatcher    = new Dispatcher;
 			$eventsManager = new EventsManager;
 			$dispatcher->setDefaultNamespace('Application\Api\V3\Controllers');
 			$eventsManager->attach('dispatch:beforeDispatchLoop', function(Event $event, $dispatcher) {
-				$old_params = $dispatcher->getParams();
-				$new_params = [];
-				foreach ($old_params as $key => $value) {
-					if (!is_string($value) || !strstr($value, ':')) {
-						$new_params[$key] = $value;
+				$oldParams = $dispatcher->getParams();
+				$newParams = [];
+				foreach ($oldParams as $key => $value) {
+					if (!is_string($value) || !str_contains($value, ':')) {
+						$newParams[$key] = $value;
 						continue;
 					}
-					list($new_key, $new_value) = explode(':', $value);
-					$new_params[$new_key]      = $new_value;
+					[$newKey, $newValue] = explode(':', $value);
+					$newParams[$newKey]      = $newValue;
 				}
-				$dispatcher->setParams($new_params);
+				$dispatcher->setParams($newParams);
 			});
 			$eventsManager->attach('dispatch:beforeException', function(Event $event, $dispatcher, $exception) {
 				if ($exception instanceof DispatchException && in_array($exception->getCode(), [DispatchException::EXCEPTION_HANDLER_NOT_FOUND, DispatchException::EXCEPTION_ACTION_NOT_FOUND])) {
@@ -95,57 +95,45 @@ class Module implements ModuleDefinitionInterface {
 		});
 
 		// Register the cache component
-		$di->set('cache', function() {
-			return new Cache(new Redis(new SerializerFactory, [
-				'host'       => 'localhost',
-				'port'       => 6379,
-				'persistent' => true,
-				'index'      => 0,
-				'lifetime'   => 172800,
-			]));
-		});
+		$di->set('cache', fn() => new Cache(new Redis(new SerializerFactory(), [
+			'host'       => 'localhost',
+			'port'       => 6379,
+			'persistent' => true,
+			'index'      => 0,
+			'lifetime'   => 172800,
+		])));
 
-		$di->set('session', function() {
-			return null;
-		});
+		$di->set('session', fn() => null);
 
 		$di->set('currentUser', function() {
-			$access_token = strtr((string) filter_input(INPUT_SERVER, 'Authorization'), ['Bearer ' => '']);
-			if (!$access_token) {
+			$accessToken = strtr((string) filter_input(INPUT_SERVER, 'Authorization'), ['Bearer ' => '']);
+			if (!$accessToken) {
 				return null;
 			}
-			$payload = $this->getJsonWebToken()->decode($access_token);
-			return User::findFirst(['status = 1 AND api_key = ?0 AND (role_id = ?1 OR role_id = ?2)', 'bind' => [$payload->api_key, Role::MERCHANT, Role::BUYER]]);
+			$payload = $this->getJsonWebToken()->decode($accessToken);
+			return User::findFirst(['status = 1 AND apiKey = ?0 AND (roleId = ?1 OR roleId = ?2)', 'bind' => [$payload->api_key, Role::MERCHANT, Role::BUYER]]);
 		});
 
-		$di->set('post', function() {
-			return $this->getRequest()->getJsonRawBody();
-		});
+		$di->set('post', fn() => $this->getRequest()->getJsonRawBody());
 
-		$di->set('server', function() {
-			return json_decode($this->getRequest()->getServer('HTTP_USER_DATA') ?? '');
-		});
+		$di->set('server', fn() => json_decode($this->getRequest()->getServer('HTTP_USER_DATA') ?? ''));
 
-		$di->set('dateFormatter', function() {
-			return new IntlDateFormatter(
-				'id_ID',
-				IntlDateFormatter::FULL,
-				IntlDateFormatter::NONE,
-				$this->getCurrentDatetime()->getTimezone(),
-				IntlDateFormatter::GREGORIAN,
-				'd MMM yyyy'
-			);
-		});
+		$di->set('dateFormatter', fn() => new IntlDateFormatter(
+			'id_ID',
+			IntlDateFormatter::FULL,
+			IntlDateFormatter::NONE,
+			$this->getCurrentDatetime()->getTimezone(),
+			IntlDateFormatter::GREGORIAN,
+			'd MMM yyyy'
+		));
 
-		$di->set('dayFormatter', function() {
-			return new IntlDateFormatter(
-				'id_ID',
-				IntlDateFormatter::FULL,
-				IntlDateFormatter::NONE,
-				$this->getCurrentDatetime()->getTimezone(),
-				IntlDateFormatter::GREGORIAN,
-				'EEEE'
-			);
-		});
+		$di->set('dayFormatter', fn() => new IntlDateFormatter(
+			'id_ID',
+			IntlDateFormatter::FULL,
+			IntlDateFormatter::NONE,
+			$this->getCurrentDatetime()->getTimezone(),
+			IntlDateFormatter::GREGORIAN,
+			'EEEE'
+		));
 	}
 }

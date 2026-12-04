@@ -21,23 +21,23 @@ class Module implements ModuleDefinitionInterface {
 	/**
 	 * Register a specific autoloader for the module.
 	 */
-	function registerAutoloaders(?DiInterface $di = null) {
+	#[\Override]
+	function registerAutoloaders(?DiInterface $di = null): void {
 		$application = $di->getConfig()->application;
-		$loader      = new Loader();
-		$loader->setNamespaces([
+		new Loader()->setNamespaces([
 			'Application\Frontend\Controllers' => APP_PATH . 'apps/frontend/controllers/',
 			'Application\Frontend\Forms'       => APP_PATH . 'apps/frontend/forms',
 			'Application\Models'               => $application->modelsDir,
 			'Application\Plugins'              => $application->pluginsDir,
 			'Application\Library'              => $application->libraryDir,
-		]);
-		$loader->register();
+		])->register();
 	}
 
 	/**
 	 * Register specific services for the module.
 	 */
-	function registerServices(DiInterface $di) {
+	#[\Override]
+	function registerServices(DiInterface $di): void {
 		/**
 		 * Start the session the first time some component request the session service
 		 */
@@ -54,17 +54,17 @@ class Module implements ModuleDefinitionInterface {
 			$eventsManager = new EventsManager;
 			$dispatcher->setDefaultNamespace('Application\Frontend\Controllers');
 			$eventsManager->attach('dispatch:beforeDispatchLoop', function(Event $event, $dispatcher) {
-				$old_params = $dispatcher->getParams();
-				$new_params = [];
-				foreach ($old_params as $key => $value) {
-					if (!is_string($value) || !strstr($value, ':')) {
-						$new_params[$key] = $value;
+				$oldParams = $dispatcher->getParams();
+				$newParams = [];
+				foreach ($oldParams as $key => $value) {
+					if (!is_string($value) || !str_contains($value, ':')) {
+						$newParams[$key] = $value;
 						continue;
 					}
-					list($new_key, $new_value) = explode(':', $value);
-					$new_params[$new_key]      = $new_value;
+					[$newKey, $newValue] = explode(':', $value);
+					$newParams[$newKey]      = $newValue;
 				}
-				$dispatcher->setParams($new_params);
+				$dispatcher->setParams($newParams);
 			});
 			$eventsManager->attach('dispatch:beforeException', function(Event $event, $dispatcher, $exception) {
 				if ($exception instanceof DispatchException && in_array($exception->getCode(), [DispatchException::EXCEPTION_HANDLER_NOT_FOUND, DispatchException::EXCEPTION_ACTION_NOT_FOUND])) {
@@ -100,21 +100,18 @@ class Module implements ModuleDefinitionInterface {
 						->addFunction('strtotime', 'strtotime')
 						->addFunction('in_array', 'in_array')
 						->addFunction('strip_tags', 'strip_tags')
-						->addFunction('substr', 'substr')
-						->addFunction('strftime', 'strftime');
+						->addFunction('substr', 'substr');
 					return $volt;
 				},
 			]);
 			return $view;
 		});
 
-		$di->set('currentUser', function() {
-			return User::findFirstById($this->getSession()->get('user_id'));
-		});
+		$di->set('currentUser', fn() => User::findFirstById($this->getSession()->get('user_id')));
 
 		$di->set('currentDatetime', function() {
-			$current_datetime = DateTimeImmutable::createFromFormat('U.u', number_format(microtime(true), 6, '.', ''));
-			return $current_datetime->setTimezone(new DateTimeZone($this->getConfig()->timezone));
+			$currentDatetime = DateTimeImmutable::createFromFormat('U.u', number_format(microtime(true), 6, '.', ''));
+			return $currentDatetime->setTimezone(new DateTimeZone($this->getConfig()->timezone));
 		});
 	}
 }

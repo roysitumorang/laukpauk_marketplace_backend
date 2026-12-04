@@ -2,18 +2,20 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\Callback;
 use Phalcon\Filter\Validation\Validator\StringLength;
 use SimpleXMLElement;
 use stdClass;
 
+#[Source('sms')]
 class Sms extends ModelBase {
 	public $id;
-	public $user_id;
+	public $userId;
 	public $body;
-	public $created_by;
-	public $created_at;
+	public $createdBy;
+	public $createdAt;
 
 	private $_config;
 
@@ -21,14 +23,14 @@ class Sms extends ModelBase {
 		$this->_config = $this->getDI()->getConfig()->sms;
 	}
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('sms');
 		parent::initialize();
-		$this->belongsTo('user_id', User::class, 'id', [
+		$this->belongsTo('userId', User::class, 'id', [
 			'alias'    => 'user',
 			'reusable' => true,
 		]);
-		$this->hasManyToMany('id', SmsRecipient::class, 'sms_id', 'user_id', User::class, 'id', ['alias' => 'recipients']);
+		$this->hasManyToMany('id', SmsRecipient::class, 'smsId', 'userId', User::class, 'id', ['alias' => 'recipients']);
 	}
 
 	function setBody(string $body) {
@@ -47,7 +49,7 @@ class Sms extends ModelBase {
 			'callback' => function($data) {
 				$ch = curl_init();
 				curl_setopt_array($ch, [
-					CURLOPT_URL            => sprintf('%s?userkey=%s&passkey=%s', $this->_config->balance_endpoint, urlencode($this->_config->username), urlencode($this->_config->password)),
+					CURLOPT_URL            => sprintf('%s?userkey=%s&passkey=%s', $this->_config->balanceEndpoint, urlencode($this->_config->username), urlencode($this->_config->password)),
 					CURLOPT_RETURNTRANSFER => 1,
 					CURLOPT_SSL_VERIFYPEER => 0,
 				]);
@@ -72,7 +74,7 @@ class Sms extends ModelBase {
 			$curl = curl_init();
 			$node = new stdClass;
 			curl_setopt_array($curl, [
-				CURLOPT_URL            => sprintf('%s?userkey=%s&passkey=%s&nohp=%s&pesan=%s', $this->_config->send_endpoint, urlencode($this->_config->username), urlencode($this->_config->password), $recipient->mobile_phone, urlencode($this->body)),
+				CURLOPT_URL            => sprintf('%s?userkey=%s&passkey=%s&nohp=%s&pesan=%s', $this->_config->sendEndpoint, urlencode($this->_config->username), urlencode($this->_config->password), $recipient->mobilePhone, urlencode($this->body)),
 				CURLOPT_RETURNTRANSFER => 1,
 				CURLOPT_SSL_VERIFYPEER => 0,
 			]);
@@ -92,14 +94,14 @@ class Sms extends ModelBase {
 			}
 		}
 		foreach ($nodes as $node) {
-			$result        = new SimpleXMLElement(curl_multi_getcontent($node->curl));
-			$message       = $result->message;
-			$sms_recipient = new SmsRecipient;
-			$sms_recipient->assign([
-				'sms_id'       => $this->id,
-				'user_id'      => $node->id,
-				'mobile_phone' => $message->to,
-				'status'       => $message->status == 0 ? 1 : 0,
+			$result       = new SimpleXMLElement(curl_multi_getcontent($node->curl));
+			$message      = $result->message;
+			$smsRecipient = new SmsRecipient;
+			$smsRecipient->assign([
+				'smsId'       => $this->id,
+				'userId'      => $node->id,
+				'mobilePhone' => $message->to,
+				'status'      => $message->status == 0 ? 1 : 0,
 			])->create();
 			curl_multi_remove_handle($master, $node->curl);
 		}

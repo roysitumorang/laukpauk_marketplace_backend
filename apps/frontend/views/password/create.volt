@@ -32,7 +32,7 @@
 								<span class="input-group-addon">
 									<span class="icon"><i class="fa fa-user"></i></span>
 								</span>
-								<input type="text" class="form-control" name="name" value="{{ current_user.name }}" id="name" disabled>
+								<input type="text" class="form-control" name="name" value="{{ currentUser.name }}" id="name" disabled>
 							</div>
 						</div>
 					</div>

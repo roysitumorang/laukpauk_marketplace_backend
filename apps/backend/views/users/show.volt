@@ -43,7 +43,7 @@
 										<td>
 											<font size="5">{{ user.name }}{% if user.company %} ({{ user.company }}){% endif %}</font>
 										</td>
-										<td>{{ last_login | orElse('No login yet') }}</td>
+										<td>{{ lastLogin | orElse('No login yet') }}</td>
 										<td>{{ status[user.status] }}</td>
 										<td>{% if user.deposit %}Rp. {{ user.deposit | number_format }}{% else %}-{% endif %}</td>
 									</tr>
@@ -68,7 +68,7 @@
 								</tr>
 								<tr>
 									<td><i class="fa fa-key"></i> API Key</td>
-									<td>{{ user.api_key }}</td>
+									<td>{{ user.apiKey }}</td>
 								</tr>
 								{% if user.email %}
 								<tr>
@@ -78,7 +78,7 @@
 								{% endif %}
 								<tr>
 									<td><i class="fa fa-calendar-o"></i> Tanggal Lahir</td>
-									<td>{{ user.date_of_birth | orElse('Belum ada data') }}</td>
+									<td>{{ user.dateOfBirth | orElse('Belum ada data') }}</td>
 								</tr>
 								<tr>
 									<td><i class="fa fa-venus-mars"></i> Jenis Kelamin</td>
@@ -87,7 +87,7 @@
 								{% if user.role.name == 'Merchant' %}
 								<tr>
 									<td><i class="fa fa-calendar"></i> Buka</td>
-									<td>{{ user.businessDays() }} ({{ user.business_opening_hour }}.00-{{ user.business_closing_hour }}.00 WIB)</td>
+									<td>{{ user.businessDays() }} ({{ user.businessOpeningHour }}.00-{{ user.businessClosingHour }}.00 WIB)</td>
 								</tr>
 								<tr>
 									<td><i class="fa fa-clock-o"></i> Pengantaran</td>
@@ -102,20 +102,22 @@
 								</tr>
 								<tr>
 									<td><i class="fa fa-check-circle-o"></i> Tanggal / IP Pendaftaran / Aktivasi </td>
-									<td>{{ user.created_at }} /{{ user.registration_ip }} / {{ user.activated_at | orElse('Belum aktif') }}
+									<td>{{ user.createdAt }} /{{ user.registrationIp }} / {{ user.activatedAt | orElse('Belum aktif') }}
 								</tr>
+								{% if total is not empty %}
 								<tr>
 									<td><i class="fa fa-shopping-bag"></i> Total Order / Pending / Completed / Cancelled</td>
 									<td>{{ total['orders'] }} / {{ total['pending_orders'] }} / {{ total['completed_orders'] }} / {{ total['cancelled_orders'] }}</td>
 								</tr>
+								{% endif %}
 								{% if user.role.name == 'Merchant' %}
 								<tr>
 									<td><i class="fa fa-gift"></i> Total Produk</td>
-									<td>{{ total_products }}</td>
+									<td>{{ totalProducts }}</td>
 								</tr>
 								<tr>
 									<td><i class="fa fa-map"></i> Total Area Operasional</td>
-									<td>{{ total_coverage_areas }}</td>
+									<td>{{ totalCoverageAreas }}</td>
 								</tr>
 								{% endif %}
 							</table>

@@ -2,105 +2,105 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\StringLength;
 
+#[Source('notifications')]
 class Notification extends ModelBase {
 	public $id;
-	public $user_id;
+	public $userId;
 	public $title;
 	public $message;
-	public $admin_target_url;
-	public $merchant_target_url;
-	public $old_mobile_target_url;
-	public $new_mobile_target_url;
-	public $new_mobile_target_parameters;
-	public $created_by;
-	public $created_at;
+	public $adminTargetUrl;
+	public $merchantTargetUrl;
+	public $oldMobileTargetUrl;
+	public $newMobileTargetUrl;
+	public $newMobileTargetParameters;
+	public $createdBy;
+	public $createdAt;
 
-	function onConstruct() {
-		$this->_filter = $this->getDI()->getFilter();
-	}
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('notifications');
 		parent::initialize();
-		$this->belongsTo('user_id', User::class, 'id', [
+		$this->belongsTo('userId', User::class, 'id', [
 			'alias'    => 'user',
 			'reusable' => true,
 		]);
-		$this->hasManyToMany('id', NotificationRecipient::class, 'notification_id', 'user_id', User::class, 'id', ['alias' => 'recipients']);
+		$this->hasManyToMany('id', NotificationRecipient::class, 'notificationId', 'userId', User::class, 'id', ['alias' => 'recipients']);
 	}
 
 	function setTitle($title) {
-		$this->title = $this->_filter->sanitize($title, ['string', 'trim']);
+		$this->title = $this->sanitize($title, ['string', 'trim']);
 	}
 
 	function setMessage($message) {
-		$this->message = $this->_filter->sanitize($message, 'trim');
+		$this->message = $this->sanitize($message, 'trim');
 	}
 
-	function setAdminTargetUrl($admin_target_url) {
-		$this->admin_target_url = $this->_filter->sanitize($admin_target_url, ['string', 'trim']);
+	function setAdminTargetUrl($adminTargetUrl) {
+		$this->adminTargetUrl = $this->sanitize($adminTargetUrl, ['string', 'trim']);
 	}
 
-	function setMerchantTargetUrl($merchant_target_url) {
-		$this->merchant_target_url = $this->_filter->sanitize($merchant_target_url, ['string', 'trim']);
+	function setMerchantTargetUrl($merchantTargetUrl) {
+		$this->merchantTargetUrl = $this->sanitize($merchantTargetUrl, ['string', 'trim']);
 	}
 
-	function setOldMobileTargetUrl($old_mobile_target_url) {
-		$this->old_mobile_target_url = $this->_filter->sanitize($old_mobile_target_url, ['string', 'trim']);
+	function setOldMobileTargetUrl($oldMobileTargetUrl) {
+		$this->oldMobileTargetUrl = $this->sanitize($oldMobileTargetUrl, ['string', 'trim']);
 	}
 
-	function setNewMobileTargetUrl($new_mobile_target_url) {
-		$this->new_mobile_target_url = $this->_filter->sanitize($new_mobile_target_url, ['string', 'trim']);
+	function setNewMobileTargetUrl($newMobileTargetUrl) {
+		$this->newMobileTargetUrl = $this->sanitize($newMobileTargetUrl, ['string', 'trim']);
 	}
 
-	function setNewMobileTargetParameters($new_mobile_target_parameters) {
-		$this->new_mobile_target_parameters = $new_mobile_target_parameters;
+	function setNewMobileTargetParameters($newMobileTargetParameters) {
+		$this->newMobileTargetParameters = $newMobileTargetParameters;
 	}
 
+	#[\Override]
 	function beforeValidationOnCreate() {
 		parent::beforeValidationOnCreate();
-		if (!$this->new_mobile_target_url) {
-			$this->new_mobile_target_url = 'tab.notification';
+		if (!$this->newMobileTargetUrl) {
+			$this->newMobileTargetUrl = 'tab.notification';
 		}
 	}
 
 	function validation() {
 		$validator = new Validation;
-		$validator->add(['title', 'message', 'admin_target_url', 'merchant_target_url', 'old_mobile_target_url', 'new_mobile_target_url'], new StringLength([
+		$validator->add(['title', 'message', 'adminTargetUrl', 'merchantTargetUrl', 'oldMobileTargetUrl', 'newMobileTargetUrl'], new StringLength([
 			'min' => [
-				'title'                 => 1,
-				'message'               => 1,
-				'admin_target_url'      => 1,
-				'merchant_target_url'   => 1,
-				'old_mobile_target_url' => 1,
-				'new_mobile_target_url' => 1,
+				'title'              => 1,
+				'message'            => 1,
+				'adminTargetUrl'     => 1,
+				'merchantTargetUrl'  => 1,
+				'oldMobileTargetUrl' => 1,
+				'newMobileTargetUrl' => 1,
 			],
 			'max' => [
-				'title'                 => 200,
-				'message'               => 1024,
-				'admin_target_url'      => 200,
-				'merchant_target_url'   => 200,
-				'old_mobile_target_url' => 200,
-				'new_mobile_target_url' => 200,
+				'title'              => 200,
+				'message'            => 1024,
+				'adminTargetUrl'     => 200,
+				'merchantTargetUrl'  => 200,
+				'oldMobileTargetUrl' => 200,
+				'newMobileTargetUrl' => 200,
 			],
 			'messageMinimum' => [
-				'title'                 => 'judul harus diisi',
-				'message'               => 'pesan harus diisi',
-				'admin_target_url'      => 'link target admin harus diisi',
-				'merchant_target_url'   => 'link target merchant harus diisi',
-				'old_mobile_target_url' => 'link target mobile lama harus diisi',
-				'new_mobile_target_url' => 'link target mobile baru harus diisi',
+				'title'              => 'judul harus diisi',
+				'message'            => 'pesan harus diisi',
+				'adminTargetUrl'     => 'link target admin harus diisi',
+				'merchantTargetUrl'  => 'link target merchant harus diisi',
+				'oldMobileTargetUrl' => 'link target mobile lama harus diisi',
+				'newMobileTargetUrl' => 'link target mobile baru harus diisi',
 			],
 			'messageMaximum' => [
-				'title'      => 'judul maksimal 200 karakter',
-				'message'    => 'pesan maksimal 1024 karakter',
-				'admin_target_url'      => 'link target admin maksimal 200 karakter',
-				'merchant_target_url'   => 'link target merchant maksimal 200 karakter',
-				'old_mobile_target_url' => 'link target mobile lama maksimal 200 karakter',
-				'new_mobile_target_url' => 'link target mobile baru maksimal 200 karakter',
+				'title'              => 'judul maksimal 200 karakter',
+				'message'            => 'pesan maksimal 1024 karakter',
+				'adminTargetUrl'     => 'link target admin maksimal 200 karakter',
+				'merchantTargetUrl'  => 'link target merchant maksimal 200 karakter',
+				'oldMobileTargetUrl' => 'link target mobile lama maksimal 200 karakter',
+				'newMobileTargetUrl' => 'link target mobile baru maksimal 200 karakter',
 			]
 		]));
 		return $this->validate($validator);
@@ -110,69 +110,69 @@ class Notification extends ModelBase {
 		if (!$this->validation() || !$this->create()) {
 			return false;
 		}
-		if (!$this->new_mobile_target_parameters) {
-			$this->assign(['new_mobile_target_parameters' => sprintf('{"notificationId":%d}', $this->id)])->update();
+		if (!$this->newMobileTargetParameters) {
+			$this->assign(['newMobileTargetParameters' => sprintf('{"notificationId":%d}', $this->id)])->update();
 		}
-		$onesignal_device_tokens = [];
-		$fcm_device_tokens       = [];
+		$onesignalDeviceTokens = [];
+		$fcmDeviceTokens       = [];
 		foreach ($recipients as $recipient) {
-			$device_token_exists = false;
-			if ($recipient->device_token) {
-				$fcm_device_tokens[] = $recipient->device_token;
-				$device_token_exists = true;
+			$deviceTokenExists = false;
+			if ($recipient->deviceToken) {
+				$fcmDeviceTokens[] = $recipient->deviceToken;
+				$deviceTokenExists = true;
 			} else {
 				foreach ($recipient->devices as $device) {
-					$onesignal_device_tokens[] = $device->token;
-					$device_token_exists       = true;
+					$onesignalDeviceTokens[] = $device->token;
+					$deviceTokenExists       = true;
 				}
 			}
-			if ($device_token_exists || ($recipient->status == 1 && ($recipient->role_id == Role::SUPER_ADMIN || $recipient->role_id == Role::ADMIN))) {
+			if ($deviceTokenExists || ($recipient->status == 1 && ($recipient->roleId == Role::SUPER_ADMIN || $recipient->roleId == Role::ADMIN))) {
 				$relation = new NotificationRecipient([
-					'notification_id' => $this->id,
-					'user_id'         => $recipient->id,
+					'notificationId' => $this->id,
+					'userId'         => $recipient->id,
 				]);
 				$relation->create();
 			}
 		}
-		if ($onesignal_device_tokens) {
+		if ($onesignalDeviceTokens) {
 			$config = $this->getDI()->getConfig()->onesignal;
 			$ch     = curl_init();
 			curl_setopt_array($ch, [
-				CURLOPT_URL            => 'https://onesignal.com/api/v1/notifications',
-				CURLOPT_POST           => 1,
-				CURLOPT_HTTPHEADER     => [
+				CURLOPT_URL        => 'https://onesignal.com/api/v1/notifications',
+				CURLOPT_POST       => 1,
+				CURLOPT_HTTPHEADER => [
 					'Content-Type: application/json; charset=utf-8',
-					'Authorization: Basic ' . $config->api_key,
+					'Authorization: Basic ' . $config->apiKey,
 				],
 				CURLOPT_RETURNTRANSFER => 1,
 				CURLOPT_SSL_VERIFYPEER => 0,
 				CURLOPT_POSTFIELDS     => json_encode([
-					'app_id'             => $config->app_id,
-					'include_player_ids' => $onesignal_device_tokens,
+					'app_id'             => $config->appId,
+					'include_player_ids' => $onesignalDeviceTokens,
 					'priority'           => 10,
 					'headings'           => ['en' => $this->title],
 					'contents'           => ['en' => $this->message],
 					'data'               => [
-						'link'              => $this->old_mobile_target_url,
-						'target_url'        => $this->new_mobile_target_url,
-						'target_parameters' => json_decode($this->new_mobile_target_parameters),
+						'link'              => $this->oldMobileTargetUrl,
+						'target_url'        => $this->newMobileTargetUrl,
+						'target_parameters' => json_decode($this->newMobileTargetParameters),
 					],
 				]),
 			]);
 			curl_exec($ch);
 		}
-		if ($fcm_device_tokens) {
+		if ($fcmDeviceTokens) {
 			$ch = curl_init('https://fcm.googleapis.com/fcm/send');
 			curl_setopt_array($ch, [
-				CURLOPT_POST           => 1,
-				CURLOPT_HTTPHEADER     => [
-					'Authorization: key=' . $this->getDI()->getConfig()->push_api_key,
+				CURLOPT_POST       => 1,
+				CURLOPT_HTTPHEADER => [
+					'Authorization: key=' . $this->getDI()->getConfig()->pushApiKey,
 					'Content-Type: application/json',
 				],
 				CURLOPT_RETURNTRANSFER => 1,
 				CURLOPT_SSL_VERIFYPEER => 0,
 				CURLOPT_POSTFIELDS     => json_encode([
-					'registration_ids' => $fcm_device_tokens,
+					'registration_ids' => $fcmDeviceTokens,
 					'priority'         => 'high',
 					'notification'     => [
 						'title'        => $this->title,
@@ -182,8 +182,8 @@ class Notification extends ModelBase {
 						'icon'         => 'fcm_push_icon'
 					],
 					'data'             => [
-						'target_url'        => $this->new_mobile_target_url,
-						'target_parameters' => json_decode($this->new_mobile_target_parameters),
+						'target_url'        => $this->newMobileTargetUrl,
+						'target_parameters' => json_decode($this->newMobileTargetParameters),
 					],
 				]),
 			]);

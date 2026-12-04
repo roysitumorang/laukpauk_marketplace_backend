@@ -2,34 +2,29 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\PresenceOf;
 use Phalcon\Filter\Validation\Validator\Uniqueness;
 
+#[Source('settings')]
 class Setting extends ModelBase {
 	public $id;
 	public $name;
 	public $value;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
-	function initialize() {
-		$this->setSource('settings');
-		parent::initialize();
-	}
 
-	function onConstruct() {
-		$this->_filter = $this->getDI()->getFilter();
-	}
 
 	function setName(string $name) {
-		$this->name = $this->_filter->sanitize($name, ['string', 'trim']);
+		$this->name = $this->sanitize($name, ['string', 'trim']);
 	}
 
 	function setValue(string $value) {
-		$this->value = $this->_filter->sanitize($value, ['string', 'trim']);
+		$this->value = $this->sanitize($value, ['string', 'trim']);
 	}
 
 	function validation() {

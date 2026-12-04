@@ -2,6 +2,10 @@
 
 namespace Application\Frontend\Controllers;
 
+use Application\Models\City;
+use Application\Models\Province;
+use Application\Models\Subdistrict;
+use Application\Models\Enum\UserStatus;
 use Application\Models\LoginHistory;
 use Application\Models\Role;
 use Application\Models\User;
@@ -11,63 +15,63 @@ use Phalcon\Paginator\Adapter\QueryBuilder as PaginatorQueryBuilder;
 
 class UsersController extends ControllerBase {
 	function indexAction() {
-		$limit          = $this->config->per_page;
-		$current_page   = $this->dispatcher->getParam('page', 'int') ?: 1;
-		$offset         = ($current_page - 1) * $limit;
-		$keyword        = str_replace([':', '/'], '', (string) $this->dispatcher->getParam('keyword', 'string'));
-		$status         = User::STATUS;
-		$current_status = $this->dispatcher->getParam('status', 'int');
-		if ($current_status === null || !array_key_exists($current_status, $status)) {
-			$current_status = array_search('ACTIVE', $status);
+		$limit         = $this->config->perPage;
+		$currentPage   = $this->dispatcher->getParam('page', 'int') ?: 1;
+		$offset        = ($currentPage - 1) * $limit;
+		$keyword       = str_replace([':', '/'], '', (string) $this->dispatcher->getParam('keyword', 'string'));
+		$status        = User::STATUS;
+		$currentStatus = $this->dispatcher->getParam('status', 'int');
+		if ($currentStatus === null || !array_key_exists($currentStatus, $status)) {
+			$currentStatus = UserStatus::Active->value;
 		}
 		$builder = $this->modelsManager->createBuilder()
 			->columns([
 				'a.id',
 				'a.name',
 				'a.address',
-				'a.village_id',
-				'a.mobile_phone',
+				'a.villageId',
+				'a.mobilePhone',
 				'a.status',
-				'a.activated_at',
-				'a.activation_token',
-				'a.registration_ip',
+				'a.activatedAt',
+				'a.activationToken',
+				'a.registrationIp',
 				'a.gender',
-				'a.date_of_birth',
+				'a.dateOfBirth',
 				'a.avatar',
 				'a.thumbnails',
-				'a.created_by',
-				'a.created_at',
-				'a.updated_by',
-				'a.updated_at',
-				'role'                     => 'b.name',
-				'village'                  => 'c.name',
-				'subdistrict'              => 'd.name',
-				'city'                     => 'e.name',
-				'province'                 => 'f.name',
-				'last_login'               => 'g.sign_in_at',
+				'a.createdBy',
+				'a.createdAt',
+				'a.updatedBy',
+				'a.updatedAt',
+				'role'        => 'b.name',
+				'village'     => 'c.name',
+				'subdistrict' => 'd.name',
+				'city'        => 'e.name',
+				'province'    => 'f.name',
+				'lastLogin'   => 'g.signInAt',
 			])
-			->from(['a' => 'Application\Models\User'])
-			->join('Application\Models\Role', 'a.role_id = b.id', 'b')
-			->leftJoin('Application\Models\Village', 'a.village_id = c.id', 'c')
-			->leftJoin('Application\Models\Subdistrict', 'c.subdistrict_id = d.id', 'd')
-			->leftJoin('Application\Models\City', 'd.city_id = e.id', 'e')
-			->leftJoin('Application\Models\Province', 'e.province_id = f.id', 'f')
-			->leftJoin('Application\Models\LoginHistory', 'a.id = g.user_id', 'g')
+			->from(['a' => User::class])
+			->join(Role::class, 'a.roleId = b.id', 'b')
+			->leftJoin(Village::class, 'a.villageId = c.id', 'c')
+			->leftJoin(Subdistrict::class, 'c.subdistrictId = d.id', 'd')
+			->leftJoin(City::class, 'd.cityId = e.id', 'e')
+			->leftJoin(Province::class, 'e.provinceId = f.id', 'f')
+			->leftJoin(LoginHistory::class, 'a.id = g.userId', 'g')
 			->orderBy('a.id DESC')
-			->where('a.merchant_id = ' . $this->currentUser->id)
-			->andWhere('a.status = ' . $current_status)
-			->andWhere('NOT EXISTS(SELECT 1 FROM Application\Models\LoginHistory h WHERE g.user_id = h.user_id AND h.id > g.id)');
+			->where('a.merchantId = ' . $this->currentUser->id)
+			->andWhere('a.status = ' . $currentStatus)
+			->andWhere('NOT EXISTS(SELECT 1 FROM Application\Models\LoginHistory h WHERE g.userId = h.userId AND h.id > g.id)');
 		if ($keyword) {
-			$keyword_placeholder = "%{$keyword}%";
-			$builder->andWhere('a.name ILIKE ?0 OR a.mobile_phone ILIKE ?1', [
-				$keyword_placeholder,
-				$keyword_placeholder,
+			$keywordPlaceholder = "%{$keyword}%";
+			$builder->andWhere('a.name ILIKE ?0 OR a.mobilePhone ILIKE ?1', [
+				$keywordPlaceholder,
+				$keywordPlaceholder,
 			]);
 		}
 		$paginator = new PaginatorQueryBuilder([
 			'builder' => $builder,
 			'limit'   => $limit,
-			'page'    => $current_page,
+			'page'    => $currentPage,
 		]);
 		$page  = $paginator->paginate();
 		$pages = $this->_setPaginationRange($page);
@@ -77,26 +81,26 @@ class UsersController extends ControllerBase {
 			$item->writeAttribute('status', $status[$item->status]);
 			$users[] = $item;
 		}
-		$this->view->menu                  = $this->_menu('Members');
-		$this->view->users                 = $users;
-		$this->view->pages                 = $pages;
-		$this->view->page                  = $paginator->paginate();
-		$this->view->status                = $status;
-		$this->view->current_status        = $current_status;
-		$this->view->keyword               = $keyword;
-		$this->view->total_users           = $this->db->fetchColumn("SELECT COUNT(1) FROM users WHERE merchant_id = {$this->currentUser->id}");
-		$this->view->total_pending_users   = $this->db->fetchColumn("SELECT COUNT(1) FROM users WHERE merchant_id = {$this->currentUser->id} AND status = 0");
-		$this->view->total_active_users    = $this->db->fetchColumn("SELECT COUNT(1) FROM users WHERE merchant_id = {$this->currentUser->id} AND status = 1");
-		$this->view->total_suspended_users = $this->db->fetchColumn("SELECT COUNT(1) FROM users WHERE merchant_id = {$this->currentUser->id} AND status = -1");
+		$this->view->menu                = $this->_menu('Members');
+		$this->view->users               = $users;
+		$this->view->pages               = $pages;
+		$this->view->page                = $paginator->paginate();
+		$this->view->status              = $status;
+		$this->view->currentStatus       = $currentStatus;
+		$this->view->keyword             = $keyword;
+		$this->view->totalUsers          = $this->db->fetchColumn("SELECT COUNT(1) FROM users WHERE merchant_id = {$this->currentUser->id}");
+		$this->view->totalPendingUsers   = $this->db->fetchColumn("SELECT COUNT(1) FROM users WHERE merchant_id = {$this->currentUser->id} AND status = 0");
+		$this->view->totalActiveUsers    = $this->db->fetchColumn("SELECT COUNT(1) FROM users WHERE merchant_id = {$this->currentUser->id} AND status = 1");
+		$this->view->totalSuspendedUsers = $this->db->fetchColumn("SELECT COUNT(1) FROM users WHERE merchant_id = {$this->currentUser->id} AND status = -1");
 	}
 
 	function createAction() {
 		$user          = new User;
 		$user->deposit = 0;
 		if ($this->request->isPost()) {
-			$user->merchant_id = $this->currentUser->id;
-			$user->role_id     = Role::BUYER;
-			$this->_set_model_attributes($user);
+			$user->merchantId = $this->currentUser->id;
+			$user->roleId     = Role::BUYER;
+			$this->_setModelAttributes($user);
 			if ($user->validation() && $user->create()) {
 				$this->flashSession->success('Penambahan member berhasil.');
 				return $this->response->redirect('/users?status=0');
@@ -106,11 +110,11 @@ class UsersController extends ControllerBase {
 				$this->flashSession->error($error);
 			}
 		}
-		$this->_prepare_form_datas($user);
+		$this->_prepareFormDatas($user);
 	}
 
 	function showAction($id) {
-		$user = User::findFirst(['merchant_id = ?0 AND id = ?1 AND status = 1', 'bind' => [$this->currentUser->id, $id]]);
+		$user = User::findFirst(['merchantId = ?0 AND id = ?1 AND status = 1', 'bind' => [$this->currentUser->id, $id]]);
 		if (!$user) {
 			$this->flashSession->error('Data tidak ditemukan.');
 			return $this->response->redirect('/users');
@@ -123,32 +127,32 @@ class UsersController extends ControllerBase {
 				COUNT(DISTINCT d.id) AS cancelled_orders
 			FROM
 				orders a
-				LEFT JOIN orders b ON a.buyer_id = b.buyer_id AND b.status = 0
-				LEFT JOIN orders c ON a.buyer_id = c.buyer_id AND c.status = 1
-				LEFT JOIN orders d ON a.buyer_id = d.buyer_id AND d.status = -1
+				LEFT JOIN orders b ON a.buyer_id = b.buyer_id AND a.merchant_id = b.merchant_id AND b.status = 0
+				LEFT JOIN orders c ON a.buyer_id = c.buyer_id AND a.merchant_id = c.merchant_id AND c.status = 1
+				LEFT JOIN orders d ON a.buyer_id = d.buyer_id AND a.merchant_id = d.merchant_id AND d.status = -1
 			WHERE
-				a.buyer_id = ?
+				a.buyer_id = ? AND a.merchant_id = ?
 QUERY
-			, Db::FETCH_OBJ, [$user->id]
+			, Db::FETCH_OBJ, [$user->id, $this->currentUser->id]
 		);
 		if ($user->avatar) {
 			$user->thumbnail = $user->getThumbnail(300, 300);
 		}
-		$this->view->menu       = $this->_menu('Members');
-		$this->view->total      = $total;
-		$this->view->user       = $user;
-		$this->view->status     = User::STATUS;
-		$this->view->last_login = LoginHistory::maximum(['user_id = ?0', 'bind' => [$user->id], 'column' => 'sign_in_at']);
+		$this->view->menu      = $this->_menu('Members');
+		$this->view->total     = $total;
+		$this->view->user      = $user;
+		$this->view->status    = User::STATUS;
+		$this->view->lastLogin = LoginHistory::maximum(['userId = ?0', 'bind' => [$user->id], 'column' => 'signInAt']);
 	}
 
 	function updateAction($id) {
-		$user = User::findFirst(['merchant_id = ?0 AND id = ?1 AND status = 1', 'bind' => [$this->currentUser->id, $id]]);
+		$user = User::findFirst(['merchantId = ?0 AND id = ?1 AND status = 1', 'bind' => [$this->currentUser->id, $id]]);
 		if (!$user) {
 			$this->flashSession->error('Data tidak ditemukan.');
 			return $this->response->redirect('/users');
 		}
 		if ($this->request->isPost()) {
-			$this->_set_model_attributes($user);
+			$this->_setModelAttributes($user);
 			if ($user->validation() && $user->update()) {
 				$this->flashSession->success('Update member berhasil.');
 				return $this->response->redirect("/users/{$user->id}");
@@ -157,14 +161,14 @@ QUERY
 			foreach ($user->getMessages() as $error) {
 				$this->flashSession->error($error);
 			}
-			$user->province_id = $this->request->getPost('province_id', 'int');
-			$user->city_id     = $this->request->getPost('city_id', 'int');
+			$user->provinceId = $this->request->getPost('province_id', 'int');
+			$user->cityId     = $this->request->getPost('city_id', 'int');
 		}
-		$this->_prepare_form_datas($user);
+		$this->_prepareFormDatas($user);
 	}
 
 	function deleteAvatarAction($id) {
-		$user = User::findFirst(['merchant_id = ?0 AND id = ?1 AND status = 1', 'bind' => [$this->currentUser->id, $id]]);
+		$user = User::findFirst(['merchantId = ?0 AND id = ?1 AND status = 1', 'bind' => [$this->currentUser->id, $id]]);
 		if (!$user) {
 			$this->flashSession->error('Data tidak ditemukan.');
 			return $this->response->redirect('/users');
@@ -174,7 +178,7 @@ QUERY
 	}
 
 	function activateAction($id) {
-		$user = User::findFirst(['merchant_id = ?0 AND id = ?1 AND status = 0', 'bind' => [
+		$user = User::findFirst(['merchantId = ?0 AND id = ?1 AND status = 0', 'bind' => [
 			$this->currentUser->id,
 			$id,
 		]]);
@@ -188,7 +192,7 @@ QUERY
 	}
 
 	function suspendAction($id) {
-		$user = User::findFirst(['merchant_id = ?0 AND id = ?1 AND status = 1', 'bind' => [
+		$user = User::findFirst(['merchantId = ?0 AND id = ?1 AND status = 1', 'bind' => [
 			$this->currentUser->id,
 			$id,
 		]]);
@@ -202,7 +206,7 @@ QUERY
 	}
 
 	function reactivateAction($id) {
-		$user = User::findFirst(['merchant_id = ?0 AND id = ?1 AND status = -1', 'bind' => [
+		$user = User::findFirst(['merchantId = ?0 AND id = ?1 AND status = -1', 'bind' => [
 			$this->currentUser->id,
 			$id,
 		]]);
@@ -215,7 +219,7 @@ QUERY
 		return $this->response->redirect('/users?status=1#' . $user->id);
 	}
 
-	private function _prepare_form_datas(User $user) {
+	private function _prepareFormDatas(User $user) {
 		$provinces    = [];
 		$cities       = [];
 		$subdistricts = [];
@@ -240,48 +244,36 @@ QUERY
 		$result->setFetchMode(Db::FETCH_OBJ);
 		while ($row = $result->fetch()) {
 			$provinces[$row->province_id] = $row->province_name;
-			if (!isset($cities[$row->province_id])) {
-				$cities[$row->province_id] = [];
-			}
-			if (!isset($cities[$row->province_id][$row->city_id])) {
-				$cities[$row->province_id][$row->city_id] = $row->city_name;
-			}
-			if (!isset($subdistricts[$row->city_id])) {
-				$subdistricts[$row->city_id] = [];
-			}
-			if (!isset($subdistricts[$row->city_id][$row->subdistrict_id])) {
-				$subdistricts[$row->city_id][$row->subdistrict_id] = $row->subdistrict_name;
-			}
-			if (!isset($villages[$row->subdistrict_id])) {
-				$villages[$row->subdistrict_id] = [];
-			}
-			if (!isset($villages[$row->subdistrict_id][$row->village_id])) {
-				$villages[$row->subdistrict_id][$row->village_id] = $row->village_name;
-			}
+			$cities[$row->province_id] ??= [];
+			$cities[$row->province_id][$row->city_id] ??= $row->city_name;
+			$subdistricts[$row->city_id] ??= [];
+			$subdistricts[$row->city_id][$row->subdistrict_id] ??= $row->subdistrict_name;
+			$villages[$row->subdistrict_id] ??= [];
+			$villages[$row->subdistrict_id][$row->village_id] ??= $row->village_name;
 		}
-		$current_province_id              = $user->village->subdistrict->city->province->id ?? array_keys($provinces)[0];
-		$current_cities                   = $cities[$current_province_id];
-		$current_city_id                  = $user->village->subdistrict->city->id ?? array_keys($current_cities)[0];
-		$current_subdistricts             = $subdistricts[$current_city_id];
-		$current_subdistrict_id           = $user->village->subdistrict->id ?? array_keys($current_subdistricts)[0];
-		$current_villages                 = $villages[$current_subdistrict_id];
-		$this->view->menu                 = $this->_menu('Members');
-		$this->view->user                 = $user;
-		$this->view->status               = User::STATUS;
-		$this->view->genders              = User::GENDERS;
-		$this->view->provinces            = $provinces;
-		$this->view->cities               = $cities;
-		$this->view->subdistricts         = $subdistricts;
-		$this->view->villages             = $villages;
-		$this->view->current_cities       = $current_cities;
-		$this->view->current_subdistricts = $current_subdistricts;
-		$this->view->current_villages     = $current_villages;
+		$currentProvinceId               = $user->village->subdistrict->city->province->id ?? array_key_first($provinces);
+		$currentCities                   = $cities[$currentProvinceId ?? ''] ?? [];
+		$currentCityId                   = $user->village->subdistrict->city->id ?? array_key_first($currentCities);
+		$currentSubdistricts             = $subdistricts[$currentCityId ?? ''] ?? [];
+		$currentSubdistrictId            = $user->village->subdistrict->id ?? array_key_first($currentSubdistricts);
+		$currentVillages                 = $villages[$currentSubdistrictId ?? ''] ?? [];
+		$this->view->menu                = $this->_menu('Members');
+		$this->view->user                = $user;
+		$this->view->status              = User::STATUS;
+		$this->view->genders             = User::GENDERS;
+		$this->view->provinces           = $provinces;
+		$this->view->cities              = $cities;
+		$this->view->subdistricts        = $subdistricts;
+		$this->view->villages            = $villages;
+		$this->view->currentCities       = $currentCities;
+		$this->view->currentSubdistricts = $currentSubdistricts;
+		$this->view->currentVillages     = $currentVillages;
 	}
 
-	private function _set_model_attributes(&$user) {
-		$village_id = $this->request->getPost('village_id', 'int');
-		if ($village_id) {
-			$user->village = Village::findFirst($village_id);
+	private function _setModelAttributes(&$user) {
+		$villageId = $this->request->getPost('village_id', 'int');
+		if ($villageId) {
+			$user->village = Village::findFirst($villageId);
 		}
 		$user->setName($this->request->getPost('name'));
 		$user->setNewPassword($this->request->getPost('new_password'));

@@ -25,7 +25,7 @@
 			<div class="panel-body">
 				<!-- Content //-->
 				<div class="tabs">
-					{{ partial('partials/tabs_product', ['active_tab': active_tab, 'product': product]) }}
+					{{ partial('partials/tabs_product', ['activeTab': activeTab, 'product': product]) }}
 					<div class="tab-content">
 						<div id="product" class="tab-pane active">
 							{{ partial('partials/form_product', ['action': '/admin/products/' ~ product.id ~ '/update?next=' ~ next]) }}

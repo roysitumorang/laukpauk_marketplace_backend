@@ -13,7 +13,7 @@
 					<ol class="breadcrumbs">
 						<li><a href="/admin"><i class="fa fa-home"></i></a></li>
 						<li><span><a href="/admin/products">Daftar Produk</a></span></li>
-						<li><span><a href="/admin/products/{{ product.id }}/update">{{ product.name }} ({{ product.stock_unit }})</a></span></li>
+						<li><span><a href="/admin/products/{{ product.id }}/update">{{ product.name }} ({{ product.stockUnit }})</a></span></li>
 						<li><span>Produk Terkait</span></li>
 					</ol>
 					<a class="sidebar-right-toggle" data-open="sidebar-right"><i class="fa fa-chevron-left"></i></a>
@@ -21,12 +21,12 @@
 			</header>
 			<!-- start: page -->
 			<header class="panel-heading">
-				<h2 class="panel-title">Produk Terkait {{ product.name }} ({{ product.stock_unit }})</h2>
+				<h2 class="panel-title">Produk Terkait {{ product.name }} ({{ product.stockUnit }})</h2>
 			</header>
 			<div class="panel-body">
 				<!-- Content //-->
 				<div class="tabs">
-					{{ partial('partials/tabs_product', ['active_tab': active_tab, 'product': product]) }}
+					{{ partial('partials/tabs_product', ['activeTab': activeTab, 'product': product]) }}
 					<div class="tab-content">
 						<div id="accessors" class="tab-pane active">
 							{{ flashSession.output() }}
@@ -44,7 +44,7 @@
 										<td>Produk :</td>
 										<td>
 											<select name="product_id">
-											{% for nomination in categories[default_category]['products'] %}
+											{% for nomination in categories[defaultCategory]['products'] %}
 												<option value="{{ nomination.id }}">{{ nomination.name }}</option
 											{% endfor %}
 											</select>
@@ -65,13 +65,13 @@
 									</tr>
 								</thead>
 								<tbody>
-								{% for linked_product in linked_products %}
+								{% for linkedProduct in linkedProducts %}
 									<tr>
-										<td class="text-right">{{ linked_product.rank }}</td>
-										<td>{{ linked_product.category.name }}</td>
-										<td>{{ linked_product.name }} ({{ linked_product.stock_unit }})</td>
+										<td class="text-right">{{ linkedProduct.rank }}</td>
+										<td>{{ linkedProduct.category.name }}</td>
+										<td>{{ linkedProduct.name }} ({{ linkedProduct.stockUnit }})</td>
 										<td class="text-center">
-											<a href="javascript:void(0)" data-product-id="{{ product.id }}" data-linked-product-id="{{ linked_product.id }}" class="delete"><i class="fa fa-trash-o fa-2x"></i></a>
+											<a href="javascript:void(0)" data-product-id="{{ product.id }}" data-linked-product-id="{{ linkedProduct.id }}" class="delete"><i class="fa fa-trash-o fa-2x"></i></a>
 										</td>
 									</tr>
 								{% elsefor %}

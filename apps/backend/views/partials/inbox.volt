@@ -2,18 +2,18 @@
 	<li>
 		<a href="#" class="dropdown-toggle notification-icon" data-toggle="dropdown">
 			<i class="fa fa-envelope"></i>
-			{% if count(unread_messages) %}
-			<span class="badge">{{ unread_messages | count }}</span>
+			{% if count(unreadMessages) %}
+			<span class="badge">{{ unreadMessages | count }}</span>
 			{% endif %}
 		</a>
 		<div class="dropdown-menu notification-menu">
 			<div class="notification-title">
-				<span class="pull-right label label-default">{{ unread_messages | count }}</span>
+				<span class="pull-right label label-default">{{ unreadMessages | count }}</span>
 				Messages
 			</div>
 			<div class="content">
 				<ul>
-				{% for message in unread_messages %}
+				{% for message in unreadMessages %}
 					<li>
 						<a href="/admin/messages/show/{{ message.id }}" class="clearfix">
 							<span class="title">{{ message.subject }}</span>
@@ -39,21 +39,21 @@
 	<li>
 		<a href="#" class="dropdown-toggle notification-icon" data-toggle="dropdown">
 			<i class="fa fa-bell"></i>
-			{% if count(unread_notifications) %}
-			<span class="badge">{{ unread_notifications | count }}</span>
+			{% if count(unreadNotifications) %}
+			<span class="badge">{{ unreadNotifications | count }}</span>
 			{% endif %}
 		</a>
 		<div class="dropdown-menu notification-menu">
 			<div class="notification-title">
-				<span class="pull-right label label-default">{{ unread_notifications | count }}</span>
+				<span class="pull-right label label-default">{{ unreadNotifications | count }}</span>
 				Notifikasi
 			</div>
 			<div class="content">
 				<ul>
-				{% for notification in unread_notifications %}
+				{% for notification in unreadNotifications %}
 					<li>
-						<a href="javascript:void(0)" data-id="{{ notification.id }}" data-target-url="{{ notification.admin_target_url }}" class="clearfix notification">
-							<span class="title">{{ notification.created_at }}</span>
+						<a href="javascript:void(0)" data-id="{{ notification.id }}" data-target-url="{{ notification.adminTargetUrl }}" class="clearfix notification">
+							<span class="title">{{ notification.createdAt }}</span>
 							<span class="message">{{ notification.title }}</span>
 						</a>
 					</li>

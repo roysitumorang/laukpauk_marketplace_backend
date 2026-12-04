@@ -7,42 +7,42 @@ use Application\Models\ProductCategory;
 use Application\Models\UserProduct;
 use Phalcon\Db\Enum as Db;
 use Exception;
-use Application\Library\Paginator\Adapter\Resultset as Model;
+use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class ProductsController extends ControllerBase {
 	function indexAction() {
-		$limit        = $this->config->per_page;
-		$current_page = $this->dispatcher->getParam('page', 'int') ?: 1;
-		$offset       = ($current_page - 1) * $limit;
-		$category_id  = $this->dispatcher->getParam('category_id', 'int');
-		$published    = filter_var($this->dispatcher->getParam('published'), FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE);
-		$keyword      = $this->dispatcher->getParam('keyword', 'string');
-		$next         = '/products/index';
-		$conditions   = ['user_id = :user_id:', 'bind' => ['user_id' => $this->currentUser->id]];
-		$this->_prepare_datas();
-		if ($category_id) {
-			$conditions[0]                    .= ' AND product_category_id = :category_id:';
-			$conditions['bind']['category_id'] = $category_id;
-			$next                             .= "/category_id:{$category_id}";
+		$limit       = $this->config->perPage;
+		$currentPage = $this->dispatcher->getParam('page', 'int') ?: 1;
+		$offset      = ($currentPage - 1) * $limit;
+		$categoryId  = $this->dispatcher->getParam('category_id', 'int');
+		$published   = filter_var($this->dispatcher->getParam('published'), FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE);
+		$keyword     = $this->dispatcher->getParam('keyword', 'string');
+		$next        = '/products/index';
+		$conditions  = ['userId = :user_id:', 'bind' => ['user_id' => $this->currentUser->id]];
+		$this->_prepareDatas();
+		if ($categoryId) {
+			$conditions[0]                     .= ' AND productCategoryId = :category_id:';
+			$conditions['bind']['category_id']  = $categoryId;
+			$next                              .= "/category_id:{$categoryId}";
 		}
 		if (is_int($published)) {
-			$conditions[0]                  .= ' AND published = :published:';
-			$conditions['bind']['published'] = $published;
-			$next                           .= "/published:{$published}";
+			$conditions[0]                   .= ' AND published = :published:';
+			$conditions['bind']['published']  = $published;
+			$next                            .= "/published:{$published}";
 		}
 		if (filter_var($keyword, FILTER_VALIDATE_INT)) {
-			$conditions[0]           .= ' AND id = :id:';
-			$conditions['bind']['id'] = $keyword;
-			$next                    .= "/keyword:{$keyword}";
+			$conditions[0]            .= ' AND id = :id:';
+			$conditions['bind']['id']  = $keyword;
+			$next                     .= "/keyword:{$keyword}";
 		} else if ($keyword) {
-			$conditions[0]             .= ' AND name ILIKE :name:';
-			$conditions['bind']['name'] = '%' . $keyword . '%';
-			$next                      .= "/keyword:{$keyword}";
+			$conditions[0]              .= ' AND name ILIKE :name:';
+			$conditions['bind']['name']  = '%' . $keyword . '%';
+			$next                       .= "/keyword:{$keyword}";
 		}
-		$paginator = new Model([
-			'data'  => Product::find($conditions),
-			'limit' => $limit,
-			'page'  => $current_page,
+		$paginator = new QueryBuilder([
+			'builder' => $this->modelsManager->createBuilder($conditions)->from(Product::class),
+			'limit'   => $limit,
+			'page'    => $currentPage,
 		]);
 		$page     = $paginator->paginate();
 		$pages    = $this->_setPaginationRange($page);
@@ -51,26 +51,26 @@ class ProductsController extends ControllerBase {
 			$item->writeAttribute('rank', ++$offset);
 			$products[] = $item;
 		}
-		$this->view->menu        = $this->_menu('Products');
-		$this->view->page        = $page;
-		$this->view->pages       = $pages;
-		$this->view->products    = $products;
-		$this->view->keyword     = $keyword;
-		$this->view->category_id = $category_id;
-		$this->view->published   = $published;
-		$this->view->next        = $next;
+		$this->view->menu       = $this->_menu('Products');
+		$this->view->page       = $page;
+		$this->view->pages      = $pages;
+		$this->view->products   = $products;
+		$this->view->keyword    = $keyword;
+		$this->view->categoryId = $categoryId;
+		$this->view->published  = $published;
+		$this->view->next       = $next;
 	}
 
 	function createAction() {
-		$product               = new Product;
-		$user_product          = new UserProduct;
-		$user_product->user_id = $this->currentUser->id;
+		$product             = new Product;
+		$userProduct         = new UserProduct;
+		$userProduct->userId = $this->currentUser->id;
 		if ($this->request->isPost()) {
-			$product->user_id = $this->currentUser->id;
-			$this->_set_model_attributes($product, $user_product);
+			$product->userId = $this->currentUser->id;
+			$this->_setModelAttributes($product, $userProduct);
 			if ($product->validation() && $product->create()) {
-				$user_product->product_id = $product->id;
-				$user_product->create();
+				$userProduct->productId = $product->id;
+				$userProduct->create();
 				$this->flashSession->success('Penambahan produk berhasil.');
 				return $this->response->redirect('/products');
 			}
@@ -79,23 +79,23 @@ class ProductsController extends ControllerBase {
 				$this->flashSession->error($error);
 			}
 		}
-		$this->_prepare_datas();
-		$this->view->menu         = $this->_menu('Products');
-		$this->view->product      = $product;
-		$this->view->user_product = $user_product;
+		$this->_prepareDatas();
+		$this->view->menu        = $this->_menu('Products');
+		$this->view->product     = $product;
+		$this->view->userProduct = $userProduct;
 	}
 
 	function updateAction($id) {
-		if (!$product = Product::findFirst(['user_id = ?0 AND id = ?1', 'bind' => [$this->currentUser->id, $id]])) {
+		if (!$product = Product::findFirst(['userId = ?0 AND id = ?1', 'bind' => [$this->currentUser->id, $id]])) {
 			$this->flashSession->error('Produk tidak ditemukan.');
 			return $this->dispatcher->forward(['controller' => 'products', 'action' => 'index']);
 		}
-		$user_product = UserProduct::findFirst(['user_id = ?0 AND product_id = ?1', 'bind' => [$this->currentUser->id, $id]]);
-		$next         = $this->request->get('next');
+		$userProduct = UserProduct::findFirst(['userId = ?0 AND productId = ?1', 'bind' => [$this->currentUser->id, $id]]);
+		$next        = $this->request->get('next');
 		if ($this->request->isPost()) {
-			$this->_set_model_attributes($product, $user_product);
+			$this->_setModelAttributes($product, $userProduct);
 			if ($product->validation() && $product->update()) {
-				$user_product->update();
+				$userProduct->update();
 				$this->flashSession->success('Update produk berhasil.');
 				return $this->response->redirect($next);
 			}
@@ -104,16 +104,16 @@ class ProductsController extends ControllerBase {
 				$this->flashSession->error($error);
 			}
 		}
-		$this->_prepare_datas();
-		$this->view->menu         = $this->_menu('Products');
-		$this->view->product      = $product;
-		$this->view->user_product = $user_product;
-		$this->view->next         = $next;
+		$this->_prepareDatas();
+		$this->view->menu        = $this->_menu('Products');
+		$this->view->product     = $product;
+		$this->view->userProduct = $userProduct;
+		$this->view->next        = $next;
 	}
 
 	function publishAction($id) {
 		if ($this->request->isPost()) {
-			if (!$product = Product::findFirst(['user_id = ?0 AND id = ?1 AND published = 0', 'bind' => [$this->currentUser->id, $id]])) {
+			if (!$product = Product::findFirst(['userId = ?0 AND id = ?1 AND published = 0', 'bind' => [$this->currentUser->id, $id]])) {
 				$this->flashSession->error('Produk tidak ditemukan.');
 			} else {
 				$product->assign(['published' => 1])->update();
@@ -125,7 +125,7 @@ class ProductsController extends ControllerBase {
 
 	function unpublishAction($id) {
 		if ($this->request->isPost()) {
-			if (!$product = Product::findFirst(['user_id = ?0 AND id = ?1 AND published = 1', 'bind' => [$this->currentUser->id, $id]])) {
+			if (!$product = Product::findFirst(['userId = ?0 AND id = ?1 AND published = 1', 'bind' => [$this->currentUser->id, $id]])) {
 				$this->flashSession->error('Produk tidak ditemukan.');
 			} else {
 				$product->assign(['published' => 0])->update();
@@ -140,7 +140,7 @@ class ProductsController extends ControllerBase {
 			if (!$this->request->isPost()) {
 				throw new Exception('Request tidak valid.');
 			}
-			if (!$id || !($product = Product::findFirst(['user_id = ?0 AND id = ?1', 'bind' => [$this->currentUser->id, $id]]))) {
+			if (!$id || !($product = Product::findFirst(['userId = ?0 AND id = ?1', 'bind' => [$this->currentUser->id, $id]]))) {
 				throw new Exception('Produk tidak ditemukan.');
 			}
 		} catch (Exception $e) {
@@ -156,7 +156,7 @@ class ProductsController extends ControllerBase {
 
 	function deleteAction($id) {
 		if ($this->request->isPost()) {
-			if (!$product = Product::findFirst(['user_id = ?0 AND id = ?1', 'bind' => [$this->currentUser->id, $id]])) {
+			if (!$product = Product::findFirst(['userId = ?0 AND id = ?1', 'bind' => [$this->currentUser->id, $id]])) {
 				$this->flashSession->error('Produk tidak ditemukan.');
 			} else {
 				$product->delete();
@@ -166,7 +166,7 @@ class ProductsController extends ControllerBase {
 		return $this->response->redirect('/products');
 	}
 
-	private function _prepare_datas() {
+	private function _prepareDatas() {
 		$categories = [];
 		$result     = $this->db->query("SELECT a.id, a.name, COUNT(b.id) AS total_products FROM product_categories a LEFT JOIN products b ON a.id = b.product_category_id WHERE a.user_id = {$this->currentUser->id} GROUP BY a.id ORDER BY a.user_id NULLS FIRST, a.name ASC");
 		$result->setFetchMode(Db::FETCH_OBJ);
@@ -174,19 +174,19 @@ class ProductsController extends ControllerBase {
 			$categories[] = $row;
 		}
 		$this->view->categories = $categories;
-		$this->view->lifetimes  = range(1, 30);
 	}
 
-	private function _set_model_attributes(&$product, &$user_product) {
-		$product->category = ProductCategory::findFirst(['user_id = ?0 AND id = ?1', 'bind' => [$this->currentUser->id, $this->request->getPost('product_category_id')]]);
+	private function _setModelAttributes(&$product, &$userProduct) {
+		$product->category = ProductCategory::findFirst(['userId = ?0 AND id = ?1', 'bind' => [$this->currentUser->id, $this->request->getPost('product_category_id')]]);
 		$product->setName($this->request->getPost('name'));
 		$product->setStockUnit($this->request->getPost('stock_unit'));
 		$product->setDescription($this->request->getPost('description'));
-		$product->setLifetime($this->request->getPost('lifetime'));
-		$product->setNewPicture($_FILES['picture']);
+		if ($this->request->hasFiles()) {
+			$product->setNewPicture(array_find($this->request->getUploadedFiles(), fn($file) => $file->getKey() == 'picture'));
+		}
 		$product->setPublished($this->request->getPost('published'));
-		$user_product->setPrice($this->request->getPost('price'));
-		$user_product->setStock($this->request->getPost('stock'));
-		$user_product->setPublished($this->request->getPost('published'));
+		$userProduct->setPrice($this->request->getPost('price'));
+		$userProduct->setStock($this->request->getPost('stock'));
+		$userProduct->setPublished($this->request->getPost('published'));
 	}
 }

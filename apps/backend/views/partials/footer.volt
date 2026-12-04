@@ -44,7 +44,7 @@
 	<!-- Theme Initialization Files -->
 	<script src="/backend/javascripts/theme.init.min.js"></script>
 
-	{% if current_user %}
+	{% if currentUser is not empty %}
 	<!-- Examples -->
 	<script src="/backend/javascripts/dashboard/examples.dashboard.min.js"></script>
 	<script>

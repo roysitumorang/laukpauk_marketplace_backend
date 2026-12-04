@@ -8,14 +8,14 @@ class PasswordController extends ControllerBase {
 		if (!$this->request->isPost()) {
 			return;
 		}
-		$password = $this->request->getPost('password', 'string');
+		$password = $this->request->getPost('password');
 		$errors   = [];
 		$this->currentUser->setChangePassword(true);
 		$this->currentUser->setNewPassword($this->request->getPost('new_password'));
 		$this->currentUser->setNewPasswordConfirmation($this->request->getPost('new_password_confirmation'));
 		if (!$password) {
 			$errors[] = 'password lama masih kosong';
-		} else if (!$this->security->checkHash($password, $this->currentUser->password)) {
+		} else if (!$this->currentUser->verifyPassword($password)) {
 			$errors[] = 'password lama salah';
 		}
 		if (!$this->currentUser->validation()) {

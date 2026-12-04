@@ -30,7 +30,7 @@
 						<tr>
 							<td>
 								<b>Dari :</b><br>
-								{{ current_user.name }}
+								{{ currentUser.name }}
 							</td>
 						</tr>
 						<tr>
@@ -40,7 +40,7 @@
 								<select name="user_id" id="user_id">
 									<option value="">Semua Member</option>
 									{% for user in users %}
-										<option value="{{ user.id }}"{% if user.id == user_id %} selected{% endif %}>{{ user.mobile_phone }} / {{ user.name }}</option>
+										<option value="{{ user.id }}"{% if user.id == userId %} selected{% endif %}>{{ user.mobilePhone }} / {{ user.name }}</option>
 									{% endfor %}
 								</select>
 							</td>

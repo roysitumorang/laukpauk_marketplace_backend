@@ -2,31 +2,31 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 Use Imagick;
 use Phalcon\Http\Request\File;
 use Phalcon\Encryption\Security\Random;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\Callback;
 
+#[Source('banners')]
 class Banner extends ModelBase {
 	public $id;
 	public $published;
 	public $file;
-	public $new_file;
+	public $newFile;
 	public $thumbnails;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
 	function onConstruct() {
-		$di                   = $this->getDI();
-		$this->_filter        = $di->getFilter();
-		$this->_upload_config = $di->getConfig()->upload;
+		$this->_uploadConfig = $this->getDI()->getConfig()->upload;
 	}
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('banners');
 		parent::initialize();
 		$this->keepSnapshots(true);
 	}
@@ -35,9 +35,9 @@ class Banner extends ModelBase {
 		$this->published = $published;
 	}
 
-	function setNewFile(File $new_file) {
-		if ($new_file->getTempName() && $new_file->getSize() && !$new_file->getError()) {
-			$this->new_file = $new_file;
+	function setNewFile(?File $newFile) {
+		if ($newFile && $newFile->getTempName() && $newFile->getSize() && !$newFile->getError()) {
+			$this->newFile = $newFile;
 		}
 	}
 
@@ -47,24 +47,18 @@ class Banner extends ModelBase {
 
 	function validation() {
 		$validator = new Validation;
-		$max_size  = $this->_upload_config->max_size;
-		if (!$this->id || $this->new_file) {
-			$validator->add('new_file', new Callback([
-				'callback' => function($data) {
-					return $data->new_file instanceof File && $data->new_file->getTempName() && is_uploaded_file($data->new_file->getTempName());
-				},
+		$maxSize   = $this->_uploadConfig->maxSize;
+		if (!$this->id || $this->newFile) {
+			$validator->add('newFile', new Callback([
+				'callback' => fn($data) => $data->newFile instanceof File && $data->newFile->getTempName() && is_uploaded_file($data->newFile->getTempName()),
 				'message' => 'gambar harus diisi',
 			]));
-			$validator->add('new_file', new Callback([
-				'callback' => function($data) use($max_size) {
-					return $data->new_file instanceof File && $data->new_file->getSize() <= intval($max_size) * pow(1024, 2);
-				},
-				'message' => 'ukuran gambar maksimal ' . $max_size,
+			$validator->add('newFile', new Callback([
+				'callback' => fn($data) => $data->newFile instanceof File && $data->newFile->getSize() <= intval($maxSize) * 1024 ** 2,
+				'message' => 'ukuran gambar maksimal ' . $maxSize,
 			]));
-			$validator->add('new_file', new Callback([
-				'callback' => function($data) {
-					return $data->new_file instanceof File && in_array($data->new_file->getRealType(), ['image/jpeg', 'image/png']);
-				},
+			$validator->add('newFile', new Callback([
+				'callback' => fn($data) => $data->newFile instanceof File && in_array($data->newFile->getRealType(), ['image/jpeg', 'image/png']),
 				'message' => 'format gambar harus JPG atau PNG',
 			]));
 		}
@@ -75,18 +69,18 @@ class Banner extends ModelBase {
 		$random = new Random;
 		do {
 			$this->file = $random->hex(16) . '.jpg';
-			if (!is_readable($this->_upload_config->path . $this->file) && !static::findFirstByFile($this->file)) {
+			if (!is_readable($this->_uploadConfig->path . $this->file) && !static::findFirstByFile($this->file)) {
 				break;
 			}
 		} while (1);
 	}
 
 	function beforeUpdate() {
-		if ($this->new_file) {
+		if ($this->newFile) {
 			$this->thumbnails   = (array) $this->thumbnails;
 			$this->thumbnails[] = $this->file;
 			foreach ($this->thumbnails as $thumbnail) {
-				unlink($this->_upload_config->path . $thumbnail);
+				unlink($this->_uploadConfig->path . $thumbnail);
 			}
 			$this->thumbnails = [];
 		}
@@ -95,11 +89,11 @@ class Banner extends ModelBase {
 
 	function afterSave() {
 		$this->thumbnails = array_filter(explode(',', (string) $this->thumbnails));
-		if (!$this->new_file) {
+		if (!$this->newFile) {
 			return true;
 		}
-		$file = $this->_upload_config->path . $this->file;
-		$this->new_file->moveTo($file);
+		$file = $this->_uploadConfig->path . $this->file;
+		$this->newFile->moveTo($file);
 		$image = new Imagick($file);
 		$image->setInterlaceScheme(Imagick::INTERLACE_PLANE);
 		$image->writeImage($file);
@@ -109,7 +103,7 @@ class Banner extends ModelBase {
 		$this->thumbnails   = (array) $this->thumbnails;
 		$this->thumbnails[] = $this->file;
 		foreach ($this->thumbnails as $thumbnail) {
-			unlink($this->_upload_config->path . $thumbnail);
+			unlink($this->_uploadConfig->path . $thumbnail);
 		}
 	}
 
@@ -120,12 +114,12 @@ class Banner extends ModelBase {
 	function getThumbnail(int $width, int $height) {
 		$thumbnail = strtr($this->file, ['.jpg' => $width . $height . '.jpg']);
 		if (!in_array($thumbnail, $this->thumbnails)) {
-			$image = new Imagick($this->_upload_config->path . $this->file);
+			$image = new Imagick($this->_uploadConfig->path . $this->file);
 			$image->cropThumbnailImage($width, $height);
 			$image->setInterlaceScheme(Imagick::INTERLACE_PLANE);
-			$image->writeImage($this->_upload_config->path . $thumbnail);
+			$image->writeImage($this->_uploadConfig->path . $thumbnail);
 			$this->thumbnails[] = $thumbnail;
-			$this->skipAttributes(['updated_by', 'updated_at']);
+			$this->skipAttributes(['updatedBy', 'updatedAt']);
 			$this->update();
 		}
 		return $thumbnail;

@@ -8,7 +8,7 @@
 		<!-- end: sidebar -->
 		<section role="main" class="content-body">
 			<header class="page-header">
-				<a href="/product_groups/{{ product_group.id }}/update"><h2>Edit Group Produk</h2></a>
+				<a href="/product_groups/{{ productGroup.id }}/update"><h2>Edit Group Produk</h2></a>
 				<div class="right-wrapper pull-right">
 					<ol class="breadcrumbs">
 						<li><a href="/"><i class="fa fa-home"></i></a></li>
@@ -28,7 +28,7 @@
 					{{ partial('partials/tabs_product_group', ['expand': 'group']) }}
 					<div class="tab-content">
 						<div id="group" class="tab-pane active">
-							{{ partial('partials/form_product_group', ['action': '/product_groups/update/' ~ product_group.id, 'expand': group]) }}
+							{{ partial('partials/form_product_group', ['action': '/product_groups/update/' ~ productGroup.id, 'expand': group]) }}
 						</div>
 					</div>
 				</div>

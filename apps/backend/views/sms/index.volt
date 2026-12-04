@@ -40,7 +40,7 @@
 							<td>{{ text.rank }}</td>
 							<td>{{ text.body }}</td>
 							<td>{{ text.recipients }}</td>
-							<td>{{ text.created_at }}</td>
+							<td>{{ text.createdAt }}</td>
 						</tr>
 					{% elsefor %}
 						<tr>

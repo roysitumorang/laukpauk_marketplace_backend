@@ -10,12 +10,12 @@
 			</div>
 			<div class="panel-body">
 				{{ flashSession.output() }}
-				<form method="POST" action="/sessions/create{% if next_url %}?next={{ next_url }}{% endif %}">
-					<input type="hidden" name="{{ token_key }}" value="{{ token }}">
+				<form method="POST" action="/sessions/create{% if nextUrl %}?next={{ nextUrl }}{% endif %}">
+					<input type="hidden" name="{{ tokenKey }}" value="{{ token }}">
 					<div class="form-group mb-lg">
 						<label>Nomor HP</label>
 						<div class="input-group input-group-icon">
-							<input type="text" name="mobile_phone" value="{{ mobile_phone }}" class="form-control input-lg">
+							<input type="text" name="mobile_phone" value="{{ mobilePhone }}" class="form-control input-lg">
 							<span class="input-group-addon">
 								<span class="icon icon-lg">
 									<i class="fa fa-user"></i>

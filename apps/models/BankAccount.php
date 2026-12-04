@@ -2,26 +2,28 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\{Digit, InclusionIn, PresenceOf, StringLength, Uniqueness};
 
+#[Source('bank_accounts')]
 class BankAccount extends ModelBase {
-	const BANKS = ['BCA', 'BNI', 'BRI', 'Mandiri', 'Bank Sumut'];
+	const array BANKS = ['BCA', 'BNI', 'BRI', 'Mandiri', 'Bank Sumut'];
 
 	public $id;
 	public $bank;
 	public $number;
 	public $holder;
 	public $published;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('bank_accounts');
 		parent::initialize();
-		$this->hasMany('id', Payment::class, 'bank_account_id', ['alias' => 'payments']);
+		$this->hasMany('id', Payment::class, 'bankAccountId', ['alias' => 'payments']);
 	}
 
 	function setBank($bank) {

@@ -10,8 +10,8 @@
 		<tr>
 			<td>
 				Tipe User<br>
-				{% for user_type in user_types %}
-				<input type="radio" name="user_type" value="{{ user_type }}"{% if release.user_type == user_type %} checked{% endif %}> {{ user_type }}&nbsp;&nbsp;
+				{% for userType in userTypes %}
+				<input type="radio" name="user_type" value="{{ userType }}"{% if release.userType == userType %} checked{% endif %}> {{ userType }}&nbsp;&nbsp;
 				{% endfor %}
 			</td>
 		</tr>

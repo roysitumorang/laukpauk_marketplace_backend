@@ -2,27 +2,29 @@
 
 namespace Application\Models;
 
-use Application\Library\Utils\Slug;
+use Phalcon\Annotations\Models\MetaData\Source;
+use Phalcon\Support\Helper\Str\Friendly;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\PresenceOf;
 use Phalcon\Filter\Validation\Validator\Uniqueness;
 
+#[Source('posts')]
 class Post extends ModelBase {
 	public $id;
-	public $post_category_id;
+	public $postCategoryId;
 	public $permalink;
 	public $subject;
 	public $body;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('posts');
 		parent::initialize();
 		$this->keepSnapshots(true);
-		$this->belongsTo('post_category_id', PostCategory::class, 'id', [
+		$this->belongsTo('postCategoryId', PostCategory::class, 'id', [
 			'alias'    => 'category',
 			'reusable' => true,
 		]);
@@ -52,7 +54,8 @@ class Post extends ModelBase {
 
 	function beforeSave() {
 		if (!$this->permalink) {
-			$this->permalink = Slug::generate($this->subject);
+			// subject is stored HTML-encoded by the "string" sanitizer; "&" separates words like any punctuation
+			$this->permalink = new Friendly()(html_entity_decode((string) $this->subject, ENT_QUOTES | ENT_HTML5), replace: ['&']);
 		}
 	}
 }

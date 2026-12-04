@@ -24,7 +24,7 @@
 			</header>
 			<div class="panel-body">
 				<!-- Content //-->
-				{{ partial('partials/form_coupon', ['action': '/admin/coupons/create', 'discount_types': discount_types, 'status': status, 'usage_types': usage_types]) }}
+				{{ partial('partials/form_coupon', ['action': '/admin/coupons/create', 'discountTypes': discountTypes, 'usageTypes': usageTypes]) }}
 				<!-- eof Content //-->
 			</div>
 			<!-- end: page -->

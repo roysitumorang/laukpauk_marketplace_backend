@@ -2,85 +2,87 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
+use Application\Library\Security\LegacyPassword;
+use Application\Models\Enum\UserStatus;
 use Imagick;
 use Phalcon\Http\Request\File;
 use Phalcon\Encryption\Security\Random;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\{Callback, Between, Confirmation, Date, Email, Numericality, PresenceOf, Regex, Uniqueness};
 
+#[Source('users')]
 class User extends ModelBase {
-	const STATUS = [
-		0  => 'HOLD',
-		1  => 'ACTIVE',
-		-1 => 'SUSPENDED',
+	const array STATUS = [
+		UserStatus::Hold->value      => 'HOLD',
+		UserStatus::Active->value    => 'ACTIVE',
+		UserStatus::Suspended->value => 'SUSPENDED',
 	];
-	const GENDERS        = ['Pria', 'Wanita'];
-	const BUSINESS_HOURS = [
+	const array GENDERS        = ['Pria', 'Wanita'];
+	const array BUSINESS_HOURS = [
 		'opening' => 6,
 		'closing' => 22,
 	];
 
 	public $id;
-	public $role_id;
-	public $api_key;
-	public $merchant_note;
-	public $minimum_purchase;
-	public $admin_fee;
-	public $accumulation_divisor;
+	public $roleId;
+	public $apiKey;
+	public $merchantNote;
+	public $minimumPurchase;
+	public $adminFee;
+	public $accumulationDivisor;
 	public $name;
 	public $email;
 	public $password;
-	public $new_password;
-	public $new_password_confirmation;
-	public $change_password;
+	public $newPassword;
+	public $newPasswordConfirmation;
+	public $changePassword;
 	public $address;
-	public $village_id;
-	public $subdistrict_id;
-	public $mobile_phone;
-	public $device_token;
+	public $villageId;
+	public $subdistrictId;
+	public $mobilePhone;
+	public $deviceToken;
 	public $status;
-	public $activated_at;
-	public $activation_token;
-	public $password_reset_token;
+	public $activatedAt;
+	public $activationToken;
+	public $passwordResetToken;
 	public $deposit;
 	public $company;
-	public $registration_ip;
+	public $registrationIp;
 	public $gender;
-	public $date_of_birth;
+	public $dateOfBirth;
 	public $avatar;
-	public $new_avatar;
+	public $newAvatar;
 	public $thumbnails;
-	public $open_on_sunday;
-	public $open_on_monday;
-	public $open_on_tuesday;
-	public $open_on_wednesday;
-	public $open_on_thursday;
-	public $open_on_friday;
-	public $open_on_saturday;
-	public $business_opening_hour;
-	public $business_closing_hour;
-	public $delivery_hours;
+	public $openOnSunday;
+	public $openOnMonday;
+	public $openOnTuesday;
+	public $openOnWednesday;
+	public $openOnThursday;
+	public $openOnFriday;
+	public $openOnSaturday;
+	public $businessOpeningHour;
+	public $businessClosingHour;
+	public $deliveryHours;
 	public $latitude;
 	public $longitude;
-	public $delivery_max_distance;
-	public $delivery_free_distance;
-	public $delivery_rate;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $deliveryMaxDistance;
+	public $deliveryFreeDistance;
+	public $deliveryRate;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
 	function onConstruct() {
-		$di                   = $this->getDI();
-		$this->_upload_config = $di->getConfig()->upload;
-		$this->_filter        = $di->getFilter();
+		$this->_uploadConfig = $this->getDI()->getConfig()->upload;
 	}
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('users');
 		parent::initialize();
 		$this->keepSnapshots(true);
-		$this->belongsTo('role_id', Role::class, 'id', [
+		$this->belongsTo('roleId', Role::class, 'id', [
 			'alias'      => 'role',
 			'reusable'   => true,
 			'foreignKey' => [
@@ -88,7 +90,7 @@ class User extends ModelBase {
 				'message'    => 'role harus diisi',
 			],
 		]);
-		$this->belongsTo('village_id', Village::class, 'id', [
+		$this->belongsTo('villageId', Village::class, 'id', [
 			'alias'      => 'village',
 			'reusable'   => true,
 			'foreignKey' => [
@@ -96,7 +98,7 @@ class User extends ModelBase {
 				'message'    => 'kelurahan harus diisi',
 			],
 		]);
-		$this->belongsTo('subdistrict_id', Subdistrict::class, 'id', [
+		$this->belongsTo('subdistrictId', Subdistrict::class, 'id', [
 			'alias'      => 'subdistrict',
 			'reusable'   => true,
 			'foreignKey' => [
@@ -104,93 +106,122 @@ class User extends ModelBase {
 				'message'    => 'kecamatan harus diisi',
 			],
 		]);
-		$this->hasMany('id', LoginHistory::class, 'user_id', ['alias' => 'loginHistory']);
-		$this->hasMany('id', Order::class, 'buyer_id', ['alias' => 'buyerOrders']);
-		$this->hasMany('id', Order::class, 'merchant_id', ['alias' => 'merchantOrders']);
-		$this->hasManyToMany('id', UserProduct::class, 'user_id', 'product_id', Product::class, 'id', ['alias' => 'products']);
-		$this->hasManyToMany('id', CoverageArea::class, 'user_id', 'village_id', Village::class, 'id', ['alias' => 'coverageAreas']);
-		$this->hasManyToMany('id', MessageRecipient::class, 'user_id', 'message_id', Message::class, 'id', ['alias' => 'messages']);
-		$this->hasManyToMany('id', NotificationRecipient::class, 'user_id', 'notification_id', Notification::class, 'id', ['alias' => 'notifications']);
-		$this->hasMany('id', Device::class, 'user_id', ['alias' => 'devices']);
-		$this->hasManyToMany('id', SmsRecipient::class, 'user_id', 'sms_id', Sms::class, 'id', ['alias' => 'sms']);
-		$this->hasMany('id', Notification::class, 'user_id', ['alias' => 'ownNotifications']);
-		$this->hasMany('id', Sms::class, 'user_id', ['alias' => 'ownSms']);
-		$this->hasMany('id', Payment::class, 'user_id', ['alias' => 'payments']);
-		$this->hasMany('id', SalePackage::class, 'user_id', ['alias' => 'salePackages']);
+		$this->hasMany('id', LoginHistory::class, 'userId', ['alias' => 'loginHistory']);
+		$this->hasMany('id', Order::class, 'buyerId', ['alias' => 'buyerOrders']);
+		$this->hasMany('id', Order::class, 'merchantId', ['alias' => 'merchantOrders']);
+		$this->hasManyToMany('id', UserProduct::class, 'userId', 'productId', Product::class, 'id', ['alias' => 'products']);
+		$this->hasManyToMany('id', CoverageArea::class, 'userId', 'villageId', Village::class, 'id', ['alias' => 'coverageAreas']);
+		$this->hasManyToMany('id', MessageRecipient::class, 'userId', 'messageId', Message::class, 'id', ['alias' => 'messages']);
+		$this->hasManyToMany('id', NotificationRecipient::class, 'userId', 'notificationId', Notification::class, 'id', ['alias' => 'notifications']);
+		$this->hasMany('id', Device::class, 'userId', ['alias' => 'devices']);
+		$this->hasManyToMany('id', SmsRecipient::class, 'userId', 'smsId', Sms::class, 'id', ['alias' => 'sms']);
+		$this->hasMany('id', Notification::class, 'userId', ['alias' => 'ownNotifications']);
+		$this->hasMany('id', Sms::class, 'userId', ['alias' => 'ownSms']);
+		$this->hasMany('id', Payment::class, 'userId', ['alias' => 'payments']);
+		$this->hasMany('id', SalePackage::class, 'userId', ['alias' => 'salePackages']);
 	}
 
-	function setMerchantNote($merchant_note) {
-		$this->merchant_note = $this->_filter->sanitize($merchant_note, 'trim') ?: null;
+	function setMerchantNote($merchantNote) {
+		$this->merchantNote = $this->sanitize($merchantNote, 'trim') ?: null;
 	}
 
-	function setMinimumPurchase($minimum_purchase) {
-		$this->minimum_purchase = filter_var($minimum_purchase, FILTER_VALIDATE_INT) ?: 0;
+	function setMinimumPurchase($minimumPurchase) {
+		$this->minimumPurchase = filter_var($minimumPurchase, FILTER_VALIDATE_INT) ?: 0;
 	}
 
-	function setAdminFee($admin_fee) {
-		$this->admin_fee = filter_var($admin_fee, FILTER_VALIDATE_INT) ?: 0;
+	function setAdminFee($adminFee) {
+		$this->adminFee = filter_var($adminFee, FILTER_VALIDATE_INT) ?: 0;
 	}
 
-	function setAccumulationDivisor($accumulation_divisor) {
-		$this->accumulation_divisor = filter_var($accumulation_divisor, FILTER_VALIDATE_INT) ?: 0;
+	function setAccumulationDivisor($accumulationDivisor) {
+		$this->accumulationDivisor = filter_var($accumulationDivisor, FILTER_VALIDATE_INT) ?: 0;
 	}
 
 	function setName($name) {
-		$this->name = $this->_filter->sanitize($name, ['string', 'trim']);
+		$this->name = $this->sanitize($name, ['string', 'trim']);
 	}
 
 	function setEmail($email) {
 		if ($email) {
-			$this->email = $this->_filter->sanitize($email, ['string', 'trim']);
+			$this->email = $this->sanitize($email, ['string', 'trim']);
 		}
 	}
 
-	function setNewPassword($new_password) {
-		if ($new_password) {
-			$this->new_password = $this->_filter->sanitize($new_password, ['string', 'trim']);
+	/**
+	 * Passwords are hashed exactly as typed; they are never sanitized.
+	 */
+	function setNewPassword(#[\SensitiveParameter] $newPassword) {
+		if (is_string($newPassword) && $newPassword !== '') {
+			$this->newPassword = $newPassword;
 		}
 	}
 
-	function setNewPasswordConfirmation($new_password_confirmation) {
-		if ($new_password_confirmation) {
-			$this->new_password_confirmation = $this->_filter->sanitize($new_password_confirmation, ['string', 'trim']);
+	function setNewPasswordConfirmation(#[\SensitiveParameter] $newPasswordConfirmation) {
+		if (is_string($newPasswordConfirmation) && $newPasswordConfirmation !== '') {
+			$this->newPasswordConfirmation = $newPasswordConfirmation;
 		}
 	}
 
-	function setChangePassword(bool $change_password = false) {
-		$this->change_password = $change_password;
+	/**
+	 * Checks a login password. A hash created before passwords stopped being
+	 * sanitized is matched against the old form once and then replaced by a
+	 * hash of the password as typed.
+	 */
+	function verifyPassword(#[\SensitiveParameter] mixed $password): bool {
+		if (!is_string($password) || $password === '' || !$this->password) {
+			return false;
+		}
+		$security = $this->getDI()->getShared('security');
+		if ($security->checkHash($password, $this->password)) {
+			return true;
+		}
+		$legacy = LegacyPassword::variant($password);
+		if ($legacy === $password || !$security->checkHash($legacy, $this->password)) {
+			return false;
+		}
+		$this->password = $security->hash($password);
+		$this->getWriteConnection()->updateAsDict($this->getSource(), ['password' => $this->password], [
+			'conditions' => 'id = ?',
+			'bind'       => [$this->id],
+		]);
+		return true;
+	}
+
+	function setChangePassword(bool $changePassword = false) {
+		$this->changePassword = $changePassword;
 	}
 
 	function setAddress($address) {
 		if ($address) {
-			$this->address = $this->_filter->sanitize($address, ['string', 'trim']);
+			$this->address = $this->sanitize($address, ['string', 'trim']);
 		}
 	}
 
-	function setMobilePhone($mobile_phone) {
-		$this->mobile_phone = $this->_filter->sanitize($mobile_phone, 'int');
+	function setMobilePhone($mobilePhone) {
+		// digits, '+' and '-' only; a cast to int would drop the leading zero
+		$this->mobilePhone = $this->sanitize($mobilePhone, ['regex' => ['/[^0-9+-]/', '']]);
 	}
 
-	function setDeviceToken($device_token) {
-		$this->device_token = $device_token;
+	function setDeviceToken($deviceToken) {
+		$this->deviceToken = $deviceToken;
 	}
 
 	function setStatus($status) {
-		$this->status = $this->_filter->sanitize($status, 'int');
+		$this->status = $this->sanitize($status, 'int');
 	}
 
-	function setActivatedAt($activated_at) {
-		if ($activated_at) {
-			$this->activated_at = $this->_filter->sanitize($activated_at, ['string', 'trim']);
+	function setActivatedAt($activatedAt) {
+		if ($activatedAt) {
+			$this->activatedAt = $this->sanitize($activatedAt, ['string', 'trim']);
 		}
 	}
 
-	function setActivationToken($activation_token) {
-		$this->activation_token = $activation_token;
+	function setActivationToken($activationToken) {
+		$this->activationToken = $activationToken;
 	}
 
-	function setPasswordResetToken($password_reset_token) {
-		$this->password_reset_token = $password_reset_token;
+	function setPasswordResetToken($passwordResetToken) {
+		$this->passwordResetToken = $passwordResetToken;
 	}
 
 	function setDeposit($deposit) {
@@ -199,7 +230,7 @@ class User extends ModelBase {
 
 	function setCompany($company) {
 		if ($company) {
-			$this->company = $this->_filter->sanitize($company, ['string', 'trim']);
+			$this->company = $this->sanitize($company, ['string', 'trim']);
 		}
 	}
 
@@ -209,15 +240,15 @@ class User extends ModelBase {
 		}
 	}
 
-	function setDateOfBirth($date_of_birth) {
-		if ($date_of_birth) {
-			$this->date_of_birth = $this->_filter->sanitize($date_of_birth, ['string', 'trim']);
+	function setDateOfBirth($dateOfBirth) {
+		if ($dateOfBirth) {
+			$this->dateOfBirth = $this->sanitize($dateOfBirth, ['string', 'trim']);
 		}
 	}
 
-	function setNewAvatar(File $new_avatar) {
-		if ($new_avatar->getTempName() && $new_avatar->getSize() && !$new_avatar->getError()) {
-			$this->new_avatar = $new_avatar;
+	function setNewAvatar(?File $newAvatar) {
+		if ($newAvatar && $newAvatar->getTempName() && $newAvatar->getSize() && !$newAvatar->getError()) {
+			$this->newAvatar = $newAvatar;
 		}
 	}
 
@@ -225,190 +256,185 @@ class User extends ModelBase {
 		$this->thumbnails = $thumbnails;
 	}
 
-	function setOpenOnSunday($open_on_sunday) {
-		$this->open_on_sunday = filter_var($open_on_sunday, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE) ?? 0;
+	function setOpenOnSunday($openOnSunday) {
+		$this->openOnSunday = filter_var($openOnSunday, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE) ?? 0;
 	}
 
-	function setOpenOnMonday($open_on_monday) {
-		$this->open_on_monday = filter_var($open_on_monday, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE) ?? 0;
+	function setOpenOnMonday($openOnMonday) {
+		$this->openOnMonday = filter_var($openOnMonday, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE) ?? 0;
 	}
 
-	function setOpenOnTuesday($open_on_tuesday) {
-		$this->open_on_tuesday = filter_var($open_on_tuesday, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE) ?? 0;
+	function setOpenOnTuesday($openOnTuesday) {
+		$this->openOnTuesday = filter_var($openOnTuesday, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE) ?? 0;
 	}
 
-	function setOpenOnWednesday($open_on_wednesday) {
-		$this->open_on_wednesday = filter_var($open_on_wednesday, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE) ?? 0;
+	function setOpenOnWednesday($openOnWednesday) {
+		$this->openOnWednesday = filter_var($openOnWednesday, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE) ?? 0;
 	}
 
-	function setOpenOnThursday($open_on_thursday) {
-		$this->open_on_thursday = filter_var($open_on_thursday, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE) ?? 0;
+	function setOpenOnThursday($openOnThursday) {
+		$this->openOnThursday = filter_var($openOnThursday, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE) ?? 0;
 	}
 
-	function setOpenOnFriday($open_on_friday) {
-		$this->open_on_friday = filter_var($open_on_friday, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE) ?? 0;
+	function setOpenOnFriday($openOnFriday) {
+		$this->openOnFriday = filter_var($openOnFriday, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE) ?? 0;
 	}
 
-	function setOpenOnSaturday($open_on_saturday) {
-		$this->open_on_saturday = filter_var($open_on_saturday, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE) ?? 0;
+	function setOpenOnSaturday($openOnSaturday) {
+		$this->openOnSaturday = filter_var($openOnSaturday, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE) ?? 0;
 	}
 
-	function setBusinessOpeningHour($business_opening_hour) {
-		if ($business_opening_hour) {
-			$this->business_opening_hour = $business_opening_hour;
+	function setBusinessOpeningHour($businessOpeningHour) {
+		if ($businessOpeningHour) {
+			$this->businessOpeningHour = $businessOpeningHour;
 		}
 	}
 
-	function setBusinessClosingHour($business_closing_hour) {
-		if ($business_closing_hour) {
-			$this->business_closing_hour = $business_closing_hour;
+	function setBusinessClosingHour($businessClosingHour) {
+		if ($businessClosingHour) {
+			$this->businessClosingHour = $businessClosingHour;
 		}
 	}
 
-	function setDeliveryHours($delivery_hours) {
-		if ($delivery_hours) {
-			$this->delivery_hours = is_array($delivery_hours) ? array_filter($delivery_hours, function($v, $k) {
-				return $v >= $this->business_opening_hour && $v <= $this->business_closing_hour;
-			}, ARRAY_FILTER_USE_BOTH) : null;
+	function setDeliveryHours($deliveryHours) {
+		if ($deliveryHours) {
+			$this->deliveryHours = is_array($deliveryHours) ? array_filter($deliveryHours, fn($hour) => $hour >= $this->businessOpeningHour && $hour <= $this->businessClosingHour) : null;
 		}
 	}
 
 	function setLatitude($latitude) {
-		$this->latitude = $this->_filter->sanitize($latitude, 'float') ?: null;
+		$this->latitude = $this->sanitize($latitude, 'float') ?: null;
 	}
 
 	function setLongitude($longitude) {
-		$this->longitude = $this->_filter->sanitize($longitude, 'float') ?: null;
+		$this->longitude = $this->sanitize($longitude, 'float') ?: null;
 	}
 
-	function setDeliveryMaxDistance($delivery_max_distance) {
-		$this->delivery_max_distance = $this->_filter->sanitize($delivery_max_distance, 'int') ?: 0;
+	function setDeliveryMaxDistance($deliveryMaxDistance) {
+		$this->deliveryMaxDistance = $this->sanitize($deliveryMaxDistance, 'int') ?: 0;
 	}
 
-	function setDeliveryFreeDistance($delivery_free_distance) {
-		$this->delivery_free_distance = $this->_filter->sanitize($delivery_free_distance, 'int') ?: 0;
+	function setDeliveryFreeDistance($deliveryFreeDistance) {
+		$this->deliveryFreeDistance = $this->sanitize($deliveryFreeDistance, 'int') ?: 0;
 	}
 
-	function setDeliveryRate($delivery_rate) {
-		$this->delivery_rate = $this->_filter->sanitize($delivery_rate, 'int') ?: 0;
+	function setDeliveryRate($deliveryRate) {
+		$this->deliveryRate = $this->sanitize($deliveryRate, 'int') ?: 0;
 	}
 
+	#[\Override]
 	function beforeValidationOnCreate() {
 		parent::beforeValidationOnCreate();
-		$random                = new Random;
-		$this->status          = array_search('HOLD', static::STATUS);
-		$this->registration_ip = $this->getDI()->getRequest()->getClientAddress();
+		$random               = new Random;
+		$this->status         = UserStatus::Hold->value;
+		$this->registrationIp = $this->getDI()->getRequest()->getClientAddress();
 		do {
-			$this->activation_token = $random->hex(16);
-			if (!static::findFirstByActivationToken($this->activation_token)) {
+			$this->activationToken = $random->hex(16);
+			if (!static::findFirstByActivationToken($this->activationToken)) {
 				break;
 			}
 		} while (1);
 		do {
-			$this->api_key = $random->hex(16);
-			if (!static::findFirstByApiKey($this->api_key)) {
+			$this->apiKey = $random->hex(16);
+			if (!static::findFirstByApiKey($this->apiKey)) {
 				break;
 			}
 		} while (1);
-		$this->open_on_sunday    = $this->open_on_sunday    ?? 0;
-		$this->open_on_monday    = $this->open_on_monday    ?? 0;
-		$this->open_on_tuesday   = $this->open_on_tuesday   ?? 0;
-		$this->open_on_wednesday = $this->open_on_wednesday ?? 0;
-		$this->open_on_thursday  = $this->open_on_thursday  ?? 0;
-		$this->open_on_friday    = $this->open_on_friday    ?? 0;
-		$this->open_on_saturday  = $this->open_on_saturday  ?? 0;
+		$this->openOnSunday    ??= 0;
+		$this->openOnMonday    ??= 0;
+		$this->openOnTuesday   ??= 0;
+		$this->openOnWednesday ??= 0;
+		$this->openOnThursday  ??= 0;
+		$this->openOnFriday    ??= 0;
+		$this->openOnSaturday  ??= 0;
 	}
 
 	function beforeValidation() {
-		$this->role_id = $this->role->id;
-		if (!$this->id || $this->new_password) {
-			$this->password = password_hash((string) $this->new_password, PASSWORD_DEFAULT);
+		$this->roleId = $this->role->id;
+		if (!$this->id || $this->newPassword) {
+			$this->password = $this->getDI()->getShared('security')->hash((string) $this->newPassword);
 		}
-		if ($this->role_id != Role::MERCHANT) {
-			$this->minimum_purchase = 0;
-			$this->admin_fee        = 0;
-			$this->merchant_note    = null;
+		if ($this->roleId != Role::MERCHANT) {
+			$this->minimumPurchase = 0;
+			$this->adminFee        = 0;
+			$this->merchantNote    = null;
 		}
-		if (!is_int($this->accumulation_divisor)) {
-			$this->accumulation_divisor = 0;
+		if (!is_int($this->accumulationDivisor)) {
+			$this->accumulationDivisor = 0;
 		}
-		if (!$this->device_token) {
-			$this->device_token = null;
+		if (!$this->deviceToken) {
+			$this->deviceToken = null;
 		}
 	}
 
 	function validation() {
 		$validator = new Validation;
-		$max_size  = $this->_upload_config->max_size;
-		$validator->add(['name', 'mobile_phone', 'deposit'], new PresenceOf([
+		$maxSize   = $this->_uploadConfig->maxSize;
+		$validator->add(['name', 'mobilePhone', 'deposit'], new PresenceOf([
 			'message' => [
-				'name'         => 'nama harus diisi',
-				'mobile_phone' => 'nomor HP harus diisi',
-				'deposit'      => 'deposit harus diisi',
+				'name'        => 'nama harus diisi',
+				'mobilePhone' => 'nomor HP harus diisi',
+				'deposit'     => 'deposit harus diisi',
 			],
 		]));
 		$validator->add('name', new Regex([
 			'pattern' => "/^[A-Za-z'\. ]+$/",
 			'message' => 'nama tidak valid',
 		]));
-		$validator->add('mobile_phone', new Regex([
+		$validator->add('mobilePhone', new Regex([
 			'pattern' => '/^(\+?0?62)?0?8\d{8,11}$/',
 			'message' => 'nomor HP tidak valid',
 		]));
-		if ($this->device_token) {
-			$validator->add('device_token', new Uniqueness([
+		if ($this->deviceToken) {
+			$validator->add('deviceToken', new Uniqueness([
 				'message' => 'token notifikasi sudah terdaftar',
 			]));
 		}
-		if ($this->role_id == Role::MERCHANT) {
+		if ($this->roleId == Role::MERCHANT) {
 			$validator->add('company', new PresenceOf(['message' => 'nama toko harus diisi']));
-			$validator->add(['business_opening_hour', 'business_closing_hour'], new PresenceOf([
+			$validator->add(['businessOpeningHour', 'businessClosingHour'], new PresenceOf([
 				'message' => [
-					'business_opening_hour' => 'jam mulai operasional harus diisi',
-					'business_closing_hour' => 'jam tutup operasional harus diisi',
+					'businessOpeningHour' => 'jam mulai operasional harus diisi',
+					'businessClosingHour' => 'jam tutup operasional harus diisi',
 				],
 			]));
-			$validator->add(['business_opening_hour', 'business_closing_hour'], new Between([
+			$validator->add(['businessOpeningHour', 'businessClosingHour'], new Between([
 				'minimum' => [
-					'business_opening_hour' => static::BUSINESS_HOURS['opening'],
-					'business_closing_hour' => static::BUSINESS_HOURS['opening'],
+					'businessOpeningHour' => static::BUSINESS_HOURS['opening'],
+					'businessClosingHour' => static::BUSINESS_HOURS['opening'],
 				],
 				'maximum' => [
-					'business_opening_hour' => static::BUSINESS_HOURS['closing'],
-					'business_closing_hour' => static::BUSINESS_HOURS['closing'],
+					'businessOpeningHour' => static::BUSINESS_HOURS['closing'],
+					'businessClosingHour' => static::BUSINESS_HOURS['closing'],
 				],
 				'message' => [
-					'business_opening_hour' => 'jam mulai operasional antara ' . static::BUSINESS_HOURS['opening'] . ' dan ' . static::BUSINESS_HOURS['closing'],
-					'business_closing_hour' => 'jam mulai operasional antara ' . static::BUSINESS_HOURS['opening'] . ' dan ' . static::BUSINESS_HOURS['closing'],
+					'businessOpeningHour' => 'jam mulai operasional antara ' . static::BUSINESS_HOURS['opening'] . ' dan ' . static::BUSINESS_HOURS['closing'],
+					'businessClosingHour' => 'jam tutup operasional antara ' . static::BUSINESS_HOURS['opening'] . ' dan ' . static::BUSINESS_HOURS['closing'],
 				],
 			]));
-			$validator->add('minimum_purchase', new Callback([
-				'callback' => function($data) {
-					return filter_var($data->minimum_purchase, FILTER_VALIDATE_INT) !== false && $data->minimum_purchase >= 0;
-				},
+			$validator->add('minimumPurchase', new Callback([
+				'callback' => fn($data) => filter_var($data->minimumPurchase, FILTER_VALIDATE_INT) !== false && $data->minimumPurchase >= 0,
 				'message'  => 'minimal order harus diisi angka, minimal 0',
 			]));
-			$validator->add('admin_fee', new Callback([
-				'callback' => function($data) {
-					return filter_var($data->admin_fee, FILTER_VALIDATE_INT) !== false && $data->admin_fee >= 0;
-				},
+			$validator->add('adminFee', new Callback([
+				'callback' => fn($data) => filter_var($data->adminFee, FILTER_VALIDATE_INT) !== false && $data->adminFee >= 0,
 				'message'  => 'biaya administrasi harus diisi angka, minimal 0',
 			]));
 		}
-		if (($this->getSnapshotData()['mobile_phone'] ?? null) != $this->mobile_phone) {
-			$validator->add('mobile_phone', new Uniqueness([
+		if (($this->getSnapshotData()['mobilePhone'] ?? null) != $this->mobilePhone) {
+			$validator->add('mobilePhone', new Uniqueness([
 				'message' => 'nomor HP sudah terdaftar',
 			]));
 		}
-		if (!$this->id || $this->change_password || $this->new_password || $this->new_password_confirmation) {
-			$validator->add(['new_password', 'new_password_confirmation'], new PresenceOf([
+		if (!$this->id || $this->changePassword || $this->newPassword || $this->newPasswordConfirmation) {
+			$validator->add(['newPassword', 'newPasswordConfirmation'], new PresenceOf([
 				'message' => [
-					'new_password'              => 'password harus diisi',
-					'new_password_confirmation' => 'konfirmasi password baru harus diisi',
+					'newPassword'             => 'password harus diisi',
+					'newPasswordConfirmation' => 'konfirmasi password baru harus diisi',
 				],
 			]));
-			$validator->add('new_password', new Confirmation([
-				'with'    => 'new_password_confirmation',
+			$validator->add('newPassword', new Confirmation([
+				'with'    => 'newPasswordConfirmation',
 				'message' => 'password pertama dan kedua harus sama',
 			]));
 		}
@@ -424,8 +450,8 @@ class User extends ModelBase {
 				'message' => 'email sudah ada',
 			]));
 		}
-		if ($this->date_of_birth) {
-			$validator->add('date_of_birth', new Date([
+		if ($this->dateOfBirth) {
+			$validator->add('dateOfBirth', new Date([
 				'format'  => 'Y-m-d',
 				'message' => 'tanggal lahir tidak valid',
 			]));
@@ -433,17 +459,13 @@ class User extends ModelBase {
 		$validator->add('deposit', new Numericality([
 			'message' => 'deposit harus dalam bentuk angka',
 		]));
-		if ($this->new_avatar) {
-			$validator->add('new_avatar', new Callback([
-				'callback' => function($data) use($max_size) {
-					return $data->new_avatar->getSize() <= intval($max_size) * pow(1024, 2);
-				},
-				'message' => 'ukuran gambar maksimal ' . $max_size,
+		if ($this->newAvatar) {
+			$validator->add('newAvatar', new Callback([
+				'callback' => fn($data) => $data->newAvatar->getSize() <= intval($maxSize) * 1024 ** 2,
+				'message' => 'ukuran gambar maksimal ' . $maxSize,
 			]));
-			$validator->add('new_avatar', new Callback([
-				'callback' => function($data) {
-					return in_array($data->new_avatar->getRealType(), ['image/jpeg', 'image/png']);
-				},
+			$validator->add('newAvatar', new Callback([
+				'callback' => fn($data) => in_array($data->newAvatar->getRealType(), ['image/jpeg', 'image/png']),
 				'message' => 'format gambar harus JPG atau PNG',
 			]));
 		}
@@ -451,41 +473,41 @@ class User extends ModelBase {
 	}
 
 	function beforeSave() {
-		$this->delivery_hours = is_array($this->delivery_hours) ? (implode(',', array_filter($this->delivery_hours)) ?: null) : null;
-		if ($this->new_avatar) {
+		$this->deliveryHours = is_array($this->deliveryHours) ? (implode(',', array_filter($this->deliveryHours)) ?: null) : null;
+		if ($this->newAvatar) {
 			if (!$this->avatar) {
 				$random = new Random;
 				do {
 					$this->avatar = $random->hex(16) . '.jpg';
-					if (!is_readable($this->_upload_config->path . $this->avatar) && !static::findFirstByAvatar($this->avatar)) {
+					if (!is_readable($this->_uploadConfig->path . $this->avatar) && !static::findFirstByAvatar($this->avatar)) {
 						break;
 					}
 				} while (1);
 			} else {
-				unlink($this->_upload_config->path . $this->avatar);
+				unlink($this->_uploadConfig->path . $this->avatar);
 			}
 			foreach ((array) $this->thumbnails as $thumbnail) {
-				unlink($this->_upload_config->path . $thumbnail);
+				unlink($this->_uploadConfig->path . $thumbnail);
 			}
 			$this->thumbnails = [];
 		}
 		$this->thumbnails = is_array($this->thumbnails) ? (implode(',', array_filter($this->thumbnails)) ?: null) : null;
-		if ($this->role_id != Role::MERCHANT) {
-			$this->accumulation_divisor = 0;
+		if ($this->roleId != Role::MERCHANT) {
+			$this->accumulationDivisor = 0;
 		}
 	}
 
 	function afterSave() {
-		$this->thumbnails     = array_filter(explode(',', (string) $this->thumbnails));
-		$this->delivery_hours = array_filter(explode(',', (string) $this->delivery_hours));
-		if ($this->new_avatar) {
-			$avatar = $this->_upload_config->path . $this->avatar;
-			$this->new_avatar->moveTo($avatar);
+		$this->thumbnails    = array_filter(explode(',', (string) $this->thumbnails));
+		$this->deliveryHours = array_filter(explode(',', (string) $this->deliveryHours));
+		if ($this->newAvatar) {
+			$avatar = $this->_uploadConfig->path . $this->avatar;
+			$this->newAvatar->moveTo($avatar);
 			$imagick = new Imagick($avatar);
 			$imagick->setInterlaceScheme(Imagick::INTERLACE_PLANE);
 			$imagick->writeImage($avatar);
 		}
-		if ($this->role_id == Role::MERCHANT) {
+		if ($this->roleId == Role::MERCHANT) {
 			$this->getDI()->getDb()->execute("UPDATE users SET keywords = TO_TSVECTOR('simple', company) WHERE id = {$this->id}");
 		}
 	}
@@ -497,29 +519,29 @@ class User extends ModelBase {
 		$this->thumbnails   = (array) $this->thumbnails;
 		$this->thumbnails[] = $this->avatar;
 		foreach ($this->thumbnails as $thumbnail) {
-			unlink($this->_upload_config->path . $thumbnail);
+			unlink($this->_uploadConfig->path . $thumbnail);
 		}
 	}
 
 	function afterFetch() {
-		$this->thumbnails     = array_filter(explode(',', (string) $this->thumbnails));
-		$this->delivery_hours = array_filter(explode(',', (string) $this->delivery_hours));
+		$this->thumbnails    = array_filter(explode(',', (string) $this->thumbnails));
+		$this->deliveryHours = array_filter(explode(',', (string) $this->deliveryHours));
 	}
 
-	function getThumbnail(int $width, int $height, ?string $default_avatar = null) {
-		$avatar = $this->avatar ?? $default_avatar;
+	function getThumbnail(int $width, int $height, ?string $defaultAvatar = null) {
+		$avatar = $this->avatar ?? $defaultAvatar;
 		if (!$avatar) {
 			return null;
 		}
 		$thumbnail = strtr($avatar, ['.jpg' => $width . $height . '.jpg']);
 		if (!in_array($thumbnail, $this->thumbnails)) {
-			$imagick = new Imagick($this->_upload_config->path . $avatar);
+			$imagick = new Imagick($this->_uploadConfig->path . $avatar);
 			$imagick->cropThumbnailImage($width, $height);
 			$imagick->setInterlaceScheme(Imagick::INTERLACE_PLANE);
-			$imagick->writeImage($this->_upload_config->path . $thumbnail);
+			$imagick->writeImage($this->_uploadConfig->path . $thumbnail);
 			if ($this->avatar) {
 				$this->thumbnails[] = $thumbnail;
-				$this->skipAttributes(['updated_by', 'updated_at']);
+				$this->skipAttributes(['updatedBy', 'updatedAt']);
 				$this->update();
 			}
 		}
@@ -533,76 +555,76 @@ class User extends ModelBase {
 
 	function activate() {
 		return $this->assign([
-			'status'           => array_search('ACTIVE', static::STATUS),
-			'activation_token' => null,
-			'activated_at'     => $this->getDI()->getCurrentDatetime()->format('Y-m-d H:i:s'),
+			'status'          => UserStatus::Active->value,
+			'activationToken' => null,
+			'activatedAt'     => $this->getDI()->getCurrentDatetime()->format('Y-m-d H:i:s'),
 		])->update();
 	}
 
 	function suspend() {
 		return $this->assign([
-			'status' => array_search('SUSPENDED', static::STATUS),
+			'status' => UserStatus::Suspended->value,
 		])->update();
 	}
 
 	function reactivate() {
 		return $this->assign([
-			'status' => array_search('ACTIVE', static::STATUS),
+			'status' => UserStatus::Active->value,
 		])->update();
 	}
 
 	function businessDays() {
-		$business_days = [
-			$this->open_on_monday    ? 'Senin'  : ',',
-			$this->open_on_tuesday   ? 'Selasa' : ',',
-			$this->open_on_wednesday ? 'Rabu'   : ',',
-			$this->open_on_thursday  ? 'Kamis'  : ',',
-			$this->open_on_friday    ? 'Jumat'  : ',',
-			$this->open_on_saturday  ? 'Sabtu'  : ',',
-			$this->open_on_sunday    ? 'Minggu' : ',',
+		$businessDays = [
+			$this->openOnMonday    ? 'Senin'  : ',',
+			$this->openOnTuesday   ? 'Selasa' : ',',
+			$this->openOnWednesday ? 'Rabu'   : ',',
+			$this->openOnThursday  ? 'Kamis'  : ',',
+			$this->openOnFriday    ? 'Jumat'  : ',',
+			$this->openOnSaturday  ? 'Sabtu'  : ',',
+			$this->openOnSunday    ? 'Minggu' : ',',
 		];
-		return trim(preg_replace(['/\,+/', '/([a-z])([A-Z])/', '/([A-Za-z]+)(-[A-Za-z]+)+(-[A-Za-z]+)/'], [',', '\1-\2', '\1\3'], implode('', $business_days)), ',') ?: '-';
+		return trim(preg_replace(['/\,+/', '/([a-z])([A-Z])/', '/([A-Za-z]+)(-[A-Za-z]+)+(-[A-Za-z]+)/'], [',', '\1-\2', '\1\3'], implode('', $businessDays)), ',') ?: '-';
 	}
 
 	function deliveryHours() {
-		$business_hours = range($this->business_opening_hour, $this->business_closing_hour);
-		foreach ($business_hours as &$hour) {
-			if (!in_array($hour, (array) $this->delivery_hours)) {
+		$businessHours = range($this->businessOpeningHour, $this->businessClosingHour);
+		foreach ($businessHours as &$hour) {
+			if (!in_array($hour, (array) $this->deliveryHours)) {
 				$hour = ',';
 			} else {
 				$hour .= '.00';
 			}
 		}
-		$delivery_hours = trim(preg_replace(['/\,+/', '/(0)([1-9])/', '/([1-2]?[0-9]\.00)(-[1-2]?[0-9]\.00)+(-[1-2]?[0-9]\.00)/'], [',', '\1-\2', '\1\3'], implode('', $business_hours)), ',');
-		return $delivery_hours ? $delivery_hours . ' WIB' : '-';
+		$deliveryHours = trim(preg_replace(['/\,+/', '/(0)([1-9])/', '/([1-2]?[0-9]\.00)(-[1-2]?[0-9]\.00)+(-[1-2]?[0-9]\.00)/'], [',', '\1-\2', '\1\3'], implode('', $businessHours)), ',');
+		return $deliveryHours ? $deliveryHours . ' WIB' : '-';
 	}
 
 	function sendPasswordResetToken() {
 		$random = new Random;
 		do {
-			$password_reset_token = $random->hex(3);
-			if (!static::findFirstByPasswordResetToken($password_reset_token)) {
+			$passwordResetToken = $random->hex(3);
+			if (!static::findFirstByPasswordResetToken($passwordResetToken)) {
 				break;
 			}
 		} while (1);
-		$this->setPasswordResetToken($password_reset_token);
+		$this->setPasswordResetToken($passwordResetToken);
 		$this->save();
 		$sms = new Sms([
-			'body'       => 'Token password Anda: ' . $password_reset_token,
-			'created_by' => $this->id,
+			'body'      => 'Token password Anda: ' . $passwordResetToken,
+			'createdBy' => $this->id,
 		]);
 		return $sms->send([$this]);
 	}
 
-	function resetPassword($new_password) {
-		$this->setNewPassword($new_password);
-		$this->setNewPasswordConfirmation($new_password);
+	function resetPassword($newPassword) {
+		$this->setNewPassword($newPassword);
+		$this->setNewPasswordConfirmation($newPassword);
 		$this->setPasswordResetToken(null);
 		return $this->update();
 	}
 
 	function totalNewNotifications() {
-		return $this->countNotifications('Application\Models\NotificationRecipient.read_at IS NULL');
+		return $this->countNotifications('Application\Models\NotificationRecipient.readAt IS NULL');
 	}
 
 	function totalNewOrders() {

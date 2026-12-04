@@ -2,24 +2,26 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\{Between, PresenceOf, Uniqueness, Url};
 
+#[Source('product_groups')]
 class ProductGroup extends ModelBase {
 	public $id;
 	public $name;
 	public $keywords;
 	public $url;
 	public $published;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('product_groups');
 		parent::initialize();
-		$this->hasManyToMany('id', ProductGroupMember::class, 'product_group_id', 'product_id', Product::class, 'id', ['alias' => 'products']);
+		$this->hasManyToMany('id', ProductGroupMember::class, 'productGroupId', 'productId', Product::class, 'id', ['alias' => 'products']);
 	}
 
 	function setName(string $name) {

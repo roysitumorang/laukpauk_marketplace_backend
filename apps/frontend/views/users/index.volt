@@ -32,11 +32,11 @@
 					<div id="users" class="tab-pane active">
 						{{ flashSession.output() }}
 						<div style="padding:10px;background:#e5f2ff;font-size:14px;color:#333333">
-							<strong>Total Members:</strong>&nbsp;{{ total_users }} members /
+							<strong>Total Members:</strong>&nbsp;{{ totalUsers }} members /
 							<font size="2">
-								<strong>Pending:</strong>&nbsp;{{ total_pending_users }} /
-								<strong>Aktif:</strong>&nbsp;{{ total_active_users }} /
-								<strong>Suspended:</strong>&nbsp;{{ total_suspended_users }}
+								<strong>Pending:</strong>&nbsp;{{ totalPendingUsers }} /
+								<strong>Aktif:</strong>&nbsp;{{ totalActiveUsers }} /
+								<strong>Suspended:</strong>&nbsp;{{ totalSuspendedUsers }}
 							</font>
 						</div>
 						<table class="table table-striped">
@@ -47,7 +47,7 @@
 										<b>Cari berdasarkan:</b>
 										<select name="status">
 											{% for value, label in status %}
-											<option value="{{ value }}"{% if current_status == value %} selected{% endif %}>{{ label }}</option>
+											<option value="{{ value }}"{% if currentStatus == value %} selected{% endif %}>{{ label }}</option>
 											{% endfor %}
 										</select>&nbsp;&nbsp;
 										<input type="text" name="keyword" value="{{ keyword }}" size="20" placeholder="Nama / Nomor HP">&nbsp;
@@ -72,10 +72,10 @@
 									<td>
 										<font size="4"><a href="/users/{{ user.id }}" title="{{ user.name }}">{{ user.name }}</a></font>
 										<br>
-										<i class="fa fa-phone-square"></i>&nbsp;&nbsp;{{ user.mobile_phone }}<br>
+										<i class="fa fa-phone-square"></i>&nbsp;&nbsp;{{ user.mobilePhone }}<br>
 										<i class="fa fa-sign-in"></i>&nbsp;
-										{% if user.last_login %}
-										<a href="/users/{{ user.id }}/login_history">{{ user.last_login }}</a>
+										{% if user.lastLogin %}
+										<a href="/users/{{ user.id }}/login_history">{{ user.lastLogin }}</a>
 										{% else %}
 										No login yet
 										{% endif %}
@@ -84,7 +84,7 @@
 										{% endif %}
 									</td>
 									<td>
-										Join Date {{ date('d M Y', strtotime(user.created_at)) }}<br>
+										Join Date {{ date('d M Y', strtotime(user.createdAt)) }}<br>
 									</td>
 									<td>
 										{% if user.status == 'HOLD' %}
@@ -119,7 +119,7 @@
 									{% if i == page.current %}
 									<b>{{ i }}</b>
 									{% else %}
-									<a href="/users/index{% if current_status %}/status:{{ current_status }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}{% if i > 1 %}/page:{{ i }}{% endif %}">{{ i }}</a>
+									<a href="/users/index{% if currentStatus %}/status:{{ currentStatus }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}{% if i > 1 %}/page:{{ i }}{% endif %}">{{ i }}</a>
 									{% endif %}
 								{% endfor %}
 							</p>

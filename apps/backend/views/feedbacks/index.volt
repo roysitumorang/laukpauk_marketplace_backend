@@ -38,8 +38,8 @@
 					{% for feedback in feedbacks %}
 						<tr>
 							<td>{{ feedback.rank }}</td>
-							<td>{{ feedback.user.mobile_phone }} / {{ feedback.user.name }}</td>
-							<td>{{ feedback.created_at }}</td>
+							<td>{{ feedback.user.mobilePhone }} / {{ feedback.user.name }}</td>
+							<td>{{ feedback.createdAt }}</td>
 							<td>{{ feedback.content }}</td>
 						</tr>
 					{% elsefor %}

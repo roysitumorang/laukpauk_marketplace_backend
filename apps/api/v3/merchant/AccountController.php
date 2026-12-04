@@ -14,15 +14,16 @@ use stdClass;
 
 class AccountController extends ControllerBase {
 	function updateAction() {
+		$deviceToken = $this->post->device_token ?? null;
 		try {
 			if ($this->request->isOptions()) {
-				$business_hours = new stdClass;
-				$provinces      = [];
-				$cities         = [];
-				$subdistricts   = [];
-				$villages       = [];
+				$businessHours = new stdClass;
+				$provinces     = [];
+				$cities        = [];
+				$subdistricts  = [];
+				$villages      = [];
 				foreach (range(User::BUSINESS_HOURS['opening'], User::BUSINESS_HOURS['closing']) as $hour) {
-					$business_hours->$hour = ($hour < 10 ? '0' . $hour : $hour) . ':00';
+					$businessHours->$hour = ($hour < 10 ? '0' . $hour : $hour) . ':00';
 				}
 				$result = $this->db->query(<<<QUERY
 					SELECT
@@ -102,7 +103,7 @@ QUERY
 					$villages[] = $row;
 				}
 				$this->_response['status']                 = 1;
-				$this->_response['data']['business_hours'] = $business_hours;
+				$this->_response['data']['business_hours'] = $businessHours;
 				$this->_response['data']['provinces']      = $provinces;
 				$this->_response['data']['cities']         = $cities;
 				$this->_response['data']['subdistricts']   = $subdistricts;
@@ -111,30 +112,30 @@ QUERY
 					'id'                    => $this->currentUser->id,
 					'name'                  => $this->currentUser->name,
 					'role'                  => $this->currentUser->role->name,
-					'mobile_phone'          => $this->currentUser->mobile_phone,
+					'mobile_phone'          => $this->currentUser->mobilePhone,
 					'address'               => $this->currentUser->address,
 					'village_id'            => $this->currentUser->village->id,
 					'subdistrict_id'        => $this->currentUser->village->subdistrict->id,
 					'city_id'               => $this->currentUser->village->subdistrict->city->id,
 					'province_id'           => $this->currentUser->village->subdistrict->city->province->id,
-					'open_on_sunday'        => $this->currentUser->open_on_sunday,
-					'open_on_monday'        => $this->currentUser->open_on_monday,
-					'open_on_tuesday'       => $this->currentUser->open_on_tuesday,
-					'open_on_wednesday'     => $this->currentUser->open_on_wednesday,
-					'open_on_thursday'      => $this->currentUser->open_on_thursday,
-					'open_on_friday'        => $this->currentUser->open_on_friday,
-					'open_on_saturday'      => $this->currentUser->open_on_saturday,
-					'business_opening_hour' => strval($this->currentUser->business_opening_hour),
-					'business_closing_hour' => strval($this->currentUser->business_closing_hour),
-					'merchant_note'         => $this->currentUser->merchant_note,
-					'minimum_purchase'      => $this->currentUser->minimum_purchase,
-					'delivery_hours'        => array_fill_keys($this->currentUser->delivery_hours ?: range($this->currentUser->business_opening_hour, $this->currentUser->business_closing_hour), 1),
+					'open_on_sunday'        => $this->currentUser->openOnSunday,
+					'open_on_monday'        => $this->currentUser->openOnMonday,
+					'open_on_tuesday'       => $this->currentUser->openOnTuesday,
+					'open_on_wednesday'     => $this->currentUser->openOnWednesday,
+					'open_on_thursday'      => $this->currentUser->openOnThursday,
+					'open_on_friday'        => $this->currentUser->openOnFriday,
+					'open_on_saturday'      => $this->currentUser->openOnSaturday,
+					'business_opening_hour' => strval($this->currentUser->businessOpeningHour),
+					'business_closing_hour' => strval($this->currentUser->businessClosingHour),
+					'merchant_note'         => $this->currentUser->merchantNote,
+					'minimum_purchase'      => $this->currentUser->minimumPurchase,
+					'delivery_hours'        => array_fill_keys($this->currentUser->deliveryHours ?: range($this->currentUser->businessOpeningHour, $this->currentUser->businessClosingHour), 1),
 				];
 				throw new Exception;
 			}
-			if (($village_id = filter_var($this->post->village_id, FILTER_VALIDATE_INT)) && ($village = Village::findFirst($village_id))) {
-				$this->currentUser->village_id     = $village->id;
-				$this->currentUser->subdistrict_id = $village->subdistrict_id;
+			if (($villageId = filter_var($this->post->village_id, FILTER_VALIDATE_INT)) && ($village = Village::findFirst($villageId))) {
+				$this->currentUser->villageId     = $village->id;
+				$this->currentUser->subdistrictId = $village->subdistrictId;
 			}
 			$this->currentUser->setName($this->post->name);
 			$this->currentUser->setMobilePhone($this->post->mobile_phone);
@@ -158,26 +159,26 @@ QUERY
 				}
 				throw new Exception($errors->join('<br>'));
 			}
-			if ($this->post->device_token) {
-				if (strlen($this->post->device_token) === 36 && !$this->currentUser->device_token) {
-					$device = Device::findFirstByToken($this->post->device_token);
+			if ($deviceToken) {
+				if (strlen($deviceToken) === 36 && !$this->currentUser->deviceToken) {
+					$device = Device::findFirstByToken($deviceToken);
 					if (!$device) {
-						$device             = new Device;
-						$device->user_id    = $this->currentUser->id;
-						$device->token      = $this->post->device_token;
-						$device->created_by = $this->currentUser->id;
+						$device            = new Device;
+						$device->userId    = $this->currentUser->id;
+						$device->token     = $deviceToken;
+						$device->createdBy = $this->currentUser->id;
 						$device->create();
 					} else {
-						$device->user_id    = $this->currentUser->id;
-						$device->updated_by = $this->currentUser->id;
+						$device->userId    = $this->currentUser->id;
+						$device->updatedBy = $this->currentUser->id;
 						$device->update();
 					}
-				} else if ($this->post->device_token != $this->currentUser->device_token) {
-					$old_owner = User::findFirstByDeviceToken($this->post->device_token);
-					if ($old_owner) {
-						$old_owner->assign(['device_token' => null])->update();
+				} else if ($deviceToken != $this->currentUser->deviceToken) {
+					$oldOwner = User::findFirstByDeviceToken($deviceToken);
+					if ($oldOwner) {
+						$oldOwner->assign(['deviceToken' => null])->update();
 					}
-					$this->currentUser->assign(['device_token' => $this->post->device_token])->update();
+					$this->currentUser->assign(['deviceToken' => $deviceToken])->update();
 					$this->currentUser->getDevices()->delete();
 				}
 			}
@@ -186,7 +187,7 @@ QUERY
 				'id'           => $this->currentUser->id,
 				'name'         => $this->currentUser->name,
 				'role'         => $this->currentUser->role->name,
-				'mobile_phone' => $this->currentUser->mobile_phone,
+				'mobile_phone' => $this->currentUser->mobilePhone,
 				'address'      => $this->currentUser->address,
 				'village'      => [
 					'id'   => $this->currentUser->village->id,
@@ -204,29 +205,29 @@ QUERY
 					'id'   => $this->currentUser->village->subdistrict->city->province->id,
 					'name' => $this->currentUser->village->subdistrict->city->province->name,
 				],
-				'open_on_sunday'        => $this->currentUser->open_on_sunday,
-				'open_on_monday'        => $this->currentUser->open_on_monday,
-				'open_on_tuesday'       => $this->currentUser->open_on_tuesday,
-				'open_on_wednesday'     => $this->currentUser->open_on_wednesday,
-				'open_on_thursday'      => $this->currentUser->open_on_thursday,
-				'open_on_friday'        => $this->currentUser->open_on_friday,
-				'open_on_saturday'      => $this->currentUser->open_on_saturday,
-				'business_opening_hour' => strval($this->currentUser->business_opening_hour),
-				'business_closing_hour' => strval($this->currentUser->business_closing_hour),
-				'merchant_note'         => $this->currentUser->merchant_note,
-				'minimum_purchase'      => $this->currentUser->minimum_purchase,
-				'delivery_hours'        => array_fill_keys($this->currentUser->delivery_hours ?: range($this->currentUser->business_opening_hour, $this->currentUser->business_closing_hour), 1),
+				'open_on_sunday'        => $this->currentUser->openOnSunday,
+				'open_on_monday'        => $this->currentUser->openOnMonday,
+				'open_on_tuesday'       => $this->currentUser->openOnTuesday,
+				'open_on_wednesday'     => $this->currentUser->openOnWednesday,
+				'open_on_thursday'      => $this->currentUser->openOnThursday,
+				'open_on_friday'        => $this->currentUser->openOnFriday,
+				'open_on_saturday'      => $this->currentUser->openOnSaturday,
+				'business_opening_hour' => strval($this->currentUser->businessOpeningHour),
+				'business_closing_hour' => strval($this->currentUser->businessClosingHour),
+				'merchant_note'         => $this->currentUser->merchantNote,
+				'minimum_purchase'      => $this->currentUser->minimumPurchase,
+				'delivery_hours'        => array_fill_keys($this->currentUser->deliveryHours ?: range($this->currentUser->businessOpeningHour, $this->currentUser->businessClosingHour), 1),
 			];
 			throw new Exception('Update profil berhasil!');
 		} catch (Exception $e) {
 			$this->_response['message'] = $e->getMessage();
-		} finally {
-			$this->response->setJsonContent($this->_response);
-			return $this->response;
 		}
+		$this->response->setJsonContent($this->_response);
+		return $this->response;
 	}
 
 	function authorizeAction() {
+		$deviceToken = $this->post->device_token ?? null;
 		try {
 			if (!$this->request->isPost()) {
 				throw new Exception('Request tidak valid!');
@@ -241,44 +242,44 @@ QUERY
 			if (!$errors->isEmpty()) {
 				throw new Exception($errors->join('<br>'));
 			}
-			$user = User::findFirst(['status = 1 AND role_id = ?0 AND mobile_phone = ?1', 'bind' => [Role::MERCHANT, $this->post->mobile_phone]]);
-			if (!$user || !$this->security->checkHash($this->post->password, $user->password)) {
+			$user = User::findFirst(['status = 1 AND roleId = ?0 AND mobilePhone = ?1', 'bind' => [Role::MERCHANT, $this->post->mobile_phone]]);
+			if (!$user || !$user->verifyPassword($this->post->password ?? null)) {
 				$this->_response['message'] = 'Nomor HP dan/atau password salah!';
 				$this->response->setJsonContent($this->_response);
 				return $this->response;
 			}
-			if ($this->post->device_token) {
-				if (strlen($this->post->device_token) === 36 && !$user->device_token) {
-					$device = Device::findFirstByToken($this->post->device_token);
+			if ($deviceToken) {
+				if (strlen($deviceToken) === 36 && !$user->deviceToken) {
+					$device = Device::findFirstByToken($deviceToken);
 					if (!$device) {
-						$device             = new Device;
-						$device->token      = $this->post->device_token;
-						$device->user_id    = $user->id;
-						$device->created_by = $user->id;
+						$device            = new Device;
+						$device->token     = $deviceToken;
+						$device->userId    = $user->id;
+						$device->createdBy = $user->id;
 						$device->create();
-					} else if ($device->user_id != $user->id) {
-						$device->user_id    = $user->id;
-						$device->updated_by = $user->id;
+					} else if ($device->userId != $user->id) {
+						$device->userId    = $user->id;
+						$device->updatedBy = $user->id;
 						$device->update();
 					}
-				} else if ($this->post->device_token != $user->device_token) {
-					$old_owner = User::findFirstByDeviceToken($this->post->device_token);
-					if ($old_owner) {
-						$old_owner->assign(['device_token' => null])->update();
+				} else if ($deviceToken != $user->deviceToken) {
+					$oldOwner = User::findFirstByDeviceToken($deviceToken);
+					if ($oldOwner) {
+						$oldOwner->assign(['deviceToken' => null])->update();
 					}
-					$user->assign(['device_token' => $this->post->device_token])->update();
+					$user->assign(['deviceToken' => $deviceToken])->update();
 					$user->getDevices()->delete();
 				}
 			}
-			$login_history = new LoginHistory;
-			$login_history->assign(['user_id' => $user->id])->create();
+			$loginHistory = new LoginHistory;
+			$loginHistory->assign(['userId' => $user->id])->create();
 			$this->_response['status']               = 1;
-			$this->_response['data']['access_token'] = $this->jsonWebToken->encode(['api_key' => $user->api_key]);
+			$this->_response['data']['access_token'] = $this->jsonWebToken->encode(['api_key' => $user->apiKey]);
 			$this->_response['data']['current_user'] = [
 				'id'           => $user->id,
 				'name'         => $user->name,
 				'role'         => $user->role->name,
-				'mobile_phone' => $user->mobile_phone,
+				'mobile_phone' => $user->mobilePhone,
 				'address'      => $user->address,
 				'village'      => [
 					'id'   => $user->village->id,
@@ -296,25 +297,24 @@ QUERY
 					'id'   => $user->village->subdistrict->city->province->id,
 					'name' => $user->village->subdistrict->city->province->name,
 				],
-				'open_on_sunday'        => $user->open_on_sunday,
-				'open_on_monday'        => $user->open_on_monday,
-				'open_on_tuesday'       => $user->open_on_tuesday,
-				'open_on_wednesday'     => $user->open_on_wednesday,
-				'open_on_thursday'      => $user->open_on_thursday,
-				'open_on_friday'        => $user->open_on_friday,
-				'open_on_saturday'      => $user->open_on_saturday,
-				'business_opening_hour' => strval($user->business_opening_hour),
-				'business_closing_hour' => strval($user->business_closing_hour),
-				'merchant_note'         => $user->merchant_note,
-				'minimum_purchase'      => $user->minimum_purchase,
-				'delivery_hours'        => array_fill_keys($user->delivery_hours ?: range($user->business_opening_hour, $user->business_closing_hour), 1),
+				'open_on_sunday'        => $user->openOnSunday,
+				'open_on_monday'        => $user->openOnMonday,
+				'open_on_tuesday'       => $user->openOnTuesday,
+				'open_on_wednesday'     => $user->openOnWednesday,
+				'open_on_thursday'      => $user->openOnThursday,
+				'open_on_friday'        => $user->openOnFriday,
+				'open_on_saturday'      => $user->openOnSaturday,
+				'business_opening_hour' => strval($user->businessOpeningHour),
+				'business_closing_hour' => strval($user->businessClosingHour),
+				'merchant_note'         => $user->merchantNote,
+				'minimum_purchase'      => $user->minimumPurchase,
+				'delivery_hours'        => array_fill_keys($user->deliveryHours ?: range($user->businessOpeningHour, $user->businessClosingHour), 1),
 			];
 		} catch (Exception $e) {
 			$this->_response['message'] = $e->getMessage();
-		} finally {
-			$this->response->setJsonContent($this->_response);
-			return $this->response;
 		}
+		$this->response->setJsonContent($this->_response);
+		return $this->response;
 	}
 
 	function provincesAction() {
@@ -433,18 +433,18 @@ QUERY
 	}
 
 	function summaryAction() {
-		$business_days = [
-			$this->currentUser->open_on_monday    ? 'Senin'  : ',',
-			$this->currentUser->open_on_tuesday   ? 'Selasa' : ',',
-			$this->currentUser->open_on_wednesday ? 'Rabu'   : ',',
-			$this->currentUser->open_on_thursday  ? 'Kamis'  : ',',
-			$this->currentUser->open_on_friday    ? 'Jumat'  : ',',
-			$this->currentUser->open_on_saturday  ? 'Sabtu'  : ',',
-			$this->currentUser->open_on_sunday    ? 'Minggu' : ',',
+		$businessDays = [
+			$this->currentUser->openOnMonday    ? 'Senin'  : ',',
+			$this->currentUser->openOnTuesday   ? 'Selasa' : ',',
+			$this->currentUser->openOnWednesday ? 'Rabu'   : ',',
+			$this->currentUser->openOnThursday  ? 'Kamis'  : ',',
+			$this->currentUser->openOnFriday    ? 'Jumat'  : ',',
+			$this->currentUser->openOnSaturday  ? 'Sabtu'  : ',',
+			$this->currentUser->openOnSunday    ? 'Minggu' : ',',
 		];
-		$business_hours = range($this->currentUser->business_opening_hour, $this->currentUser->business_closing_hour);
-		if ($hours = $this->currentUser->delivery_hours) {
-			foreach ($business_hours as &$hour) {
+		$businessHours = range($this->currentUser->businessOpeningHour, $this->currentUser->businessClosingHour);
+		if ($hours = $this->currentUser->deliveryHours) {
+			foreach ($businessHours as &$hour) {
 				if (!in_array($hour, $hours)) {
 					$hour = ',';
 				} else {
@@ -452,16 +452,16 @@ QUERY
 				}
 			}
 		}
-		$delivery_hours                                     = trim(preg_replace(['/\,+/', '/(0)([1-9])/', '/([1-2]?[0-9]\.00)(-[1-2]?[0-9]\.00)+(-[1-2]?[0-9]\.00)/'], [',', '\1-\2', '\1\3'], implode('', $business_hours)), ',');
-		$this->_response['status']                          = 1;
-		$this->_response['data']['company']                 = $this->currentUser->company;
-		$this->_response['data']['address']                 = $this->currentUser->address;
-		$this->_response['data']['business_days']           = trim(preg_replace(['/\,+/', '/([a-z])([A-Z])/', '/([A-Za-z]+)(-[A-Za-z]+)+(-[A-Za-z]+)/'], [',', '\1-\2', '\1\3'], implode('', $business_days)), ',') ?: '-';
-		$this->_response['data']['business_hours']          = $this->currentUser->business_opening_hour . '.00 - ' . $this->currentUser->business_closing_hour . '.00 WIB';
-		$this->_response['data']['delivery_hours']          = $delivery_hours ? $delivery_hours . ' WIB' : '-';
-		$this->_response['data']['minimum_purchase']        = $this->currentUser->minimum_purchase;
-		$this->_response['data']['merchant_note']           = $this->currentUser->merchant_note;
-		$this->_response['data']['deposit']                 = $this->currentUser->deposit;
+		$deliveryHours                               = trim(preg_replace(['/\,+/', '/(0)([1-9])/', '/([1-2]?[0-9]\.00)(-[1-2]?[0-9]\.00)+(-[1-2]?[0-9]\.00)/'], [',', '\1-\2', '\1\3'], implode('', $businessHours)), ',');
+		$this->_response['status']                   = 1;
+		$this->_response['data']['company']          = $this->currentUser->company;
+		$this->_response['data']['address']          = $this->currentUser->address;
+		$this->_response['data']['business_days']    = trim(preg_replace(['/\,+/', '/([a-z])([A-Z])/', '/([A-Za-z]+)(-[A-Za-z]+)+(-[A-Za-z]+)/'], [',', '\1-\2', '\1\3'], implode('', $businessDays)), ',') ?: '-';
+		$this->_response['data']['business_hours']   = $this->currentUser->businessOpeningHour . '.00 - ' . $this->currentUser->businessClosingHour . '.00 WIB';
+		$this->_response['data']['delivery_hours']   = $deliveryHours ? $deliveryHours . ' WIB' : '-';
+		$this->_response['data']['minimum_purchase'] = $this->currentUser->minimumPurchase;
+		$this->_response['data']['merchant_note']    = $this->currentUser->merchantNote;
+		$this->_response['data']['deposit']          = $this->currentUser->deposit;
 		$this->response->setJsonContent($this->_response, JSON_UNESCAPED_SLASHES);
 		return $this->response;
 	}

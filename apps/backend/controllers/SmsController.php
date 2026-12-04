@@ -5,22 +5,23 @@ namespace Application\Backend\Controllers;
 use Application\Models\Role;
 use Application\Models\Sms;
 use Application\Models\User;
-use Application\Library\Paginator\Adapter\Resultset as Model;
+use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class SmsController extends ControllerBase {
+	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
 		$this->view->menu = $this->_menu('Mailbox');
 	}
 
 	function indexAction() {
-		$limit        = $this->config->per_page;
-		$current_page = $this->dispatcher->getParam('page', 'int') ?: 1;
-		$offset       = ($current_page - 1) * $limit;
-		$paginator    = new Model([
-			'data'  => $this->currentUser->getRelated('ownSms', ['order' => 'id DESC']),
-			'limit' => $limit,
-			'page'  => $current_page,
+		$limit       = $this->config->perPage;
+		$currentPage = $this->dispatcher->getParam('page', 'int') ?: 1;
+		$offset      = ($currentPage - 1) * $limit;
+		$paginator   = new QueryBuilder([
+			'builder' => $this->modelsManager->createBuilder(['userId = ?0', 'bind' => [$this->currentUser->id], 'order' => 'id DESC'])->from(Sms::class),
+			'limit'   => $limit,
+			'page'    => $currentPage,
 		]);
 		$page  = $paginator->paginate();
 		$pages = $this->_setPaginationRange($page);
@@ -40,19 +41,19 @@ class SmsController extends ControllerBase {
 		$sms        = new Sms;
 		$roles      = [];
 		$recipients = [];
-		$role_id    = '';
-		$user_id    = '';
+		$roleId     = '';
+		$userId     = '';
 		$condition  = 'status = 1';
 		foreach (Role::find(["name IN('Merchant', 'Buyer')", 'column' => 'id, name', 'order' => 'LOWER(name) DESC']) as $item) {
 			$roles[] = $item;
 		}
 		if ($this->request->isPost()) {
-			$role_id = $this->request->getPost('role_id', 'int');
-			$user_id = $this->request->getPost('user_id');
-			if ($role_id && $role = Role::findFirst("name IN('Merchant', 'Buyer') AND id = {$role_id}")) {
-				$condition .= " AND role_id = {$role->id}";
+			$roleId = $this->request->getPost('role_id', 'int');
+			$userId = $this->request->getPost('user_id');
+			if ($roleId && $role = Role::findFirst("name IN('Merchant', 'Buyer') AND id = {$roleId}")) {
+				$condition .= " AND roleId = {$role->id}";
 			}
-			if ($user_id && $user = User::findFirst("status = 1 AND id = {$user_id}")) {
+			if ($userId && $user = User::findFirst("status = 1 AND id = {$userId}")) {
 				$condition .= " AND id = {$user->id}";
 			}
 			foreach (User::find([$condition, 'order' => 'LOWER(name)']) as $item) {
@@ -62,7 +63,7 @@ class SmsController extends ControllerBase {
 				$this->flashSession->error('Penerima notifikasi belum ada.');
 			} else {
 				$sms->setBody($this->request->getPost('body'));
-				$sms->user_id = $this->currentUser->id;
+				$sms->userId = $this->currentUser->id;
 				if ($sms->validation() && $sms->send($recipients)) {
 					$this->flashSession->success('SMS berhasil dikirim.');
 					return $this->response->redirect('/admin/sms');
@@ -77,21 +78,21 @@ class SmsController extends ControllerBase {
 				$recipients[] = $item;
 			}
 		}
-		$this->view->sms     = $sms;
-		$this->view->roles   = $roles;
-		$this->view->users   = $recipients;
-		$this->view->role_id = $role_id;
-		$this->view->user_id = $user_id;
+		$this->view->sms    = $sms;
+		$this->view->roles  = $roles;
+		$this->view->users  = $recipients;
+		$this->view->roleId = $roleId;
+		$this->view->userId = $userId;
 	}
 
 	function recipientsAction() {
 		$condition  = 'status = 1';
 		$recipients = [];
-		$role_id    = $this->dispatcher->getParam('role_id', 'int');
-		if ($role_id && $role = Role::findFirst("name IN('Merchant', 'Buyer') AND id = {$role_id}")) {
-			$condition .= " AND role_id = {$role->id}";
+		$roleId     = $this->dispatcher->getParam('role_id', 'int');
+		if ($roleId && $role = Role::findFirst("name IN('Merchant', 'Buyer') AND id = {$roleId}")) {
+			$condition .= " AND roleId = {$role->id}";
 		}
-		$result = User::find([$condition, 'columns' => 'id, COALESCE(company, name) AS name, mobile_phone', 'order' => 'LOWER(name)']);
+		$result = User::find([$condition, 'columns' => 'id, COALESCE(company, name) AS name, mobilePhone', 'order' => 'LOWER(name)']);
 		foreach ($result as $item) {
 			$recipients[] = $item;
 		}

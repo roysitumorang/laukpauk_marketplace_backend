@@ -7,10 +7,10 @@ use Application\Models\Feedback;
 
 class FeedbackController extends ControllerBase {
 	function createAction() {
-		$feedback             = new Feedback;
-		$feedback->content    = $this->_post->content;
-		$feedback->user       = $this->_current_user;
-		$feedback->created_at = $this->currentDatetime->format('Y-m-d H:i:s');
+		$feedback            = new Feedback;
+		$feedback->content   = $this->_post->content;
+		$feedback->user      = $this->_currentUser;
+		$feedback->createdAt = $this->currentDatetime->format('Y-m-d H:i:s');
 		if ($feedback->validation() && $feedback->create()) {
 			$this->_response['status']  = 1;
 			$this->_response['message'] = 'Terima kasih!<br>Feedback telah disimpan.';

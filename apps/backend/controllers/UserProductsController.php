@@ -12,10 +12,11 @@ use Phalcon\Paginator\Adapter\QueryBuilder;
 class UserProductsController extends ControllerBase {
 	private $_user;
 
+	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
-		if (!($user_id = $this->dispatcher->getParam('user_id', 'int')) ||
-			!($this->_user = User::findFirst(['id = ?0 AND role_id = ?1', 'bind' => [$user_id, Role::MERCHANT]]))) {
+		if (!($userId = $this->dispatcher->getParam('user_id', 'int')) ||
+			!($this->_user = User::findFirst(['id = ?0 AND roleId = ?1', 'bind' => [$userId, Role::MERCHANT]]))) {
 			$this->flashSession->error('Member tidak ditemukan!');
 			$this->response->redirect('/admin/users');
 			$this->response->sendHeaders();
@@ -27,22 +28,22 @@ class UserProductsController extends ControllerBase {
 	}
 
 	function createAction() {
-		$user_product = new UserProduct;
+		$userProduct = new UserProduct;
 		if ($this->request->isPost()) {
-			$product_id               = $this->request->getPost('product_id', 'int');
-			$user_product->product_id = Product::findFirst(['published = 1 AND id = ?0', 'bind' => [$product_id]])->id;
-			$user_product->user_id    = $this->_user->id;
-			$user_product->setPrice($this->request->getPost('price'));
-			$user_product->setStock($this->request->getPost('stock'));
-			if ($user_product->validation() && $user_product->create()) {
+			$productId              = $this->request->getPost('product_id', 'int');
+			$userProduct->productId = Product::findFirst(['published = 1 AND id = ?0', 'bind' => [$productId]])->id;
+			$userProduct->userId    = $this->_user->id;
+			$userProduct->setPrice($this->request->getPost('price'));
+			$userProduct->setStock($this->request->getPost('stock'));
+			if ($userProduct->validation() && $userProduct->create()) {
 				$this->flashSession->success('Penambahan produk berhasil!');
 				return $this->response->redirect("/admin/users/{$this->_user->id}/products");
 			}
-			foreach ($user_product->getMessages() as $error) {
+			foreach ($userProduct->getMessages() as $error) {
 				$this->flashSession->error($error);
 			}
 		}
-		$this->_render($user_product);
+		$this->_render($userProduct);
 		$this->view->render('user_products', 'index');
 	}
 
@@ -55,11 +56,11 @@ class UserProductsController extends ControllerBase {
 				'stock' => ['filter' => FILTER_VALIDATE_INT, 'flags' => FILTER_REQUIRE_ARRAY],
 			]);
 			foreach ($input['id'] as $k => $id) {
-				$user_product = UserProduct::findFirst(['user_id = ?0 AND id = ?1', 'bind' => [$this->_user->id, $id]]);
-				if ($user_product) {
-					$user_product->setPrice(max($input['price'][$k] ?: 0, 0));
-					$user_product->setStock(max($input['stock'][$k] ?: 0, 0));
-					$user_product->update();
+				$userProduct = UserProduct::findFirst(['userId = ?0 AND id = ?1', 'bind' => [$this->_user->id, $id]]);
+				if ($userProduct) {
+					$userProduct->setPrice(max($input['price'][$k] ?: 0, 0));
+					$userProduct->setStock(max($input['stock'][$k] ?: 0, 0));
+					$userProduct->update();
 				}
 			}
 			$this->flashSession->success('Update produk berhasil!');
@@ -69,60 +70,60 @@ class UserProductsController extends ControllerBase {
 	}
 
 	function publishAction($id) {
-		$user_product = UserProduct::findFirst(['user_id = ?0 AND product_id = ?1 AND published = 0', 'bind' => [$this->_user->id, $id]]);
-		if (!$user_product) {
+		$userProduct = UserProduct::findFirst(['userId = ?0 AND productId = ?1 AND published = 0', 'bind' => [$this->_user->id, $id]]);
+		if (!$userProduct) {
 			$this->flashSession->error('Produk tidak ditemukan!');
 			return $this->response->redirect("/admin/users/{$this->_user->id}/products");
 		}
-		$user_product->assign(['published' => 1])->update();
+		$userProduct->assign(['published' => 1])->update();
 		return $this->response->redirect($this->request->get('next'));
 	}
 
 	function unpublishAction($id) {
-		$user_product = UserProduct::findFirst(['user_id = ?0 AND product_id = ?1 AND published = 1', 'bind' => [$this->_user->id, $id]]);
-		if (!$user_product) {
+		$userProduct = UserProduct::findFirst(['userId = ?0 AND productId = ?1 AND published = 1', 'bind' => [$this->_user->id, $id]]);
+		if (!$userProduct) {
 			$this->flashSession->error('Produk tidak ditemukan!');
 			return $this->response->redirect("/admin/users/{$this->_user->id}/products");
 		}
-		$user_product->assign(['published' => 0])->update();
+		$userProduct->assign(['published' => 0])->update();
 		return $this->response->redirect($this->request->get('next'));
 	}
 
 	function deleteAction($id) {
 		if ($this->request->isPost() &&
-			($user_product = UserProduct::findFirst(['user_id = ?0 AND product_id = ?1', 'bind' => [$this->_user->id, $id]]))) {
-			$user_product->delete();
+			($userProduct = UserProduct::findFirst(['userId = ?0 AND productId = ?1', 'bind' => [$this->_user->id, $id]]))) {
+			$userProduct->delete();
 		}
 		return $this->response->redirect($this->request->get('next'));
 	}
 
-	private function _render(?UserProduct $user_product = null, $current_page = 1) {
-		$limit         = $this->config->per_page;
-		$offset        = ($current_page - 1) * $limit;
-		$user_products = [];
-		$categories    = [];
-		$products      = [];
-		$search_query  = $this->dispatcher->getParam('keyword', 'string') ?: null;
-		$builder       = $this->modelsManager->createBuilder()
+	private function _render(?UserProduct $userProduct = null, $currentPage = 1) {
+		$limit        = $this->config->perPage;
+		$offset       = ($currentPage - 1) * $limit;
+		$userProducts = [];
+		$categories   = [];
+		$products     = [];
+		$searchQuery  = $this->dispatcher->getParam('keyword', 'string') ?: null;
+		$builder      = $this->modelsManager->createBuilder()
 			->columns([
 				'b.id',
-				'b.user_id',
-				'b.product_id',
+				'b.userId',
+				'b.productId',
 				'category' => 'd.name',
 				'c.name',
-				'c.stock_unit',
+				'c.stockUnit',
 				'b.price',
 				'b.stock',
 				'b.published',
 			])
-			->from(['a' => 'Application\Models\User'])
-			->join('Application\Models\UserProduct', 'a.id = b.user_id', 'b')
-			->join('Application\Models\Product', 'b.product_id = c.id', 'c')
-			->join('Application\Models\ProductCategory', 'c.product_category_id = d.id', 'd')
-			->orderBy('d.name, c.name, c.stock_unit')
+			->from(['a' => User::class])
+			->join(UserProduct::class, 'a.id = b.userId', 'b')
+			->join(Product::class, 'b.productId = c.id', 'c')
+			->join(ProductCategory::class, 'c.productCategoryId = d.id', 'd')
+			->orderBy('d.name, c.name, c.stockUnit')
 			->where('a.id = ' . $this->_user->id);
-		if ($search_query) {
-			$keywords = preg_split('/ /', $search_query, -1, PREG_SPLIT_NO_EMPTY);
+		if ($searchQuery) {
+			$keywords = preg_split('/ /', $searchQuery, -1, PREG_SPLIT_NO_EMPTY);
 			foreach ($keywords as $keyword) {
 				$builder->andWhere("c.name ILIKE '%{$keyword}%'");
 			}
@@ -130,36 +131,34 @@ class UserProductsController extends ControllerBase {
 		$paginator = new QueryBuilder([
 			'builder' => $builder,
 			'limit'   => $limit,
-			'page'    => $current_page,
+			'page'    => $currentPage,
 		]);
 		$page  = $paginator->paginate();
 		$pages = $this->_setPaginationRange($page);
 		foreach ($page->items as $item) {
 			$item->writeAttribute('rank', ++$offset);
-			$user_products[] = $item;
+			$userProducts[] = $item;
 		}
 		foreach (ProductCategory::find(['published = 1', 'order' => 'name']) as $category) {
-			$category_products = [];
-			foreach ($category->getProducts(['published = 1 AND NOT EXISTS(SELECT 1 FROM Application\Models\UserProduct WHERE Application\Models\UserProduct.product_id = Application\Models\Product.id AND Application\Models\UserProduct.user_id = ?0)', 'bind' => [$this->_user->id], 'columns' => 'id, name, stock_unit', 'order' => 'name, stock_unit']) as $product) {
-				$category_products[] = $product;
+			$categoryProducts = [];
+			foreach ($category->getProducts(['published = 1 AND NOT EXISTS(SELECT 1 FROM Application\Models\UserProduct WHERE Application\Models\UserProduct.productId = Application\Models\Product.id AND Application\Models\UserProduct.userId = ?0)', 'bind' => [$this->_user->id], 'columns' => 'id, name, stockUnit', 'order' => 'name, stockUnit']) as $product) {
+				$categoryProducts[] = $product;
 			}
-			if ($category_products) {
+			if ($categoryProducts) {
 				$categories[]            = $category;
-				$products[$category->id] = $category_products;
+				$products[$category->id] = $categoryProducts;
 			}
 		}
-		$this->view->menu             = $this->_menu('Members');
-		$this->view->user             = $this->_user;
-		$this->view->pages            = $pages;
-		$this->view->page             = $page;
-		$this->view->user_products    = $user_products;
-		$this->view->categories       = $categories;
-		$this->view->products         = $products;
-		$this->view->current_products = $categories ? $products[$categories[0]->id] : null;
-		$this->view->keyword          = $search_query;
-		$this->view->next             = $this->request->getServer('REQUEST_URI');
-		if ($user_product) {
-			$this->view->user_product = $user_product;
-		}
+		$this->view->menu            = $this->_menu('Members');
+		$this->view->user            = $this->_user;
+		$this->view->pages           = $pages;
+		$this->view->page            = $page;
+		$this->view->userProducts    = $userProducts;
+		$this->view->categories      = $categories;
+		$this->view->products        = $products;
+		$this->view->currentProducts = $categories ? $products[$categories[0]->id] : [];
+		$this->view->keyword         = $searchQuery;
+		$this->view->next            = $this->request->getServer('REQUEST_URI');
+		$this->view->userProduct     = $userProduct ?? new UserProduct();
 	}
 }

@@ -2,29 +2,31 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\{InclusionIn, PresenceOf, Uniqueness};
 
+#[Source('cities')]
 class City extends ModelBase {
-	const TYPES = ['Kabupaten', 'Kota'];
+	const array TYPES = ['Kabupaten', 'Kota'];
 
 	public $id;
-	public $province_id;
+	public $provinceId;
 	public $type;
 	public $name;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('cities');
 		parent::initialize();
-		$this->belongsTo('province_id', Province::class, 'id', [
+		$this->belongsTo('provinceId', Province::class, 'id', [
 			'alias'    => 'province',
 			'reusable' => true,
 		]);
-		$this->hasMany('id', Subdistrict::class, 'city_id', [
+		$this->hasMany('id', Subdistrict::class, 'cityId', [
 			'alias'      => 'subdistricts',
 			'foreignKey' => [
 				'message' => 'kota / kabupaten tidak dapat dihapus karena memiliki kecamatan',
@@ -32,16 +34,13 @@ class City extends ModelBase {
 		]);
 	}
 
-	function onConstruct() {
-		$this->_filter = $this->getDI()->getFilter();
-	}
 
 	function setType($type) {
-		$this->type = $this->_filter->sanitize($type, ['string', 'trim']);
+		$this->type = $this->sanitize($type, ['string', 'trim']);
 	}
 
 	function setName($name) {
-		$this->name = $this->_filter->sanitize($name, ['string', 'trim']);
+		$this->name = $this->sanitize($name, ['string', 'trim']);
 	}
 
 	function validation() {
@@ -56,7 +55,7 @@ class City extends ModelBase {
 			'message' => 'tipe yang valid ' . implode(' atau ', static::TYPES),
 			'domain'  => static::TYPES,
 		]));
-		$validator->add(['province_id', 'name', 'type'], new Uniqueness([
+		$validator->add(['provinceId', 'name', 'type'], new Uniqueness([
 			'convert' => function(array $values) : array {
 				$values['name'] = strtolower($values['name']);
 				return $values;

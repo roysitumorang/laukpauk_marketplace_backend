@@ -2,6 +2,7 @@
 
 namespace Application\Api\V3\Merchant;
 
+use Application\Models\Enum\OrderStatus;
 use Application\Models\Village;
 use DateTime;
 use Exception;
@@ -10,12 +11,12 @@ use stdClass;
 
 class OrdersController extends ControllerBase {
 	function indexAction() {
-		$orders       = [];
-		$limit        = 10;
-		$page         = $this->dispatcher->getParam('page', 'int');
-		$current_page = $page > 0 ? $page : 1;
-		$offset       = ($current_page - 1) * $limit;
-		$result       = $this->db->query(<<<QUERY
+		$orders      = [];
+		$limit       = 10;
+		$page        = $this->dispatcher->getParam('page', 'int');
+		$currentPage = $page > 0 ? $page : 1;
+		$offset      = ($currentPage - 1) * $limit;
+		$result      = $this->db->query(<<<QUERY
 			SELECT
 				a.id,
 				a.code,
@@ -69,10 +70,9 @@ QUERY
 			throw new Exception("Pesanan #{$order->code} telah selesai, terima kasih.");
 		} catch (Exception $e) {
 			$this->_response['message'] = $e->getMessage();
-		} finally {
-			$this->response->setJsonContent($this->_response, JSON_NUMERIC_CHECK | JSON_UNESCAPED_SLASHES);
-			return $this->response;
 		}
+		$this->response->setJsonContent($this->_response, JSON_NUMERIC_CHECK | JSON_UNESCAPED_SLASHES);
+		return $this->response;
 	}
 
 	function cancelAction($id) {
@@ -95,10 +95,9 @@ QUERY
 			throw new Exception("Pesanan #{$order->code} berhasil dibatalkan!");
 		} catch (Exception $e) {
 			$this->_response['message'] = $e->getMessage();
-		} finally {
-			$this->response->setJsonContent($this->_response, JSON_NUMERIC_CHECK | JSON_UNESCAPED_SLASHES);
-			return $this->response;
 		}
+		$this->response->setJsonContent($this->_response, JSON_NUMERIC_CHECK | JSON_UNESCAPED_SLASHES);
+		return $this->response;
 	}
 
 	function showAction($id) {
@@ -107,47 +106,40 @@ QUERY
 			$this->_response['message'] = 'Pesanan tidak ditemukan!';
 		} else {
 			$items   = [];
-			$village = Village::findFirst($order->village_id);
-			foreach ($order->getRelated('orderProducts', ['parent_id IS NULL']) as $item) {
+			$village = Village::findFirst($order->villageId);
+			foreach ($order->getRelated('orderProducts', ['parentId IS NULL']) as $item) {
 				$items[$item->id] = [
 					'name'       => $item->name,
-					'stock_unit' => $item->stock_unit,
+					'stock_unit' => $item->stockUnit,
 					'unit_price' => $item->price,
 					'quantity'   => $item->quantity,
 				];
 			}
-			$scheduled_delivery = new DateTime($order->scheduled_delivery, $this->currentDatetime->getTimezone());
-			$payload            = [
+			$scheduledDelivery = new DateTime($order->scheduledDelivery, $this->currentDatetime->getTimezone());
+			$payload           = [
 				'code'          => $order->code,
 				'status'        => $order->status,
 				'name'          => $order->name,
-				'mobile_phone'  => $order->mobile_phone,
+				'mobile_phone'  => $order->mobilePhone,
 				'address'       => $order->address,
 				'village'       => $village->name,
 				'subdistrict'   => $village->subdistrict->name,
 				'city'          => $village->subdistrict->city->name,
 				'province'      => $village->subdistrict->city->province->name,
-				'final_bill'    => $order->final_bill,
+				'final_bill'    => $order->finalBill,
 				'discount'      => $order->discount,
-				'original_bill' => $order->original_bill,
-				'shipping_cost' => $order->shipping_cost,
+				'original_bill' => $order->originalBill,
+				'shipping_cost' => $order->shippingCost,
 				'delivery'      => [
-					'status' => call_user_func(function() use($order) {
-						if ($order->status == 1) {
-							return 'Selesai';
-						} else if ($order->status == -1) {
-							return 'Dibatalkan';
-						}
-						return 'Sedang Diproses';
-					}),
-					'day'  => $this->dateFormatter->format($scheduled_delivery),
-					'hour' => $scheduled_delivery->format('G'),
+					'status' => OrderStatus::deliveryLabelOf($order->status),
+					'day'    => $this->dateFormatter->format($scheduledDelivery),
+					'hour'   => $scheduledDelivery->format('G'),
 				],
 				'note'  => $order->note,
 				'items' => $items,
 			];
 			if ($order->status == -1) {
-				$payload['cancellation_reason'] = $order->cancellation_reason;
+				$payload['cancellation_reason'] = $order->cancellationReason;
 			}
 			$this->_response['status']        = 1;
 			$this->_response['data']['order'] = $payload;

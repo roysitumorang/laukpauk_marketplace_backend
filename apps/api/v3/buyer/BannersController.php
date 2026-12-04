@@ -5,6 +5,7 @@ namespace Application\Api\V3\Buyer;
 use Application\Models\Banner;
 
 class BannersController extends ControllerBase {
+	#[\Override]
 	function beforeExecuteRoute() {}
 
 	function indexAction() {

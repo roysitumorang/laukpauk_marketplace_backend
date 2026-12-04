@@ -6,6 +6,7 @@ use Application\Models\Post;
 use Phalcon\Db\Enum as Db;
 
 class MerchantsController extends ControllerBase {
+	#[\Override]
 	function beforeExecuteRoute() {
 		if (!in_array($this->dispatcher->getActionName(), ['about', 'termsConditions'])) {
 			parent::beforeExecuteRoute();
@@ -13,17 +14,17 @@ class MerchantsController extends ControllerBase {
 	}
 
 	function indexAction() {
-		$current_page = $this->dispatcher->getParam('page', 'int!', 1);
-		$search_query = $this->dispatcher->getParam('keyword', 'string') ?: null;
-		$limit        = 10;
-		$merchants    = [];
-		$params       = [];
-		$today        = lcfirst($this->currentDatetime->format('l'));
-		$tomorrow     = lcfirst($this->currentDatetime->modify('+1 day')->format('l'));
-		$stop_words   = preg_split('/,/', $this->db->fetchColumn("SELECT value FROM settings WHERE name = 'stop_words'"), -1, PREG_SPLIT_NO_EMPTY);
-		$keywords     = '';
-		if ($search_query) {
-			$words = array_values(array_diff(preg_split('/ /', strtolower($search_query), -1, PREG_SPLIT_NO_EMPTY), $stop_words));
+		$currentPage = $this->dispatcher->getParam('page', 'int', 1);
+		$searchQuery = $this->dispatcher->getParam('keyword', 'string') ?: null;
+		$limit       = 10;
+		$merchants   = [];
+		$params      = [];
+		$today       = lcfirst($this->currentDatetime->format('l'));
+		$tomorrow    = lcfirst($this->currentDatetime->modify('+1 day')->format('l'));
+		$stopWords   = preg_split('/,/', $this->db->fetchColumn("SELECT value FROM settings WHERE name = 'stop_words'"), -1, PREG_SPLIT_NO_EMPTY);
+		$keywords    = '';
+		if ($searchQuery) {
+			$words = array_values(array_diff(preg_split('/ /', strtolower($searchQuery), -1, PREG_SPLIT_NO_EMPTY), $stopWords));
 			foreach ($words as $i => $word) {
 				$keywords .= ($i > 0 ? ' & ' : '') . $word . ':*';
 			}
@@ -40,19 +41,19 @@ class MerchantsController extends ControllerBase {
 			WHERE
 				a.status = 1 AND
 				b.name = 'Merchant' AND
-				c.village_id = {$this->_current_user->village->id}
+				c.village_id = {$this->_currentUser->village->id}
 QUERY;
-		if ($search_query && $keywords) {
+		if ($searchQuery && $keywords) {
 			$query .= ' AND (';
 			foreach (['e.keywords', 'a.keywords'] as $i => $field) {
 				$query .= ($i ? ' OR ' : '') . "{$field} @@ TO_TSQUERY('{$keywords}')";
 			}
 			$query .= ')';
 		}
-		$total_merchants = $this->db->fetchColumn($query, $params);
-		$total_pages     = ceil($total_merchants / $limit);
-		$offset          = ($current_page - 1) * $limit;
-		$result          = $this->db->query(strtr($query, ['COUNT(DISTINCT a.id)' => <<<QUERY
+		$totalMerchants = $this->db->fetchColumn($query, $params);
+		$totalPages     = ceil($totalMerchants / $limit);
+		$offset         = ($currentPage - 1) * $limit;
+		$result         = $this->db->query(strtr($query, ['COUNT(DISTINCT a.id)' => <<<QUERY
 			a.id,
 			a.company,
 			a.address,
@@ -82,10 +83,10 @@ QUERY
 			} else {
 				$availability .= 'tutup';
 			}
-			$business_hours = range($item->business_opening_hour, $item->business_closing_hour);
-			$hours          = explode(',', (string) $item->delivery_hours);
+			$businessHours = range($item->business_opening_hour, $item->business_closing_hour);
+			$hours         = explode(',', (string) $item->delivery_hours);
 			if ($hours) {
-				foreach ($business_hours as &$hour) {
+				foreach ($businessHours as &$hour) {
 					if (!in_array($hour, $hours)) {
 						$hour = ',';
 					} else {
@@ -93,22 +94,22 @@ QUERY
 					}
 				}
 			}
-			$delivery_hours = trim(preg_replace(['/\,+/', '/(0)([1-9])/', '/([1-2]?[0-9]\.00)(-[1-2]?[0-9]\.00)+(-[1-2]?[0-9]\.00)/'], [',', '\1-\2', '\1\3'], implode('', $business_hours)), ',');
-			$merchants[]    = [
+			$deliveryHours = trim(preg_replace(['/\,+/', '/(0)([1-9])/', '/([1-2]?[0-9]\.00)(-[1-2]?[0-9]\.00)+(-[1-2]?[0-9]\.00)/'], [',', '\1-\2', '\1\3'], implode('', $businessHours)), ',');
+			$merchants[]   = [
 				'id'               => $item->id,
 				'company'          => $item->company,
 				'address'          => $item->address,
 				'availability'     => $availability,
-				'delivery_hours'   => $delivery_hours ? $delivery_hours . ' WIB' : '-',
+				'delivery_hours'   => $deliveryHours ? $deliveryHours . ' WIB' : '-',
 				'minimum_purchase' => $item->minimum_purchase,
 				'shipping_cost'    => $item->shipping_cost,
 				'merchant_note'    => $item->merchant_note,
 			];
 		}
 		if (!$merchants) {
-			if ($search_query) {
+			if ($searchQuery) {
 				$this->_response['message'] = 'Penjual tidak ditemukan.';
-			} else if (!$total_pages) {
+			} else if (!$totalPages) {
 				$this->_response['message'] = 'Maaf, daerah Anda di luar wilayah operasional Kami.';
 			}
 		} else {

@@ -39,17 +39,17 @@
 						</tr>
 					</thead>
 					<tbody>
-					{% for notification_template in notification_templates %}
-						<tr id="{{ notification_template.id }}">
-							<td class="text-right">{{ notification_template.rank }}</td>
-							<td>{{ notification_template.name }}</td>
-							<td>{{ notification_template.title }}</td>
-							<td>{{ notification_template.admin_target_url }}</td>
-							<td>{{ notification_template.merchant_target_url }}</td>
-							<td>{{ notification_template.old_mobile_target_url }}</td>
-							<td>{{ notification_template.new_mobile_target_url }}</td>
+					{% for notificationTemplate in notificationTemplates %}
+						<tr id="{{ notificationTemplate.id }}">
+							<td class="text-right">{{ notificationTemplate.rank }}</td>
+							<td>{{ notificationTemplate.name }}</td>
+							<td>{{ notificationTemplate.title }}</td>
+							<td>{{ notificationTemplate.adminTargetUrl }}</td>
+							<td>{{ notificationTemplate.merchantTargetUrl }}</td>
+							<td>{{ notificationTemplate.oldMobileTargetUrl }}</td>
+							<td>{{ notificationTemplate.newMobileTargetUrl }}</td>
 							<td class="text-center">
-								<a href="/admin/notification_templates/{{ notification_template.id }}/update" title="Update"><i class="fa fa-pencil fa-2x"></i></a>
+								<a href="/admin/notification_templates/{{ notificationTemplate.id }}/update" title="Update"><i class="fa fa-pencil fa-2x"></i></a>
 							</td>
 						</tr>
 					{% elsefor %}

@@ -2,32 +2,32 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\{Digit, InclusionIn, PresenceOf, Uniqueness};
 
+#[Source('user_product')]
 class UserProduct extends ModelBase {
 	public $id;
-	public $user_id;
-	public $product_id;
+	public $userId;
+	public $productId;
 	public $price;
 	public $stock;
 	public $published;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
 	function onConstruct() {
-		$di                   = $this->getDI();
-		$this->_upload_config = $di->getConfig()->upload;
-		$this->_filter        = $di->getFilter();
+		$this->_uploadConfig = $this->getDI()->getConfig()->upload;
 	}
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('user_product');
 		parent::initialize();
 		$this->keepSnapshots(true);
-		$this->belongsTo('user_id', User::class, 'id', [
+		$this->belongsTo('userId', User::class, 'id', [
 			'alias'      => 'user',
 			'reusable'   => true,
 			'foreignKey' => [
@@ -35,7 +35,7 @@ class UserProduct extends ModelBase {
 				'message'    => 'merchant harus diisi',
 			],
 		]);
-		$this->belongsTo('product_id', Product::class, 'id', [
+		$this->belongsTo('productId', Product::class, 'id', [
 			'alias'      => 'product',
 			'reusable'   => true,
 			'foreignKey' => [
@@ -43,23 +43,23 @@ class UserProduct extends ModelBase {
 				'message'    => 'produk harus diisi',
 			],
 		]);
-		$this->hasManyToMany('id', SalePackageProduct::class, 'user_product_id', 'sale_package_id', SalePackage::class, 'id', ['alias' => 'salePackages']);
+		$this->hasManyToMany('id', SalePackageProduct::class, 'userProductId', 'salePackageId', SalePackage::class, 'id', ['alias' => 'salePackages']);
 	}
 
 	function setPrice($price) {
-		$this->price = $this->_filter->sanitize($price, 'int') ?: 0;
+		$this->price = $this->sanitize($price, 'int') ?: 0;
 	}
 
 	function setStock($stock) {
-		$this->stock = $this->_filter->sanitize($stock, 'int') ?: 0;
+		$this->stock = $this->sanitize($stock, 'int') ?: 0;
 	}
 
 	function setPublished($published) {
-		$this->published = $this->_filter->sanitize($published, 'int');
+		$this->published = $this->sanitize($published, 'int');
 	}
 
 	function beforeValidation() {
-		$this->published = $this->published ?? 0;
+		$this->published ??= 0;
 	}
 
 	function validation() {
@@ -70,7 +70,7 @@ class UserProduct extends ModelBase {
 				'stock' => 'stok harus diisi',
 			],
 		]));
-		$validator->add(['user_id', 'product_id'], new Uniqueness([
+		$validator->add(['userId', 'productId'], new Uniqueness([
 			'message' => 'produk sudah ada',
 		]));
 		$validator->add(['price', 'stock'], new Digit([

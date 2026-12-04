@@ -25,11 +25,11 @@
 				<!-- Content //-->
 				{{ flashSession.output() }}
 				<div style="padding:10px;background:#e5f2ff;font-size:14px;color:#333333">
-					<strong>Total Pembayaran:</strong>&nbsp;{{ total_payments }} /
+					<strong>Total Pembayaran:</strong>&nbsp;{{ totalPayments }} /
 					<font size="2">
-						<strong>Menunggu konfirmasi:</strong>&nbsp;{{ total_pending_payments }} /
-						<strong>Diterima:</strong>&nbsp;{{ total_approved_payments }} /
-						<strong>Ditolak:</strong>&nbsp;{{ total_rejected_payments }}
+						<strong>Menunggu konfirmasi:</strong>&nbsp;{{ totalPendingPayments }} /
+						<strong>Diterima:</strong>&nbsp;{{ totalApprovedPayments }} /
+						<strong>Ditolak:</strong>&nbsp;{{ totalRejectedPayments }}
 					</font>
 				</div>
 				<table class="table table-striped">
@@ -41,8 +41,8 @@
 								status
 								<select name="status">
 									<option value="">Semua Status</option>
-									{% for value, label in all_status %}
-									<option value="{{ value }}"{% if current_status === value %} selected{% endif %}>{{ label }}</option>
+									{% for value, label in allStatus %}
+									<option value="{{ value }}"{% if currentStatus === value %} selected{% endif %}>{{ label }}</option>
 									{% endfor %}
 								</select>&nbsp;&nbsp;
 								<input type="text" name="keyword" value="{{ keyword }}" size="25" placeholder="Merchant / Kode Pembayaran">&nbsp;
@@ -70,11 +70,11 @@
 						<tr id="{{ payment.id }}">
 							<td class="text-right">{{ payment.rank }}</td>
 							<td>#{{ payment.code }}</td>
-							<td><a href="/admin/users/{{ payment.user_id }}" target="_blank">{{ payment.user.company }}</a></td>
-							<td>{{ payment.payer_bank }} / {{ payment.payer_account_number }}</td>
+							<td><a href="/admin/users/{{ payment.userId }}" target="_blank">{{ payment.user.company }}</a></td>
+							<td>{{ payment.payerBank }} / {{ payment.payerAccountNumber }}</td>
 							<td>{{ payment.bankAccount.bank }} / {{ payment.bankAccount.number }}</td>
 							<td>Rp. {{ payment.amount | number_format }}</td>
-							<td class="text-nowrap">{{ payment.created_at }}</td>
+							<td class="text-nowrap">{{ payment.createdAt }}</td>
 							<td>
 								{% if payment.status == 1 %}
 									Diterima

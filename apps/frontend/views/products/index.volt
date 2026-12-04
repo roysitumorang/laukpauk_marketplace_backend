@@ -32,7 +32,7 @@
 								<select name="category_id">
 									<option value="">Semua</option>
 									{% for category in categories %}
-									<option value="{{ category.id}}"{% if category.id == category_id %} selected{% endif %}>{% if category.parent_id %}{{ category.parent.name }} &raquo; {% endif %}{{ category.name }} ({{ category.total_products }})</option>
+									<option value="{{ category.id}}"{% if category.id == categoryId %} selected{% endif %}>{{ category.name }} ({{ category.total_products }})</option>
 									{% endfor %}
 								</select>
 								Status :
@@ -49,8 +49,8 @@
 					</table>
 				</form>
 				<i class="fa fa-plus-square"></i>&nbsp;<a href="/products/create" title="Tambah Produk">Tambah Produk</a>
-				{% if page.total_items %}
-				<span style="float:right"><strong>{{ page.total_items }} Product{% if page.total_items > 1 %}s{% endif %}</strong></span>
+				{% if page.totalItems %}
+				<span style="float:right"><strong>{{ page.totalItems }} Product{% if page.totalItems > 1 %}s{% endif %}</strong></span>
 				{% endif %}
 				<table class="table table-striped">
 					<thead>
@@ -75,10 +75,7 @@
 							<td{{ background }}>
 								<font size="4">{{ product.name }}</font><br>
 								<strong>ID :</strong>&nbsp;#{{ product.id }}<br>
-								<strong>Satuan :</strong>&nbsp;{{ product.stock_unit }}<br>
-								{% if product.lifetime %}
-								<strong>Masa Pakai :</strong>&nbsp;{{ product.lifetime }} hari<br>
-								{% endif %}
+								<strong>Satuan :</strong>&nbsp;{{ product.stockUnit }}<br>
 								<strong>Kategori :</strong>&nbsp;{{ product.category.name }}
 							</td>
 							<td{{ background }} class="text-center">
@@ -108,7 +105,7 @@
 							{% if i == page.current %}
 							<b>{{ i }}</b>
 							{% else %}
-							<a href="/products/index{% if category_id %}/category_id:{{ category_id }}{% endif %}{% if is_int(published) %}/published:{{ published }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}{% if i > 1 %}/page:{{ i }}{% endif %}">{{ i }}</a>
+							<a href="/products/index{% if categoryId %}/category_id:{{ categoryId }}{% endif %}{% if is_int(published) %}/published:{{ published }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}{% if i > 1 %}/page:{{ i }}{% endif %}">{{ i }}</a>
 							{% endif %}
 						{% endfor %}
 					</p>

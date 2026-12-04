@@ -3,14 +3,15 @@
 namespace Application\Backend\Controllers;
 
 use Application\Models\{City, Province};
-use Application\Library\Paginator\Adapter\Resultset as Model;
+use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class CitiesController extends ControllerBase {
 	private $_province;
 
+	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
-		if (!($province_id = $this->dispatcher->getParam('province_id', 'int')) || !($this->_province = Province::findFirstById($province_id))) {
+		if (!($provinceId = $this->dispatcher->getParam('province_id', 'int')) || !($this->_province = Province::findFirstById($provinceId))) {
 			$this->flashSession->error('Propinsi tidak ditemukan!');
 			$this->response->redirect('/admin/provinces');
 			$this->response->sendHeaders();
@@ -25,7 +26,7 @@ class CitiesController extends ControllerBase {
 		$city           = new City;
 		$city->province = $this->_province;
 		if ($this->request->isPost()) {
-			$city->assign($this->request->getPost(), ['type', 'name']);
+			$city->assignColumns($this->request->getPost(), ['type', 'name']);
 			if ($city->validation() && $city->create()) {
 				$page = $this->dispatcher->getParam('page', 'int', 1);
 				$this->flashSession->success('Penambahan kabupaten / kota berhasil!');
@@ -46,7 +47,7 @@ class CitiesController extends ControllerBase {
 			return $this->response->redirect('/admin/cities/index/province_id:' . $this->_province->id . ($page > 1 ? '/page:' . $page : ''));
 		}
 		if ($this->request->isPost()) {
-			$city->assign($this->request->getPost(), ['type', 'name']);
+			$city->assignColumns($this->request->getPost(), ['type', 'name']);
 			if ($city->validation() && $city->update()) {
 				$this->flashSession->success('Update kabupaten / kota berhasil!');
 				return $this->response->redirect('/admin/cities/index/province_id:' . $this->_province->id . ($page > 1 ? '/page:' . $page : ''));
@@ -59,22 +60,22 @@ class CitiesController extends ControllerBase {
 	}
 
 	private function _render(?City $city = null) {
-		$cities       = [];
-		$limit        = $this->config->per_page;
-		$current_page = $this->dispatcher->getParam('page', 'int', 1);
-		$offset       = ($current_page - 1) * $limit;
-		$pagination   = (new Model([
-			'data'  => $this->_province->getRelated('cities', ['order' => 'type, name']),
-			'limit' => $limit,
-			'page'  => $current_page,
-		]))->paginate();
+		$cities      = [];
+		$limit       = $this->config->perPage;
+		$currentPage = $this->dispatcher->getParam('page', 'int', 1);
+		$offset      = ($currentPage - 1) * $limit;
+		$pagination  = new QueryBuilder([
+			'builder' => $this->modelsManager->createBuilder(['provinceId = ?0', 'bind' => [$this->_province->id], 'order' => 'type, name'])->from(City::class),
+			'limit'   => $limit,
+			'page'    => $currentPage,
+		])->paginate();
 		foreach ($pagination->items as $item) {
 			$item->writeAttribute('rank', ++$offset);
 			$cities[] = $item;
 		}
 		$this->view->setVars([
 			'menu'       => $this->_menu('Options'),
-			'active_tab' => 'cities',
+			'activeTab'  => 'cities',
 			'province'   => $this->_province,
 			'cities'     => $cities,
 			'pagination' => $pagination,

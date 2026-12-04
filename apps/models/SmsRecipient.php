@@ -2,19 +2,21 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
+#[Source('sms_recipient')]
 class SmsRecipient extends ModelBase {
-	public $sms_id;
-	public $user_id;
-	public $mobile_phone;
+	public $smsId;
+	public $userId;
+	public $mobilePhone;
 	public $status;
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('sms_recipient');
 		parent::initialize();
-		$this->belongsTo('sms_id', Sms::class, 'id', [
+		$this->belongsTo('smsId', Sms::class, 'id', [
 			'foreignKey' => ['allowNulls' => false],
 		]);
-		$this->belongsTo('user_id', User::class, 'id', [
+		$this->belongsTo('userId', User::class, 'id', [
 			'foreignKey' => ['allowNulls' => false],
 		]);
 	}

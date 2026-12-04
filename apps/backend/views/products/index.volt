@@ -24,23 +24,23 @@
 			<div class="panel-body">
 				<!-- Content //-->
 				{{ flashSession.output() }}
-				{{ form_legacy('/admin/products/index', 'method': 'GET', 'id': 'search') }}
+				{{ tag.form(['action': '/admin/products/index', 'method': 'GET', 'id': 'search']) }}
 					<table class="table table-striped">
 						<tr>
 							<td>
 								<b>Kategori :</b>
 								<br>
-								{{ select(['category_id', categories, 'value': category_id, 'useEmpty': true, 'emptyText': '- semua kategori -', 'emptyValue': '']) }}
+								{{ tag.selectField('category_id', categories, categoryId, [], null, '- semua kategori -') }}
 							</td>
 							<td>
 								<b>Status :</b>
 								<br>
-								{{ select(['published', ['Tersembunyi', 'Tampil'], 'value': published, 'useEmpty': true, 'emptyText': '- semua -', 'emptyValue': '']) }}
+								{{ tag.selectField('published', ['Tersembunyi', 'Tampil'], published, [], null, '- semua -') }}
 							</td>
 							<td>
 								<b>ID / Nama :</b>
 								<br>
-								{{ text_field('keyword', 'value': keyword, 'placeholder': 'ID / Nama') }}
+								{{ tag.inputText('keyword', keyword, ['placeholder': 'ID / Nama']) }}
 							</td>
 							<td>
 								<br>
@@ -49,9 +49,9 @@
 							</td>
 						</tr>
 					</table>
-				{{ endForm() }}
-				{% if pagination.total_items %}
-				<span style="float:right"><strong>Total : {{ pagination.total_items }} produk</strong></span>
+				{{ tag.close('form') }}
+				{% if pagination.totalItems %}
+				<span style="float:right"><strong>Total : {{ pagination.totalItems }} produk</strong></span>
 				{% endif %}
 				<table class="table table-striped">
 					<thead>
@@ -76,10 +76,7 @@
 							<td{{ background }}>
 								<font size="4">{{ product.name }}</font><br>
 								<strong>ID :</strong>&nbsp;#{{ product.id }}<br>
-								<strong>Satuan :</strong>&nbsp;{{ product.stock_unit }}<br>
-								{% if product.lifetime %}
-								<strong>Masa Pakai :</strong>&nbsp;{{ product.lifetime }} hari<br>
-								{% endif %}
+								<strong>Satuan :</strong>&nbsp;{{ product.stockUnit }}<br>
 								<strong>Kategori :</strong>&nbsp;{{ product.category.name }}
 							</td>
 							<td{{ background }} class="text-center">
@@ -105,7 +102,7 @@
 							{% if i == pagination.current %}
 								<b>{{ i }}</b>
 							{% else %}
-								<a href="/admin/products/index{% if category_id %}/category_id:{{ category_id }}{% endif %}{% if ctype_digit(published) %}/published:{{ published }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}{% if i > 1 %}/page:{{ i }}{% endif %}">{{ i }}</a>
+								<a href="/admin/products/index{% if categoryId %}/category_id:{{ categoryId }}{% endif %}{% if ctype_digit(published) %}/published:{{ published }}{% endif %}{% if keyword %}/keyword:{{ keyword }}{% endif %}{% if i > 1 %}/page:{{ i }}{% endif %}">{{ i }}</a>
 							{% endif %}
 						{% endfor %}
 					</p>

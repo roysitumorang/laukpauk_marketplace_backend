@@ -1,15 +1,15 @@
 {{ flashSession.output() }}
-{{ form_legacy(action ~ (pagination.current > 1 ? '/page:' ~ pagination.current : '')) }}
+{{ tag.form(['action': action ~ (pagination.current > 1 ? '/page:' ~ pagination.current : '')]) }}
 	<table class="table table-striped">
 		<tr>
 			<td>
 				<b>Tipe :</b>
-				{{ select_static(['type', types, 'value': city.type]) }}
+				{{ tag.selectField('type', types, city.type, []) }}
 				<b>Nama :</b>
-				{{ text_field('name', 'value': city.name) }}
+				{{ tag.inputText('name', city.name) }}
 				<button type="submit" class="btn btn-primary">SIMPAN</button>
 			</td>
 		</tr>
 	</table>
-{{ endForm() }}
+{{ tag.close('form') }}
 {{ partial('partials/list_cities', ['pagination': pagination, 'pages': pages, 'province': province, 'cities': cities]) }}

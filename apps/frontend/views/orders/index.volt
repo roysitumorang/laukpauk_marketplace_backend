@@ -8,11 +8,11 @@
 		<!-- end: sidebar -->
 		<section role="main" class="content-body">
 			<header class="page-header">
-				<a href="/orders/index{% if from %}/from:{{ from }}{% endif %}{% if to %}/to:{{ to }}{% endif %}{% if code %}/code:{{ code }}{% endif %}{% if current_status %}/status:{{ current_status }}{% endif %}{% if page.current > 1 %}/page:{{ page.current }}{% endif %}"><h2>Order List</h2></a>
+				<a href="/orders/index{% if from %}/from:{{ from }}{% endif %}{% if to %}/to:{{ to }}{% endif %}{% if code %}/code:{{ code }}{% endif %}{% if currentStatus %}/status:{{ currentStatus }}{% endif %}{% if page.current > 1 %}/page:{{ page.current }}{% endif %}"><h2>Order List</h2></a>
 				<div class="right-wrapper pull-right">
 					<ol class="breadcrumbs">
 						<li><a href="/"><i class="fa fa-home"></i></a></li>
-						<li><span><a href="/orders/index{% if from %}/from:{{ from }}{% endif %}{% if to %}/to:{{ to }}{% endif %}{% if code %}/code:{{ code }}{% endif %}{% if current_status %}/status:{{ current_status }}{% endif %}{% if page.current > 1 %}/page:{{ page.current }}{% endif %}"">Order List</a></span></li>
+						<li><span><a href="/orders/index{% if from %}/from:{{ from }}{% endif %}{% if to %}/to:{{ to }}{% endif %}{% if code %}/code:{{ code }}{% endif %}{% if currentStatus %}/status:{{ currentStatus }}{% endif %}{% if page.current > 1 %}/page:{{ page.current }}{% endif %}"">Order List</a></span></li>
 					</ol>
 					<a class="sidebar-right-toggle" data-open="sidebar-right"><i class="fa fa-chevron-left"></i></a>
 				</div>
@@ -44,7 +44,7 @@
 								<select name="status" class="form form-control">
 									<option value="">Any Status</option>
 									{% for value, label in status %}
-									<option value="{{ value }}"{% if current_status === value %} selected{% endif %}>{{ label }}</option>
+									<option value="{{ value }}"{% if currentStatus === value %} selected{% endif %}>{{ label }}</option>
 									{% endfor %}
 								</select>
 							</td>
@@ -57,9 +57,9 @@
 				</form>
 				<table class="table table-striped">
 					<tr>
-						<td class="text-center"><b>Total Order : {{ page.total_items }}</b></td>
-						<td class="text-center"><b>Total Tagihan : Rp. {{ number_format(total_final_bill) }}</b></td>
-						<td class="text-center"><b>Total Biaya Admin : Rp. {{ number_format(total_admin_fee) }}</b></td>
+						<td class="text-center"><b>Total Order : {{ page.totalItems }}</b></td>
+						<td class="text-center"><b>Total Tagihan : Rp. {{ number_format(totalFinalBill) }}</b></td>
+						<td class="text-center"><b>Total Biaya Admin : Rp. {{ number_format(totalAdminFee) }}</b></td>
 					</tr>
 				</table>
 				<table class="table table-striped">
@@ -80,7 +80,7 @@
 							<td class="text-nowrap" style="background:#{% if order.status == 0 %}FFCCCC{% elseif order.status == 1 %}CCFFCC{% elseif order.status == -1 %}FF0000;color:#FFFFFF{% endif %}">
 								<strong>
 									#{{ order.code }}<br>
-									{{ date('Y-m-d H:i', strtotime(order.created_at)) }}
+									{{ date('Y-m-d H:i', strtotime(order.createdAt)) }}
 								</strong>
 							</td>
 							<td class="text-nowrap">
@@ -95,16 +95,16 @@
 								</strong>
 								<br>
 								<strong>Jadwal :</strong>
-								{{ date('Y-m-d H:i', strtotime(order.scheduled_delivery)) }}<br>
+								{{ date('Y-m-d H:i', strtotime(order.scheduledDelivery)) }}<br>
 								<strong>Aktual :</strong>
-								{% if order.status == 1 %}{{ date('Y-m-d H:i', strtotime(order.actual_delivery)) }}{% else %}-{% endif %}
+								{% if order.status == 1 %}{{ date('Y-m-d H:i', strtotime(order.actualDelivery)) }}{% else %}-{% endif %}
 							</td>
 							<td>
 								{{ order.name }}<br>
-								<i class="fa fa-phone-square"></i>&nbsp;{{ order.mobile_phone }}
+								<i class="fa fa-phone-square"></i>&nbsp;{{ order.mobilePhone }}
 							</td>
 							<td class="text-right">
-								Rp. {{ number_format(order.final_bill) }} / Rp. {{ number_format(order.admin_fee) }}
+								Rp. {{ number_format(order.finalBill) }} / Rp. {{ number_format(order.adminFee) }}
 							</td>
 							<td>
 								<a href="/orders/{{ order.id }}" title="Detail"><i class="fa fa-info-circle fa-2x"></i></a>
@@ -125,7 +125,7 @@
 							{% if i == page.current %}
 							<b>{{ i }}</b>
 							{% else %}
-							<a href="/orders/index{% if from %}/from:{{ from }}{% endif %}{% if to %}/to:{{ to }}{% endif %}{% if code %}/code:{{ code }}{% endif %}{% if current_status %}/status:{{ current_status }}{% endif %}/page:{{ i }}">{{ i }}</a>
+							<a href="/orders/index{% if from %}/from:{{ from }}{% endif %}{% if to %}/to:{{ to }}{% endif %}{% if code %}/code:{{ code }}{% endif %}{% if currentStatus %}/status:{{ currentStatus }}{% endif %}/page:{{ i }}">{{ i }}</a>
 							{% endif %}
 						{% endfor %}
 					</p>

@@ -41,10 +41,10 @@
 							<td>
 								<p><strong>Judul :</strong><br>{% if notification.title %}{{ notification.title }}{% else %}{% endif %}</p>
 								<p><strong>Pesan :</strong><br>{{ notification.message }}</p>
-								<strong>Link:</strong>&nbsp;{{ notification.merchant_target_url }}
+								<strong>Link:</strong>&nbsp;{{ notification.merchantTargetUrl }}
 							</td>
 							<td>{{ notification.recipients }}</td>
-							<td>{{ notification.created_at }}</td>
+							<td>{{ notification.createdAt }}</td>
 						</tr>
 					{% elsefor %}
 						<tr>

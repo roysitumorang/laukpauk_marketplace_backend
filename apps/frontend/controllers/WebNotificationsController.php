@@ -2,14 +2,15 @@
 
 namespace Application\Frontend\Controllers;
 
+use Application\Models\Notification;
 use Application\Models\NotificationRecipient;
 use DateTime;
 use IntlDateFormatter;
-use Application\Library\Paginator\Adapter\Resultset as PaginatorModel;
+use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class WebNotificationsController extends ControllerBase {
 	function indexAction() {
-		$datetime_formatter = new IntlDateFormatter(
+		$datetimeFormatter = new IntlDateFormatter(
 			'id_ID',
 			IntlDateFormatter::FULL,
 			IntlDateFormatter::NONE,
@@ -17,23 +18,25 @@ class WebNotificationsController extends ControllerBase {
 			IntlDateFormatter::GREGORIAN,
 			'd MMM yyyy HH.mm'
 		);
-		$limit        = $this->config->per_page;
-		$current_page = $this->dispatcher->getParam('page', 'int') ?: 1;
-		$offset       = ($current_page - 1) * $limit;
-		$paginator    = new PaginatorModel([
-			'data'  => $this->currentUser->getRelated('notifications', [
-				'columns' => 'Application\Models\Notification.id, Application\Models\Notification.title, Application\Models\Notification.merchant_target_url, Application\Models\Notification.created_at, Application\Models\NotificationRecipient.read_at',
-				'order'   => 'Application\Models\Notification.id DESC',
-			]),
+		$limit       = $this->config->perPage;
+		$currentPage = $this->dispatcher->getParam('page', 'int') ?: 1;
+		$offset      = ($currentPage - 1) * $limit;
+		$paginator   = new QueryBuilder([
+			'builder' => $this->modelsManager->createBuilder()
+				->columns(['n.id', 'n.title', 'n.merchantTargetUrl', 'n.createdAt', 'r.readAt'])
+				->from(['n' => Notification::class])
+				->join(NotificationRecipient::class, 'r.notificationId = n.id AND r.userId = :user_id:', 'r')
+				->setBindParams(['user_id' => $this->currentUser->id])
+				->orderBy('n.id DESC'),
 			'limit' => $limit,
-			'page'  => $current_page,
+			'page'  => $currentPage,
 		]);
 		$page          = $paginator->paginate();
 		$pages         = $this->_setPaginationRange($page);
 		$notifications = [];
 		foreach ($page->items as $item) {
 			$item->writeAttribute('rank', ++$offset);
-			$item->writeAttribute('created_at', $datetime_formatter->format(new DateTime($item->created_at, $this->currentDatetime->getTimezone())));
+			$item->writeAttribute('createdAt', $datetimeFormatter->format(new DateTime($item->createdAt, $this->currentDatetime->getTimezone())));
 			$notifications[] = $item;
 		}
 		$this->view->menu          = $this->_menu('Options');
@@ -44,15 +47,15 @@ class WebNotificationsController extends ControllerBase {
 
 	function updateAction($id) {
 		if ($this->dispatcher->getParam('read')) {
-			$notification_recipient = NotificationRecipient::findFirst([
-				'conditions' => 'user_id = ?0 AND notification_id = ?1 AND read_at IS NULL',
+			$notificationRecipient = NotificationRecipient::findFirst([
+				'conditions' => 'userId = ?0 AND notificationId = ?1 AND readAt IS NULL',
 				'bind'       => [
 					$this->currentUser->id,
 					$id,
 				],
 			]);
-			if ($notification_recipient) {
-				$notification_recipient->assign(['read_at' => $this->currentDatetime->format('Y-m-d H:i:s')])->update();
+			if ($notificationRecipient) {
+				$notificationRecipient->assign(['readAt' => $this->currentDatetime->format('Y-m-d H:i:s')])->update();
 			}
 		}
 	}

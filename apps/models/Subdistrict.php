@@ -2,27 +2,29 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\PresenceOf;
 use Phalcon\Filter\Validation\Validator\Uniqueness;
 
+#[Source('subdistricts')]
 class Subdistrict extends ModelBase {
 	public $id;
-	public $city_id;
+	public $cityId;
 	public $name;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('subdistricts');
 		parent::initialize();
-		$this->belongsTo('city_id', City::class, 'id', [
+		$this->belongsTo('cityId', City::class, 'id', [
 			'alias'    => 'city',
 			'reusable' => true,
 		]);
-		$this->hasMany('id', Village::class, 'subdistrict_id', [
+		$this->hasMany('id', Village::class, 'subdistrictId', [
 			'alias'      => 'villages',
 			'foreignKey' => [
 				'message' => 'kecamatan tidak dapat dihapus karena memiliki kelurahan / desa',
@@ -31,7 +33,7 @@ class Subdistrict extends ModelBase {
 	}
 
 	function setName($name) {
-		$this->name = $this->getDI()->getFilter()->sanitize($name, ['string', 'trim']);
+		$this->name = $this->sanitize($name, ['string', 'trim']);
 	}
 
 	function validation() {
@@ -39,7 +41,7 @@ class Subdistrict extends ModelBase {
 		$validator->add('name', new PresenceOf([
 			'message' => 'nama harus diisi',
 		]));
-		$validator->add(['city_id', 'name'], new Uniqueness([
+		$validator->add(['cityId', 'name'], new Uniqueness([
 			'convert' => function(array $values) : array {
 				$values['name'] = strtolower($values['name']);
 				return $values;

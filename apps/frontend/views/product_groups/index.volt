@@ -49,19 +49,19 @@
 									</tr>
 								</thead>
 								<tbody>
-								{% for product_group in product_groups %}
-									<tr id="{{ product_group.id }}">
-										<td>{{ product_group.rank }}</td>
-										<td>{{ product_group.name }}</td>
-										<td>{{ product_group.total_products }}</td>
+								{% for productGroup in productGroups %}
+									<tr id="{{ productGroup.id }}">
+										<td>{{ productGroup.rank }}</td>
+										<td>{{ productGroup.name }}</td>
+										<td>{{ productGroup.totalProducts }}</td>
 										<td>
-											<a href="/product_group_members/index/product_group_id:{{ product_group.id }}"><i class="fa fa-info-circle fa-2x"></i></a>
-											<a href="javascript:void(0)" class="published" data-id="{{ product_group.id }}" data-published="{{ product_group.published }}">
-												<i class="fa fa-eye{% if !product_group.published %}-slash{% endif %} fa-2x"></i>
+											<a href="/product_group_members/index/product_group_id:{{ productGroup.id }}"><i class="fa fa-info-circle fa-2x"></i></a>
+											<a href="javascript:void(0)" class="published" data-id="{{ productGroup.id }}" data-published="{{ productGroup.published }}">
+												<i class="fa fa-eye{% if !productGroup.published %}-slash{% endif %} fa-2x"></i>
 											</a>
-											<a href="/product_groups/update/{{ product_group.id }}" title="Ubah"><i class="fa fa-pencil-square fa-2x"></i></a>
-											{% if !product_group.total_products %}
-											<a href="javascript:void(0)" class="delete" data-id="{{ product_group.id }}" title="Hapus"><i class="fa fa-trash-o fa-2x"></i></a>
+											<a href="/product_groups/update/{{ productGroup.id }}" title="Ubah"><i class="fa fa-pencil-square fa-2x"></i></a>
+											{% if !productGroup.totalProducts %}
+											<a href="javascript:void(0)" class="delete" data-id="{{ productGroup.id }}" title="Hapus"><i class="fa fa-trash-o fa-2x"></i></a>
 											{% endif %}
 										</td>
 									</tr>

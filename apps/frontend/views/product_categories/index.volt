@@ -55,7 +55,7 @@
 									</a>
 									<br>
 								{% endif %}
-								<a href="/products/index/category_id:{{ category.id }}" title="{{ category.name }}" target="_blank">{{ category.name }} ({{ category.total_products }})</a>
+								<a href="/products/index/category_id:{{ category.id }}" title="{{ category.name }}" target="_blank">{{ category.name }} ({{ category.totalProducts }})</a>
 							</td>
 							<td>
 								<i>{{ category.permalink }}</i>
@@ -65,7 +65,7 @@
 									<i class="fa fa-eye{% if !category.published %}-slash{% endif %} fa-2x"></i>
 								</a>
 								<a href="/product_categories/{{ category.id }}/update" title="Ubah"><i class="fa fa-pencil-square fa-2x"></i></a>
-								{% if !category.total_products %}
+								{% if !category.totalProducts %}
 								<a href="javascript:void(0)" class="delete" data-id="{{ category.id }}" title="Hapus"><i class="fa fa-trash-o fa-2x"></i></a>
 								{% endif %}
 							</td>

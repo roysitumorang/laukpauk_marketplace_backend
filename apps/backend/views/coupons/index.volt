@@ -24,20 +24,20 @@
 			<div class="panel-body">
 				<!-- Content //-->
 				{{ flashSession.output() }}
-				{{ form_legacy('/admin/coupons/index', 'method': 'GET', 'id': 'search') }}
+				{{ tag.form(['action': '/admin/coupons/index', 'method': 'GET', 'id': 'search']) }}
 					<table class="table table-striped">
 						<tr>
 							<td>
 								<b>Cari berdasarkan :</b>
-								{{ text_field('keyword', 'value': keyword, 'size': 30, 'placeholder': 'Kode Kupon') }}
+								{{ tag.inputText('keyword', keyword, ['size': 30, 'placeholder': 'Kode Kupon']) }}
 								<b>Status :</b>
-								{{ select(['status', coupon_status, 'value': current_status, 'useEmpty': true, 'emptyText': '- semua -', 'emptyValue': '']) }}
+								{{ tag.selectField('status', couponStatus, currentStatus, [], null, '- semua -') }}
 								<button type="submit" class="btn btn-primary"><i class="fa fa-search"></i> CARI</button>
 								<a type="button" href="/admin/coupons/create" class="btn btn-primary"><i class="fa fa-plus-square"></i> Tambah Kupon</a>
 							</td>
 						</tr>
 					</table>
-				{{ endForm() }}
+				{{ tag.close('form') }}
 				<table class="table table-striped">
 					<thead>
 						<tr>
@@ -54,31 +54,31 @@
 						<tr>
 							<td>{{ coupon.rank }}</td>
 							<td>
-								<font color="#006bb3"><strong><a href="/admin/coupons/{{ coupon.id }}"{% if coupon.expiry_date <= current_date %} style="text-decoration:line-through"{% endif %}>{{ coupon.code }}</a></strong></font>
+								<font color="#006bb3"><strong><a href="/admin/coupons/{{ coupon.id }}"{% if coupon.expiryDate <= currentDate %} style="text-decoration:line-through"{% endif %}>{{ coupon.code }}</a></strong></font>
 								<br>
-								{{ coupon.multiple_use }}
+								{{ coupon.multipleUse }}
 								<br>
-								Pemakaian Maksimal : {{ coupon.maximum_usage | number_format }} order
+								Pemakaian Maksimal : {{ coupon.maximumUsage | number_format }} order
 								<br>
-								Pembelian Minimal : Rp. {{ coupon.minimum_purchase | number_format }}
-								{% if coupon.minimum_version %}
+								Pembelian Minimal : Rp. {{ coupon.minimumPurchase | number_format }}
+								{% if coupon.minimumVersion %}
 								<br>
-								Versi Aplikasi Minimal : {{ coupon.minimum_version }}
+								Versi Aplikasi Minimal : {{ coupon.minimumVersion }}
 								{% endif %}
 							</td>
 							<td>
-								{% if coupon.discount_type == 1 %}
-									Rp. {{ coupon.price_discount | number_format }}
+								{% if coupon.discountType == 1 %}
+									Rp. {{ coupon.priceDiscount | number_format }}
 								{% else %}
-									{{ coupon.price_discount }} %
+									{{ coupon.priceDiscount }} %
 								{% endif %}
 							</td>
-							<td>{{ coupon.effective_date_start }} - {{ coupon.effective_date_end }}</td>
-							<td>{% if coupon.total_usage %}{{ coupon.total_usage | number_format }}{% else %}-{% endif %}</td>
+							<td>{{ coupon.effectiveDateStart }} - {{ coupon.effectiveDateEnd }}</td>
+							<td>{% if coupon.totalUsage %}{{ coupon.totalUsage | number_format }}{% else %}-{% endif %}</td>
 							<td>
-								{% if coupon.expiry_date > current_date %}<a href="javascript:void(0)" class="status" data-id="{{ coupon.id }}">{% endif %}
-									<i class="fa fa-eye{% if !coupon.status or coupon.expiry_date <= current_date %}-slash{% endif %} fa-2x"></i>
-								{% if coupon.expiry_date > current_date %}</a>{% endif %}
+								{% if coupon.expiryDate > currentDate %}<a href="javascript:void(0)" class="status" data-id="{{ coupon.id }}">{% endif %}
+									<i class="fa fa-eye{% if !coupon.status or coupon.expiryDate <= currentDate %}-slash{% endif %} fa-2x"></i>
+								{% if coupon.expiryDate > currentDate %}</a>{% endif %}
 							</td>
 							<td>
 								<a href="/admin/coupons/{{ coupon.id }}/update" title="Ubah"><i class="fa fa-pencil-square fa-2x"></i></a>
@@ -99,7 +99,7 @@
 							{% if i == pagination.current %}
 								<b>{{ i }}</b>
 							{% else %}
-								<a href="/admin/coupons/index{% if keyword %}/keyword:{{ keyword }}{% endif %}{% if current_status %}/status:{{ current_status }}{% endif %}{% if i > 1%}/page:{{ i }}{% endif %}">{{ i }}</a>
+								<a href="/admin/coupons/index{% if keyword %}/keyword:{{ keyword }}{% endif %}{% if currentStatus %}/status:{{ currentStatus }}{% endif %}{% if i > 1%}/page:{{ i }}{% endif %}">{{ i }}</a>
 							{% endif %}
 						{% endfor %}
 					</p>

@@ -6,6 +6,7 @@ use Application\Models\Post;
 use Ds\Map;
 
 class PostsController extends ControllerBase {
+	#[\Override]
 	function beforeExecuteRoute() {}
 
 	function showAction($permalink) {
@@ -24,9 +25,8 @@ class PostsController extends ControllerBase {
 			];
 		} catch (\Exception $e) {
 			$this->_response['message'] = $e->getMessage();
-		} finally {
-			$this->response->setJsonContent($this->_response, JSON_UNESCAPED_SLASHES);
-			return $this->response;
 		}
+		$this->response->setJsonContent($this->_response, JSON_UNESCAPED_SLASHES);
+		return $this->response;
 	}
 }

@@ -30,7 +30,7 @@
 						<tr>
 							<td>
 								<b>Dari :</b><br>
-								{{ current_user.name }}
+								{{ currentUser.name }}
 							</td>
 						</tr>
 						<tr>

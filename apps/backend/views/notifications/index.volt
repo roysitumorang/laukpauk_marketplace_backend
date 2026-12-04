@@ -8,11 +8,11 @@
 		<!-- end: sidebar -->
 		<section role="main" class="content-body">
 			<header class="page-header">
-				<a href="/admin/notifications{% if i > 1 %}/index/page:{{ i }}{% endif %}"><h2>Notifikasi</h2></a>
+				<a href="/admin/notifications{% if page.current > 1 %}/index/page:{{ page.current }}{% endif %}"><h2>Notifikasi</h2></a>
 				<div class="right-wrapper pull-right">
 					<ol class="breadcrumbs">
 						<li><a href="/admin"><i class="fa fa-home"></i></a></li>
-						<li><span><a href="/admin/notifications{% if i > 1 %}/index/page:{{ i }}{% endif %}">Notifikasi</a></span></li>
+						<li><span><a href="/admin/notifications{% if page.current > 1 %}/index/page:{{ page.current }}{% endif %}">Notifikasi</a></span></li>
 					</ol>
 					<a class="sidebar-right-toggle" data-open="sidebar-right"><i class="fa fa-chevron-left"></i></a>
 				</div>
@@ -35,11 +35,11 @@
 					</thead>
 					<tbody>
 					{% for notification in notifications %}
-						<tr class="notification"{% if !notification.read_at %} data-id="{{ notification.id }}"{% endif %} data-target-url="{{ notification.admin_target_url }}">
+						<tr class="notification"{% if !notification.readAt %} data-id="{{ notification.id }}"{% endif %} data-target-url="{{ notification.adminTargetUrl }}">
 							<td>{{ notification.rank }}</td>
-							<td>{{ notification.title }}<br><strong>Link:</strong>&nbsp;{{ notification.admin_target_url }}</td>
-							<td>{{ notification.created_at }}</td>
-							<td>{% if notification.read_at %}Read{% else %}<i><font color="#FF0000">Unread</font></i>{% endif %}</td>
+							<td>{{ notification.title }}<br><strong>Link:</strong>&nbsp;{{ notification.adminTargetUrl }}</td>
+							<td>{{ notification.createdAt }}</td>
+							<td>{% if notification.readAt %}Read{% else %}<i><font color="#FF0000">Unread</font></i>{% endif %}</td>
 						</tr>
 					{% elsefor %}
 						<tr>

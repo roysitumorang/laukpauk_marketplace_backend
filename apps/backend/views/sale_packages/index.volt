@@ -52,17 +52,17 @@
 									</tr>
 								</thead>
 								<tbody>
-								{% for sale_package in sale_packages %}
+								{% for salePackage in salePackages %}
 									<tr>
-										<td class="text-right">{{ sale_package.rank }}</td>
-										<td>{{ sale_package.name }}</td>
-										<td>Rp. {{ sale_package.price | number_format(0, ',', '.') }}</td>
-										<td>{{ sale_package.stock | orElse('-') }}</td>
+										<td class="text-right">{{ salePackage.rank }}</td>
+										<td>{{ salePackage.name }}</td>
+										<td>Rp. {{ salePackage.price | number_format(0, ',', '.') }}</td>
+										<td>{{ salePackage.stock | orElse('-') }}</td>
 										<td class="text-center">
-											<a href="javascript:void(0)" data-user-id="{{ sale_package.user_id }}" data-id="{{ sale_package.id }}" class="publish">
-												<i class="fa fa-eye{% if !sale_package.published %}-slash{% endif %} fa-2x"></i>
+											<a href="javascript:void(0)" data-user-id="{{ salePackage.userId }}" data-id="{{ salePackage.id }}" class="publish">
+												<i class="fa fa-eye{% if !salePackage.published %}-slash{% endif %} fa-2x"></i>
 											</a>
-											<a href="/admin/users/{{ sale_package.user_id }}/sale_packages/{{ sale_package.id }}/update">
+											<a href="/admin/users/{{ salePackage.userId }}/sale_packages/{{ salePackage.id }}/update">
 												<i class="fa fa-pencil fa-2x"></i>
 											</a>
 										</td>

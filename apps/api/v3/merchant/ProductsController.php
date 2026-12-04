@@ -8,14 +8,14 @@ use Phalcon\Db\Enum as Db;
 
 class ProductsController extends ControllerBase {
 	function indexAction() {
-		$category_id  = $this->dispatcher->getParam('category_id', 'int');
-		$page         = $this->dispatcher->getParam('page', 'int');
-		$search_query = $this->dispatcher->getParam('keyword', 'string') ?: null;
-		$limit        = 10;
-		$params       = [];
-		$keywords     = '';
-		$products     = [];
-		$query        = <<<QUERY
+		$categoryId  = $this->dispatcher->getParam('category_id', 'int');
+		$page        = $this->dispatcher->getParam('page', 'int');
+		$searchQuery = $this->dispatcher->getParam('keyword', 'string') ?: null;
+		$limit       = 10;
+		$params      = [];
+		$keywords    = '';
+		$products    = [];
+		$query       = <<<QUERY
 			SELECT
 				COUNT(1)
 			FROM
@@ -25,22 +25,22 @@ class ProductsController extends ControllerBase {
 				a.user_id = {$this->currentUser->id} AND
 				b.published = 1
 QUERY;
-		if ($search_query) {
-			$stop_words = preg_split('/,/', $this->db->fetchColumn("SELECT value FROM settings WHERE name = 'stop_words'"), -1, PREG_SPLIT_NO_EMPTY);
-			$words      = array_values(array_diff(preg_split('/ /', strtolower($search_query), -1, PREG_SPLIT_NO_EMPTY), $stop_words));
+		if ($searchQuery) {
+			$stopWords = preg_split('/,/', $this->db->fetchColumn("SELECT value FROM settings WHERE name = 'stop_words'"), -1, PREG_SPLIT_NO_EMPTY);
+			$words     = array_values(array_diff(preg_split('/ /', strtolower($searchQuery), -1, PREG_SPLIT_NO_EMPTY), $stopWords));
 			foreach ($words as $i => $word) {
 				$keywords .= ($i > 0 ? ' & ' : '') . $word . ':*';
 			}
 			$keywords && $query .= " AND b.keywords @@ TO_TSQUERY('{$keywords}')";
 		}
-		if ($category_id) {
-			$query .= " AND b.product_category_id = {$category_id}";
+		if ($categoryId) {
+			$query .= " AND b.product_category_id = {$categoryId}";
 		}
-		$total_products = $this->db->fetchColumn($query, $params);
-		$total_pages    = ceil($total_products / $limit);
-		$current_page   = $page > 0 ? $page : 1;
-		$offset         = ($current_page - 1) * $limit;
-		$result         = $this->db->query(strtr($query, ['COUNT(1)' => <<<QUERY
+		$totalProducts = $this->db->fetchColumn($query, $params);
+		$totalPages    = ceil($totalProducts / $limit);
+		$currentPage   = $page > 0 ? $page : 1;
+		$offset        = ($currentPage - 1) * $limit;
+		$result        = $this->db->query(strtr($query, ['COUNT(1)' => <<<QUERY
 			a.id,
 			b.name,
 			a.price,
@@ -50,16 +50,16 @@ QUERY;
 			TS_RANK(b.keywords, TO_TSQUERY('{$keywords}')) AS relevancy
 QUERY
 		]) . " ORDER BY relevancy DESC, b.name LIMIT {$limit} OFFSET {$offset}", $params);
-		$picture_root_url = 'http' . ($this->request->getScheme() === 'https' ? 's' : '') . '://' . $this->request->getHttpHost() . '/assets/image/';
+		$pictureRootUrl = 'http' . ($this->request->getScheme() === 'https' ? 's' : '') . '://' . $this->request->getHttpHost() . '/assets/image/';
 		$result->setFetchMode(Db::FETCH_OBJ);
 		while ($row = $result->fetch()) {
 			unset($row->relevancy);
 			$products[] = $row;
 		}
-		if (!$total_products) {
+		if (!$totalProducts) {
 			if ($keywords) {
 				$this->_response['message'] = 'Produk tidak ditemukan.';
-			} else if (!$total_pages) {
+			} else if (!$totalPages) {
 				$this->_response['message'] = 'Produk belum ada.';
 			}
 		} else {
@@ -76,21 +76,20 @@ QUERY
 				throw new Exception('Request tidak valid!');
 			}
 			foreach ($this->post as $item) {
-				$user_product = UserProduct::findFirst(['user_id = ?0 AND id = ?1', 'bind' => [$this->currentUser->id, $item->id]]);
-				if (!$user_product) {
+				$userProduct = UserProduct::findFirst(['userId = ?0 AND id = ?1', 'bind' => [$this->currentUser->id, $item->id]]);
+				if (!$userProduct) {
 					continue;
 				}
-				$user_product->setPrice($item->price);
-				$user_product->setStock($item->stock);
-				$user_product->setPublished($item->published);
-				$user_product->update();
+				$userProduct->setPrice($item->price);
+				$userProduct->setStock($item->stock);
+				$userProduct->setPublished($item->published);
+				$userProduct->update();
 			}
 			throw new Exception('Update produk berhasil!');
 		} catch (Exception $e) {
 			$this->_response['message'] = $e->getMessage();
-		} finally {
-			$this->response->setJsonContent($this->_response);
-			return $this->response;
 		}
+		$this->response->setJsonContent($this->_response);
+		return $this->response;
 	}
 }

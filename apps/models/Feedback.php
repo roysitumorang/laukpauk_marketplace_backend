@@ -2,19 +2,21 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\PresenceOf;
 
+#[Source('feedbacks')]
 class Feedback extends ModelBase {
 	public $id;
 	public $content;
-	public $created_by;
-	public $created_at;
+	public $createdBy;
+	public $createdAt;
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('feedbacks');
 		parent::initialize();
-		$this->belongsTo('created_by', User::class, 'id', [
+		$this->belongsTo('createdBy', User::class, 'id', [
 			'alias'    => 'user',
 			'reusable' => true,
 		]);

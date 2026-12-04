@@ -2,22 +2,24 @@
 
 namespace Application\Models;
 
+use Phalcon\Annotations\Models\MetaData\Source;
 use Phalcon\Filter\Validation;
 use Phalcon\Filter\Validation\Validator\PresenceOf;
 use Phalcon\Filter\Validation\Validator\Uniqueness;
 
+#[Source('provinces')]
 class Province extends ModelBase {
 	public $id;
 	public $name;
-	public $created_by;
-	public $created_at;
-	public $updated_by;
-	public $updated_at;
+	public $createdBy;
+	public $createdAt;
+	public $updatedBy;
+	public $updatedAt;
 
+	#[\Override]
 	function initialize() {
-		$this->setSource('provinces');
 		parent::initialize();
-		$this->hasMany('id', City::class, 'province_id', [
+		$this->hasMany('id', City::class, 'provinceId', [
 			'alias'      => 'cities',
 			'foreignKey' => [
 				'message' => 'propinsi tidak dapat dihapus karena memiliki kota / kabupaten',
@@ -26,7 +28,7 @@ class Province extends ModelBase {
 	}
 
 	function setName($name) {
-		$this->name = $this->getDI()->getFilter()->sanitize($name, ['string', 'trim']);
+		$this->name = $this->sanitize($name, ['string', 'trim']);
 	}
 
 	function validation() {

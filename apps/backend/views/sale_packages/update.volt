@@ -8,7 +8,7 @@
 		<!-- end: sidebar -->
 		<section role="main" class="content-body">
 			<header class="page-header">
-				<a href="/admin/users/{{ user.id }}/sale_packages/{{ sale_package.id }}/update"><h2>Edit Paket Belanja</h2></a>
+				<a href="/admin/users/{{ user.id }}/sale_packages/{{ salePackage.id }}/update"><h2>Edit Paket Belanja</h2></a>
 				<div class="right-wrapper pull-right">
 					<ol class="breadcrumbs">
 						<li><a href="/admin"><i class="fa fa-home"></i></a></li>
@@ -30,7 +30,7 @@
 					{{ partial('partials/tabs_user', ['user': user, 'expand': 'sale_packages']) }}
 					<div class="tab-content">
 						<div id="sale_packages" class="tab-pane active">
-							{{ partial('partials/form_sale_package', ['action': '/admin/users/' ~ user.id ~ '/sale_packages/' ~ sale_package.id ~ '/update', 'page': page, 'sale_package': sale_package, 'products': products]) }}
+							{{ partial('partials/form_sale_package', ['action': '/admin/users/' ~ user.id ~ '/sale_packages/' ~ salePackage.id ~ '/update', 'page': page, 'salePackage': salePackage, 'products': products]) }}
 						</div>
 					</div>
 				</div>

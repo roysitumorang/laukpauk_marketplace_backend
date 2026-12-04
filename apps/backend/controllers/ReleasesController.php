@@ -5,18 +5,19 @@ namespace Application\Backend\Controllers;
 use Application\Models\Release;
 use DateTime;
 use IntlDateFormatter;
-use Application\Library\Paginator\Adapter\Resultset as Model;
+use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class ReleasesController extends ControllerBase {
-	private $_date_formatter;
+	private $_dateFormatter;
 
+	#[\Override]
 	function beforeExecuteRoute() {
 		parent::beforeExecuteRoute();
 		$this->view->menu = $this->_menu('Options');
 		if ($this->dispatcher->getActionName() != 'index') {
-			$this->view->user_types = Release::USER_TYPES;
+			$this->view->userTypes = Release::USER_TYPES;
 		} else {
-			$this->_date_formatter = new IntlDateFormatter(
+			$this->_dateFormatter = new IntlDateFormatter(
 				'id_ID',
 				IntlDateFormatter::FULL,
 				IntlDateFormatter::NONE,
@@ -28,20 +29,20 @@ class ReleasesController extends ControllerBase {
 	}
 
 	function indexAction() {
-		$limit        = $this->config->per_page;
-		$current_page = $this->dispatcher->getParam('page', 'int') ?: 1;
-		$offset       = ($current_page - 1) * $limit;
-		$paginator    = new Model([
-			'data'  => Release::find(['order' => 'id DESC']),
-			'limit' => $limit,
-			'page'  => $current_page,
+		$limit       = $this->config->perPage;
+		$currentPage = $this->dispatcher->getParam('page', 'int') ?: 1;
+		$offset      = ($currentPage - 1) * $limit;
+		$paginator   = new QueryBuilder([
+			'builder' => $this->modelsManager->createBuilder(['order' => 'id DESC'])->from(Release::class),
+			'limit'   => $limit,
+			'page'    => $currentPage,
 		]);
 		$page     = $paginator->paginate();
 		$pages    = $this->_setPaginationRange($page);
 		$releases = [];
 		foreach ($page->items as $item) {
 			$item->writeAttribute('rank', ++$offset);
-			$item->writeAttribute('created_at', $this->_date_formatter->format(new DateTime($item->created_at, $this->currentDatetime->getTimezone())));
+			$item->writeAttribute('createdAt', $this->_dateFormatter->format(new DateTime($item->createdAt, $this->currentDatetime->getTimezone())));
 			$item->writeAttribute('features', nl2br($item->features));
 			$releases[] = $item;
 		}
@@ -51,10 +52,10 @@ class ReleasesController extends ControllerBase {
 	}
 
 	function createAction() {
-		$release            = new Release;
-		$release->user_type = Release::USER_TYPES[0];
+		$release           = new Release;
+		$release->userType = Release::USER_TYPES[0];
 		if ($this->request->isPost()) {
-			$this->_set_model_attributes($release);
+			$this->_setModelAttributes($release);
 			if ($release->validation() && $release->create()) {
 				$this->flashSession->success('Penambahan data berhasil.');
 				return $this->response->redirect('/admin/releases');
@@ -73,7 +74,7 @@ class ReleasesController extends ControllerBase {
 			return $this->dispatcher->forward(['controller' => 'releases', 'action' => 'index']);
 		}
 		if ($this->request->isPost()) {
-			$this->_set_model_attributes($release);
+			$this->_setModelAttributes($release);
 			if ($release->validation() && $release->update()) {
 				$this->flashSession->success('Update data berhasil.');
 				return $this->response->redirect('/admin/releases');
@@ -86,7 +87,7 @@ class ReleasesController extends ControllerBase {
 		$this->view->release = $release;
 	}
 
-	private function _set_model_attributes(Release &$release) {
+	private function _setModelAttributes(Release &$release) {
 		$release->setVersion($this->request->getPost('version'));
 		$release->setUserType($this->request->getPost('user_type'));
 		$release->setFeatures($this->request->getPost('features'));

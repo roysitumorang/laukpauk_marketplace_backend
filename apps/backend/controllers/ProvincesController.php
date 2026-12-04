@@ -3,7 +3,7 @@
 namespace Application\Backend\Controllers;
 
 use Application\Models\Province;
-use Application\Library\Paginator\Adapter\Resultset as Model;
+use Phalcon\Paginator\Adapter\QueryBuilder;
 
 class ProvincesController extends ControllerBase {
 	function indexAction() {
@@ -47,13 +47,13 @@ class ProvincesController extends ControllerBase {
 	}
 
 	private function _render(?Province $province = null) {
-		$limit        = $this->config->per_page;
-		$current_page = $this->dispatcher->getParam('page', 'int') ?: 1;
-		$offset       = ($current_page - 1) * $limit;
-		$paginator    = new Model([
-			'data'  => Province::find(['order' => 'name']),
-			'limit' => $limit,
-			'page'  => $current_page,
+		$limit       = $this->config->perPage;
+		$currentPage = $this->dispatcher->getParam('page', 'int') ?: 1;
+		$offset      = ($currentPage - 1) * $limit;
+		$paginator   = new QueryBuilder([
+			'builder' => $this->modelsManager->createBuilder(['order' => 'name'])->from(Province::class),
+			'limit'   => $limit,
+			'page'    => $currentPage,
 		]);
 		$page      = $paginator->paginate();
 		$pages     = $this->_setPaginationRange($page);
@@ -62,11 +62,11 @@ class ProvincesController extends ControllerBase {
 			$item->writeAttribute('rank', ++$offset);
 			$provinces[] = $item;
 		}
-		$this->view->menu       = $this->_menu('Options');
-		$this->view->active_tab = 'provinces';
-		$this->view->provinces  = $provinces;
-		$this->view->page       = $page;
-		$this->view->pages      = $pages;
+		$this->view->menu      = $this->_menu('Options');
+		$this->view->activeTab = 'provinces';
+		$this->view->provinces = $provinces;
+		$this->view->page      = $page;
+		$this->view->pages     = $pages;
 		if ($province) {
 			$this->view->province = $province;
 		}
