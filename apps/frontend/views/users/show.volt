@@ -40,7 +40,7 @@
 								<tbody>
 									<tr>
 										<td>
-											<font size="5">{{ user.name }}{% if user.company %} / {{ user.company }}{% endif %}{% if user.premiumMerchant%} <i class="fa fa-check-circle"></i>{% endif %}</font>
+											<font size="5">{{ user.name }}{% if user.company %} / {{ user.company }}{% endif %}</font>
 										</td>
 										<td>
 											<i class="fa fa-sign-in"></i>&nbsp;{{ lastLogin | default('No login yet') }}
